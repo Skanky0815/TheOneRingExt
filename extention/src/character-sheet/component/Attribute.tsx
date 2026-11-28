@@ -1,3 +1,4 @@
+import { getAttributeTargetNumber } from "../helper/attributeCheck.ts";
 import { Box, Stack, Typography } from "@mui/material";
 import ValueInput from "./ValueInput.tsx";
 
@@ -24,7 +25,7 @@ export default function Attribute({
         <ValueInput
           label={"sw"}
           labelPosition="bottom-left"
-          value={20 - value}
+          value={getAttributeTargetNumber(value)}
           disabled
           size="large"
         />

@@ -1,5 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { CharacterSheetProvider } from "./context/CharacterSheetContext";
+import { resetApi } from "../storybook/client";
+import { character } from "../storybook/fixtures";
+import obr from "../storybook/obr";
+import { ID } from "../App";
+import {
+  DICE_PLUS_CHANNELS,
+  rollResultChannel,
+  type RollRequest,
+} from "../libs/dicePlus";
 import Sheet from "./Sheet";
 import { withSheet } from "../storybook/decorators";
 const meta = {
@@ -8,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Der vollständige Charakterbogen mit Attributen, Fertigkeiten, Ausrüstung und weiteren Bereichen. Die Stories zeigen einen Beispielhelden, den Ladezustand und die Ansicht ohne aktiven Charakter. Daten und Aktionen stammen aus einem Storybook-Kontext; Änderungen werden nicht auf einem Server gespeichert.",
+          "Der vollständige Charakterbogen mit Attributen, Fertigkeiten, Ausrüstung und weiteren Bereichen. Die Stories zeigen einen Beispielhelden, den Ladezustand und die Ansicht ohne aktiven Charakter. Die Anzeige-Stories verwenden einen Storybook-Kontext, der Grenzwerttest den echten Charakterbogen-Kontext mit simulierten API- und Würfelantworten. Änderungen werden nicht auf einem Server gespeichert.",
       },
     },
   },
@@ -62,5 +72,68 @@ export const Empty: Story = {
         name: "Kein Character gefunden",
       }),
     ).toBeVisible();
+  },
+};
+
+export const NumericRollBoundaries: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Prüft reguläre numerische Proben mit dem echten Charakterbogen-Kontext und simulierten DicePlus-Antworten: Für Kraft, Mut und Verstand scheitert SW − 1; SW und SW + 1 gelingen. Sonderwürfelsymbole sind hier nicht Teil der Auswertung.",
+      },
+    },
+  },
+  beforeEach: () =>
+    resetApi([
+      {
+        ...character,
+        sheet: { ...character.sheet, strength: 6, heart: 5, wits: 4 },
+      },
+    ]),
+  render: () => (
+    <CharacterSheetProvider>
+      <Sheet />
+    </CharacterSheetProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("heading", { name: "Alaric" });
+    for (const { title, skill, targetNumber } of [
+      { title: "kraft", skill: "Athletik", targetNumber: 14 },
+      { title: "mut", skill: "Auftreten", targetNumber: 15 },
+      { title: "verstand", skill: "Erkunden", targetNumber: 16 },
+    ]) {
+      const attribute = within(
+        canvas.getByRole("heading", { name: title }).parentElement!,
+      );
+      await expect(attribute.getAllByRole("spinbutton")[0]).toHaveValue(
+        targetNumber,
+      );
+      for (const offset of [-1, 0, 1]) {
+        const button = canvas.getByRole("button", { name: skill });
+        await userEvent.click(button);
+        const request = obr.broadcast.sendMessage.mock.calls.findLast(
+          ([channel]) => channel === DICE_PLUS_CHANNELS.rollRequest,
+        )?.[1] as RollRequest;
+        await expect(request).toMatchObject({
+          diceNotation: expect.stringContaining(`# ${skill}`),
+        });
+        await expect(button).toBeDisabled();
+        await obr.broadcast.sendMessage(rollResultChannel(ID), {
+          rollId: request.rollId,
+          result: { totalValue: targetNumber + offset },
+        });
+        await waitFor(() =>
+          expect(obr.notification.show).toHaveBeenLastCalledWith(
+            offset < 0
+              ? "Attribute Check failed"
+              : "Attribute Check successful",
+            offset < 0 ? "ERROR" : "SUCCESS",
+          ),
+        );
+        await waitFor(() => expect(button).toBeEnabled());
+      }
+    }
   },
 };

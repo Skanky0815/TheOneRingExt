@@ -1,3 +1,4 @@
+import { isSuccessfulAttributeCheck } from "../helper/attributeCheck.ts";
 import OBR from "@owlbear-rodeo/sdk";
 import { createContext, type ReactNode, useCallback, useMemo } from "react";
 import {
@@ -98,7 +99,7 @@ interface CharacterSheetContextValue {
   character: Character | undefined;
   isLoading: boolean;
   setMetadataValue: (key: string, value: number) => Promise<void>;
-  attributeCheck: (options: RollOptions, tn: number) => Promise<void>;
+  attributeCheck: (options: RollOptions, targetNumber: number) => Promise<void>;
   attackCheck: (weapon: Weapon) => Promise<void>;
 }
 
@@ -140,7 +141,7 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
         showResults = true,
         label,
       }: RollOptions,
-      tn: number,
+      targetNumber: number,
     ): Promise<void> => {
       return new Promise((resolve) => {
         const rollId = `roll_${Date.now()}_${Math.random()
@@ -165,10 +166,15 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
           (message) => {
             const response = message.data as RollResult;
             if (response.rollId === rollId) {
-              if (response.result.totalValue <= 20 - tn) {
-                OBR.notification.show("Attribute Check failed", "ERROR");
-              } else {
+              if (
+                isSuccessfulAttributeCheck(
+                  response.result.totalValue,
+                  targetNumber,
+                )
+              ) {
                 OBR.notification.show("Attribute Check successful", "SUCCESS");
+              } else {
+                OBR.notification.show("Attribute Check failed", "ERROR");
               }
               unsubscribe();
               resolve();

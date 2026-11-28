@@ -388,8 +388,8 @@ noch aus. Angriffe und Schutzwürfe sind weiterhin gesondert zu implementieren.
 
 ## Illustrationen (#21)
 
-Die Auswahlkarten verwenden 37 neue Aquarell-/Tuscheillustrationen im Stil der
-Gönnerbilder: 23 Ausrüstungsteile, zwölf Kulturen und zwei Berufungen. Optimierte
+Die Auswahlkarten verwenden 41 neue Aquarell-/Tuscheillustrationen im Stil der
+Gönnerbilder: 23 Ausrüstungsteile, zwölf Kulturen und sechs Berufungen. Optimierte
 WebP-Dateien liegen unter `src/assets/img/illustrations/`; Herkunft, Inventar und
 Prompts stehen dort in `PROVENANCE.md` bzw. `../illustration-manifest.json`.
 `REVIEW.html` zeigt die vollständige neue Serie. Die 24 ersetzten PNG-Dateien

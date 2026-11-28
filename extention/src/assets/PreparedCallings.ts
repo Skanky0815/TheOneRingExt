@@ -1,6 +1,12 @@
+import callingImage0 from "./img/illustrations/champion.webp";
+import callingImage1 from "./img/illustrations/scholar.webp";
+import callingImage2 from "./img/illustrations/treasure-hunter.webp";
+import callingImage3 from "./img/illustrations/warden.webp";
+
 /** Reine Vorschauen: keine unbestätigten Fertigkeiten, Merkmale oder Schattenpfade. */
 export type PreparedCalling = {
   name: string;
+  image: string;
   originalName: string;
   description: string;
   rulebookPage: number;
@@ -11,6 +17,7 @@ export type PreparedCalling = {
 export const PREPARED_CALLINGS: readonly PreparedCalling[] = [
   {
     name: "Streiter",
+    image: callingImage0,
     originalName: "Champion",
     rulebookPage: 44,
     description:
@@ -18,6 +25,7 @@ export const PREPARED_CALLINGS: readonly PreparedCalling[] = [
   },
   {
     name: "Gelehrter",
+    image: callingImage1,
     originalName: "Scholar",
     rulebookPage: 45,
     description:
@@ -25,6 +33,7 @@ export const PREPARED_CALLINGS: readonly PreparedCalling[] = [
   },
   {
     name: "Schatzsucher",
+    image: callingImage2,
     originalName: "Treasure Hunter",
     rulebookPage: 45,
     description:
@@ -32,6 +41,7 @@ export const PREPARED_CALLINGS: readonly PreparedCalling[] = [
   },
   {
     name: "Hüter",
+    image: callingImage3,
     originalName: "Warden",
     rulebookPage: 46,
     description:

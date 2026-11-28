@@ -76,3 +76,14 @@ sind im gemeinsamen Manifest ergänzt.
 - Hochelben aus Bruchtal: `high-elves-rivendell.webp`
 - Elben aus Lórien: `elves-lorien.webp`
 - Zwerge aus Nogrod und Belegost: `dwarves-nogrod-belegost.webp`
+
+## Ergänzte Berufungsmotive
+
+Auch die vier vorbereiteten Berufungen erhalten eigene Bilder; die Regeldaten
+bleiben gesperrt. Integriertes Imagegen, dieselbe Stilreferenz und identische
+WebP-Optimierung. Die finalen Prompts stehen im gemeinsamen Manifest.
+
+- Streiter: `champion.webp`
+- Gelehrter: `scholar.webp`
+- Schatzsucher: `treasure-hunter.webp`
+- Hüter: `warden.webp`

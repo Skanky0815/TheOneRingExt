@@ -1,3 +1,4 @@
+import { PREPARED_CALLINGS } from "../../assets/PreparedCallings";
 import { PREPARED_CULTURES } from "../../assets/PreparedCultures";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
@@ -31,6 +32,10 @@ import image24 from "../../assets/img/illustrations/bardings.webp";
 import image25 from "../../assets/img/illustrations/captain.webp";
 import image26 from "../../assets/img/illustrations/messenger.webp";
 const illustrations = [
+  ...PREPARED_CALLINGS.map((calling) => ({
+    name: calling.name,
+    src: calling.image,
+  })),
   ...PREPARED_CULTURES.map((culture) => ({
     name: culture.name,
     src: culture.image,
@@ -100,7 +105,7 @@ export const CompleteSeries: Story = {
     const images = within(canvasElement).getAllByRole(
       "img",
     ) as HTMLImageElement[];
-    await expect(images).toHaveLength(37);
+    await expect(images).toHaveLength(41);
     await waitFor(() => {
       for (const image of images) {
         expect(image.complete).toBe(true);

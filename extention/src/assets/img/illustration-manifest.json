@@ -267,5 +267,37 @@
     "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two original dwarf artisan travellers, a woman and a man with braided hair, warm brown travelling coats and restrained bronze clasps, a rolled drawing and small leather tool satchel, weathered Blue Mountains stone halls behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
     "source": "exec-025854f0-90c5-47dd-b5b9-f555f7a52f14.png",
     "asset": "illustrations/dwarves-nogrod-belegost.webp"
+  },
+  {
+    "id": "champion",
+    "name": "Streiter",
+    "subject": "an original resolute human woman adventurer in a weathered russet travelling cloak, simple mail visible at the collar, resting one hand on a sheathed sword, standing on an old stone road with distant mountains, calm courageous expression, waist-up portrait, no fighting",
+    "prompt": "Use case: illustration-story. Asset type: calling selection card for a Tolkien tabletop companion. Subject: an original resolute human woman adventurer in a weathered russet travelling cloak, simple mail visible at the collar, resting one hand on a sheathed sword, standing on an old stone road with distant mountains, calm courageous expression, waist-up portrait, no fighting. Match the supplied reference only in style: original hand-painted watercolor and fine ink fantasy storybook illustration, textured ivory paper, subdued earthy pigments and soft natural daylight. Landscape 3:2, centered waist-up character with generous clear margins, detailed but legible at small sizes. An artistic interpretation, no official artwork, no resemblance to film actors. Do not reproduce Gandalf. No lettering, border, labels, logo, watermark, combat or gore.",
+    "source": "exec-4053540f-23e2-45b7-9ea5-2556ba10802a.png",
+    "asset": "illustrations/champion.webp"
+  },
+  {
+    "id": "scholar",
+    "name": "Gelehrter",
+    "subject": "an original thoughtful elderly dwarf woman scholar with silver braided hair and spectacles, a modest brown travelling coat, holding an open worn manuscript, an ancient stone arch and quiet valley behind her, waist-up portrait",
+    "prompt": "Use case: illustration-story. Asset type: calling selection card for a Tolkien tabletop companion. Subject: an original thoughtful elderly dwarf woman scholar with silver braided hair and spectacles, a modest brown travelling coat, holding an open worn manuscript, an ancient stone arch and quiet valley behind her, waist-up portrait. Match the supplied reference only in style: original hand-painted watercolor and fine ink fantasy storybook illustration, textured ivory paper, subdued earthy pigments and soft natural daylight. Landscape 3:2, centered waist-up character with generous clear margins, detailed but legible at small sizes. An artistic interpretation, no official artwork, no resemblance to film actors. Do not reproduce Gandalf. No lettering, border, labels, logo, watermark, combat or gore.",
+    "source": "exec-38f3f57d-bbd0-4d66-baa7-7c7157284798.png",
+    "asset": "illustrations/scholar.webp"
+  },
+  {
+    "id": "treasure-hunter",
+    "name": "Schatzsucher",
+    "subject": "an original curious adult hobbit man treasure seeker in a muted olive waistcoat and travelling cloak, holding a rolled hand-drawn map and an unlit lantern, overgrown ancient ruins behind him, waist-up portrait, no writing readable",
+    "prompt": "Use case: illustration-story. Asset type: calling selection card for a Tolkien tabletop companion. Subject: an original curious adult hobbit man treasure seeker in a muted olive waistcoat and travelling cloak, holding a rolled hand-drawn map and an unlit lantern, overgrown ancient ruins behind him, waist-up portrait, no writing readable. Match the supplied reference only in style: original hand-painted watercolor and fine ink fantasy storybook illustration, textured ivory paper, subdued earthy pigments and soft natural daylight. Landscape 3:2, centered waist-up character with generous clear margins, detailed but legible at small sizes. An artistic interpretation, no official artwork, no resemblance to film actors. Do not reproduce Gandalf. No lettering, border, labels, logo, watermark, combat or gore.",
+    "source": "exec-d2e13cf4-f0ae-4128-8b96-9828eeeaa0d8.png",
+    "asset": "illustrations/treasure-hunter.webp"
+  },
+  {
+    "id": "warden",
+    "name": "Hüter",
+    "subject": "an original watchful human man guardian in a grey-green travelling cloak, walking staff and small round shield on his back, overlooking a peaceful hamlet from a wooded ridge, gentle determined expression, waist-up portrait",
+    "prompt": "Use case: illustration-story. Asset type: calling selection card for a Tolkien tabletop companion. Subject: an original watchful human man guardian in a grey-green travelling cloak, walking staff and small round shield on his back, overlooking a peaceful hamlet from a wooded ridge, gentle determined expression, waist-up portrait. Match the supplied reference only in style: original hand-painted watercolor and fine ink fantasy storybook illustration, textured ivory paper, subdued earthy pigments and soft natural daylight. Landscape 3:2, centered waist-up character with generous clear margins, detailed but legible at small sizes. An artistic interpretation, no official artwork, no resemblance to film actors. Do not reproduce Gandalf. No lettering, border, labels, logo, watermark, combat or gore.",
+    "source": "exec-b88cb2e0-9c52-4a03-a077-2d97c014dca3.png",
+    "asset": "illustrations/warden.webp"
   }
 ]

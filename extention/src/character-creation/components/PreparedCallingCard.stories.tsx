@@ -21,6 +21,9 @@ const meta = {
       canvas.getByRole("heading", { name: args.calling.name }),
     ).toBeVisible();
     await expect(canvas.getByText(args.calling.description)).toBeVisible();
+    await expect(
+      canvas.getByRole("img", { name: args.calling.name }),
+    ).toBeVisible();
     await expect(canvas.getByText("Noch nicht verfügbar")).toBeVisible();
     await expect(canvas.getByRole("alert")).toHaveTextContent(
       "Bevorzugte Fertigkeiten",

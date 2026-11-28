@@ -1,9 +1,15 @@
+import { SelectionIllustration } from "./SelectionIllustration";
 import { Alert, Card, CardContent, Chip, Typography } from "@mui/material";
 import type { PreparedCalling } from "../../assets/PreparedCallings";
 
 export function PreparedCallingCard({ calling }: { calling: PreparedCalling }) {
   return (
     <Card sx={{ width: 400, maxWidth: "100%" }}>
+      <SelectionIllustration
+        src={calling.image}
+        alt={calling.name}
+        fit="cover"
+      />
       <CardContent>
         <Typography variant="h2" sx={{ mb: 1 }}>
           {calling.name}

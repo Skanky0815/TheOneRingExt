@@ -125,7 +125,7 @@ Kompilierbarkeit. Datenbankverhalten muss mit PostgreSQL geprüft werden.
 ### GitHub Actions
 
 Der Workflow [Frontend tests](.github/workflows/frontend-tests.yml) läuft bei
-Pull Requests und kann auf `master` manuell gestartet werden. Er prüft Lint,
+Pull Requests und Pushes auf `master` und kann zusätzlich manuell gestartet werden. Er prüft Lint,
 Unit- und Storybook-Tests sowie beide Frontend-Builds unter Node.js 24 auf Linux.
 Ältere Durchläufe desselben PRs werden bei neuen Änderungen abgebrochen.
 Der Workflow deployt nichts und enthält keine Backend-Integrationsprüfung.

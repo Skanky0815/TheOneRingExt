@@ -131,7 +131,8 @@ Referenz: [Storybook Vitest-Addon](https://storybook.js.org/docs/writing-tests/i
 ### Tests bei Pull Requests
 
 Der Workflow `.github/workflows/frontend-tests.yml` läuft bei jedem geöffneten,
-aktualisierten oder erneut geöffneten Pull Request. Zusätzlich lässt er sich
+aktualisierten oder erneut geöffneten Pull Request und bei Pushes auf `master`.
+Zusätzlich lässt er sich
 unter GitHub Actions manuell starten, sobald er auf dem Standardbranch liegt.
 
 Er installiert die Abhängigkeiten mit `npm ci` unter Node.js 24 und prüft Lint,

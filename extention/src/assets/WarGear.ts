@@ -1,4 +1,5 @@
 import { CombatCapabilities } from "./CombatCapabilities.ts";
+import { BOW_NOTE, DAGGER_NOTE } from "./weaponNotes";
 import Buckler from "../assets/img/Buckler.png";
 import Shield from "../assets/img/Shield.png";
 import GreatShield from "../assets/img/GreatShield.png";
@@ -71,7 +72,7 @@ export const ALL_WEAPONS: Weapon[] = [
     injury: [14],
     load: 0,
     combatCapability: CombatCapabilities.GRAPPLE,
-    description: null,
+    description: DAGGER_NOTE,
     image: Dagger,
     type: "Weapon",
     sharp: false,
@@ -214,18 +215,18 @@ export const ALL_WEAPONS: Weapon[] = [
     injury: [14],
     load: 2,
     combatCapability: CombatCapabilities.BOWS,
-    description: "Fernkampfwaffe",
+    description: BOW_NOTE,
     image: Bow,
     type: "Weapon",
     sharp: false,
   },
   {
-    name: "Langspeer",
+    name: "Großbogen",
     damage: 4,
     injury: [16],
     load: 4,
     combatCapability: CombatCapabilities.BOWS,
-    description: "Fernkampfwaffe",
+    description: BOW_NOTE,
     image: GreatBow,
     type: "Weapon",
     sharp: false,

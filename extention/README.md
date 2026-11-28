@@ -26,6 +26,29 @@ Die Docs erläutern Eigenschaften und Grenzen; das Viewport-Menü einer Story
 bietet mobile Ansichten. Die vollständige Erstellung lässt sich in **Initial**
 manuell ausprobieren und in **Complete** als Interaktionstest verfolgen.
 
+## Waffenstammdaten und Altbestand (#8)
+
+Der Großbogen heißt in der Auswahl und im Bogen „Großbogen“, getrennt vom
+Langspeer mit Kampffähigkeit Speere. Beide Bögen zeigen ihre zweihändige Führung;
+der Dolch weist auf Pierce wie bei Schwertern hin. Grundlage sind die
+[offiziellen Errata zu den Waffentabellen S. 48/100](https://freeleaguepublishing.com/wp-content/uploads/2023/09/TOR_CB_Errata_and_FAQ.pdf).
+„Großbogen“ ist die deutsche Anzeigebezeichnung für Great Bow; ein vollständiger
+Abgleich der deutschen Druckauflage wird damit nicht behauptet.
+Diese Hinweise lösen noch keine automatische Angriffsabwicklung aus.
+
+`storage/weaponCompatibility.ts` korrigiert validierte Altbögen beim Lesen aus
+IndexedDB sowie beim JSON-Import/-Export: „Langspeer“ mit Kampffähigkeit Bögen
+wird zu „Großbogen“. Zahlen, Boni, Bildreferenzen und Raumzuordnung bleiben
+erhalten; bekannte Standardbeschreibungen werden ergänzt, eigene Texte erhalten.
+Eindeutige Standard-Belohnungstexte werden mit umbenannt. Enthält ein Altbogen
+auch einen anderen „Langspeer“, bleibt der mehrdeutige Belohnungstext erhalten;
+seine Zuordnung muss dann manuell geprüft werden. Bereits fehlende Waffen oder
+früher falsch vergebene Boni lassen sich daraus nicht rekonstruieren.
+
+Die Korrektur ist idempotent und wird beim nächsten Schreiben mitgespeichert.
+Da sie die bestehende Struktur unverändert lässt, bleiben IndexedDB-Schema v1
+und Sicherungsformat v2 erhalten; Sicherungen v1 werden weiterhin angenommen.
+
 ## Charaktererstellung: Stand von #7
 
 Kulturelle Merkmale, Berufungsmerkmale und Bevorzugungen werden aus getrennten

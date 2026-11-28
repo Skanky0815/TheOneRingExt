@@ -3,6 +3,7 @@ import { createIndexedDbStore } from "./indexedDb";
 import { character } from "../storybook/fixtures";
 import { initialCurrentStats } from "../character-sheet/helper/currentStats";
 import { parseCharacters, serializeCharacters } from "./transfer";
+import { CombatCapabilities } from "../assets/CombatCapabilities";
 
 const databases: string[] = [];
 function fresh() {
@@ -21,6 +22,71 @@ afterEach(async () => {
     });
 });
 describe("echte IndexedDB", () => {
+  it("korrigiert alte Großbögen beim Lesen und erhält sie beim Speichern und JSON-Import", async () => {
+    const { name, store } = fresh();
+    await store.create("a", character);
+    const bow = {
+      name: "Langspeer",
+      type: "Weapon" as const,
+      combatCapability: CombatCapabilities.BOWS,
+      damage: 5,
+      injury: 18,
+      load: 4,
+      sharp: true,
+      image: "alter-grossbogen.png",
+      description: "Fernkampfwaffe",
+    };
+    const legacy = {
+      ...character,
+      sheet: {
+        ...character.sheet,
+        weapons: [bow],
+        rewards: ["Scharf Langspeer"],
+      },
+    };
+    // Einen bereits gespeicherten Altbogen ohne den aktuellen Validator anlegen.
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open(name, 1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction("characters", "readwrite");
+        tx.objectStore("characters").put({ playerId: "a", character: legacy });
+        tx.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+        tx.onabort = () => {
+          db.close();
+          reject(tx.error);
+        };
+      };
+    });
+    const [loaded] = await createIndexedDbStore(name).list("a");
+    const expected = {
+      ...bow,
+      name: "Großbogen",
+      description: "Fernkampfwaffe, 2-händig",
+    };
+    expect(loaded.sheet.weapons).toEqual([expected]);
+    expect(loaded.sheet.rewards).toEqual(["Scharf Großbogen"]);
+    expect(loaded.roomId).toBe(character.roomId);
+    await store.updateCurrentStats("a", character.id, { wounded: true });
+    const [saved] = await createIndexedDbStore(name).list("a");
+    expect(saved.sheet.weapons).toEqual([expected]);
+    expect(saved.sheet.currentStats.wounded).toBe(true);
+    await store.importCopies(
+      "a",
+      parseCharacters(serializeCharacters([saved])),
+    );
+    const all = await createIndexedDbStore(name).list("a");
+    expect(all).toHaveLength(2);
+    expect(all.find((hero) => hero.id === saved.id)).toEqual(saved);
+    const copy = all.find((hero) => hero.id !== saved.id)!;
+    expect(copy.roomId).toBeNull();
+    expect(copy.sheet).toEqual(saved.sheet);
+  });
+
   it("speichert, öffnet neu, aktualisiert und löscht Charaktere", async () => {
     const { name, store } = fresh();
     await store.create("player-a", { ...character, roomId: null });

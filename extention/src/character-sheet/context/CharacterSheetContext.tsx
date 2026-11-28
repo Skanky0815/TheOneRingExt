@@ -1,3 +1,4 @@
+import type { CurrentStatsOptions, CurrentStats } from "../helper/currentStats";
 import { useEffect } from "react";
 import usePlayerScope from "../../hook/usePlayerScope";
 import { useCharacterChanges } from "../../storage/changes";
@@ -11,7 +12,7 @@ import {
   type Weapon as WeaponGear,
 } from "../../assets/WarGear.ts";
 import { type Override, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchCharacterForRoom, updateCharacter } from "../action/character.ts";
+import { fetchCharacterForRoom, updateCharacter, updateCurrentStats } from "../action/character.ts";
 import { ID } from "../../App.tsx";
 import {
   DICE_PLUS_CHANNELS,
@@ -28,6 +29,7 @@ import type {
 } from "../../assets/Skills.ts";
 
 export type Sheet = {
+  currentStats: CurrentStats;
   treasure: number;
   adventure: number;
   skill: number;
@@ -103,6 +105,7 @@ interface CharacterSheetContextValue {
   isLoading: boolean;
   error?: Error | null;
   retry?: () => void;
+  saveCurrentStats: (patch: Partial<CurrentStats>, options?: CurrentStatsOptions) => Promise<void>;
   setMetadataValue: (key: string, value: number) => Promise<void>;
   attributeCheck: (options: RollOptions, targetNumber: number) => Promise<void>;
   attackCheck: (weapon: Weapon) => Promise<void>;
@@ -135,6 +138,12 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
     },
     [character, queryClient, playerId, roomId],
   );
+
+  const saveCurrentStats = useCallback(async (patch: Partial<CurrentStats>, options?: CurrentStatsOptions) => {
+    if (!character) throw new Error("Kein aktiver Charakter verfügbar.");
+    await updateCurrentStats(character.id, patch, options);
+    await queryClient.invalidateQueries({ queryKey: ["character", playerId, roomId] });
+  }, [character, queryClient, playerId, roomId]);
 
   const attributeCheck = useCallback(
     (
@@ -205,10 +214,11 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
       retry: () => { void refetch(); },
       isLoading,
       setMetadataValue,
+      saveCurrentStats,
       attributeCheck,
       attackCheck,
     }),
-    [character, isLoading, error, refetch, setMetadataValue, attributeCheck, attackCheck],
+    [character, isLoading, error, refetch, setMetadataValue, saveCurrentStats, attributeCheck, attackCheck],
   );
 
   return (

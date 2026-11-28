@@ -38,13 +38,56 @@ In der Heldenübersicht lassen sich JSON-Sicherungen exportieren und importieren
 Importe werden vollständig strukturell geprüft und mit neuen IDs ohne Raumzuordnung
 als Kopien gespeichert. Die Prüfung ersetzt keine Prüfung der Spielregeln.
 Bestehende Helden bleiben erhalten. Sicherungen haben die Kennung
-`the-one-ring.characters` und Formatversion `1`; unbekannte Versionen werden
-abgelehnt. Es gibt keine automatische Übernahme bisheriger Serverdaten.
+`the-one-ring.characters` und Formatversion `2`; unbekannte Versionen werden
+abgelehnt. Version `1` wird weiterhin eingelesen; ohne aktuelle Werte werden
+Ausdauer und Hoffnung auf das Maximum gesetzt, die übrigen Werte auf 0 bzw.
+nicht verwundet und einen leeren Verletzungstext. Es gibt keine automatische Übernahme bisheriger Serverdaten.
 
 Die Daten gehören zum jeweiligen Browserprofil und zur Hosting-Origin, eventuell
 zusätzlich zur Speicherpartition des Browsers. Geräte-/Browserwechsel oder das
 Löschen von Browserdaten erfordern ein zuvor exportiertes JSON-Backup. Die
 Erweiterung synchronisiert keine Charaktere zwischen Geräten.
+
+## Aktuelle Werte
+
+`sheet.endurance` und `sheet.hope` sind die Maximalwerte. `sheet.currentStats`
+speichert aktuelle Ausdauer/Hoffnung, Erschöpfung, Schatten, Schattenmale,
+Verwundung und den Verletzungstext. Neue Helden starten mit vollen Ressourcen.
+Ältere IndexedDB-Dokumente erhalten dieselben Standardwerte beim Lesen;
+das Objektspeicher-Schema bleibt unverändert. Beim nächsten Schreiben werden
+die normalisierten Daten mitgespeichert.
+
+Die aktuellen Werte werden ausdrücklich gespeichert. Ungültige Eingaben und
+Speicherfehler werden sichtbar angezeigt; fehlgeschlagene Änderungen bleiben
+zum Korrigieren stehen. Einzelne geänderte Felder werden innerhalb einer
+IndexedDB-Transaktion mit dem zuletzt gespeicherten Stand zusammengeführt,
+sodass parallele Änderungen an anderen aktuellen Werten erhalten bleiben.
+
+Aktuelle Ausdauer und Hoffnung sind ganze Zahlen von 0 bis zum jeweiligen
+Maximum; Erschöpfung, Schatten und Schattenmale sind nichtnegative ganze Zahlen.
+Verwundung und Verletzung werden manuell gepflegt. Automatische Rast, Heilung und
+Folgen von Würfelwürfen sind nicht Teil dieser Bearbeitung.
+
+Die Ausrüstungsbelastung zählt jede Waffe einmal, auch wenn der Bogen mehrere
+Griffvarianten führt. Erschöpfung erhöht die Gesamtbelastung. Bei aktueller
+Ausdauer kleiner oder gleich der Gesamtbelastung wird „Erschöpft“ angezeigt;
+oberhalb der Schwelle verschwindet der Zustand wieder. Grundlage:
+[Free League, Ausdauer](https://www.freeleagueunbound.com/the-one-ring/rules-index/endurance/).
+
+Schatten ist der **Gesamtwert einschließlich Schattenmale**; die Male werden
+zusätzlich als darin enthaltener Anteil gespeichert. Der Gesamtwert darf nicht
+unter die Anzahl der Male sinken. Normaler Schattenabbau reduziert die Male
+nicht. Ihre Anzahl kann nur mit der ausdrücklichen Auswahl „Schattenmale beim
+Julfest heilen“ gesenkt werden. Dabei Gesamtwert und Male entsprechend eintragen;
+die Anwendung verwaltet keinen Kalender und führt keine automatische Heilung aus.
+Die getrennte Speicherung bleibt auch beim Neuladen und im JSON-Backup erhalten.
+
+„Verzweifelt“ gilt automatisch, wenn der gesamte Schatten mindestens der aktuellen
+Hoffnung entspricht. Schattenmale werden dabei nicht noch einmal addiert. Beide
+abgeleiteten Zustände werden aus den gespeicherten Werten berechnet und nicht als
+zusätzliche, möglicherweise widersprüchliche Checkbox-Werte gespeichert.
+Die Würfelauswertung berücksichtigt diese Zustände noch nicht automatisch;
+die Einbindung in DicePlus ist eine separate Aufgabe.
 
 ## Prüfung
 

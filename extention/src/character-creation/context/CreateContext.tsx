@@ -1,3 +1,4 @@
+import { initialCurrentStats } from "../../character-sheet/helper/currentStats";
 import usePlayerScope from "../../hook/usePlayerScope";
 import type { Culture, Skill } from "../../assets/Cultuers.ts";
 import { createContext, type ReactNode, useCallback, useMemo, useState } from "react";
@@ -77,6 +78,7 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
     roomId: null,
     name: "",
     sheet: {
+      currentStats: initialCurrentStats({ endurance: 0, hope: 0 }),
       culture: "",
       calling: "",
       weapons: [{ ...ALL_WEAPONS[0], injury: ALL_WEAPONS[0].injury?.[0] || 0 }],
@@ -155,6 +157,7 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
   const saveCharacter = useCallback(() => {
     createCharacterMutation.mutate({
       ...rewardedCharacter,
+      sheet: { ...rewardedCharacter.sheet, currentStats: initialCurrentStats(rewardedCharacter.sheet) },
       id: uuidv4(),
     });
   }, [rewardedCharacter, createCharacterMutation]);

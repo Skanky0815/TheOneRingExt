@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createIndexedDbStore } from "./indexedDb";
 import { character } from "../storybook/fixtures";
+import { initialCurrentStats } from "../character-sheet/helper/currentStats";
 import { parseCharacters, serializeCharacters } from "./transfer";
 
 const databases: string[] = [];
@@ -97,5 +98,123 @@ describe("echte IndexedDB", () => {
       store.importCopies("a", [character, { ...character, name: "" }]),
     ).rejects.toThrow();
     expect(await store.list("a")).toEqual([character]);
+  });
+  it("erhält aktuelle Werte beim Wiederöffnen, Raumwechsel und JSON-Transfer", async () => {
+    const { name, store } = fresh();
+    await store.create("a", character);
+    const stats = {
+      endurance: 3,
+      hope: 2,
+      fatigue: 4,
+      shadow: 2,
+      shadowScars: 1,
+      wounded: true,
+      injury: "Arm verletzt",
+    };
+    await store.updateCurrentStats("a", character.id, stats);
+    await store.select("a", character.id, "anderer-raum");
+    const reopened = createIndexedDbStore(name);
+    const [saved] = await reopened.list("a");
+    expect(saved.sheet.currentStats).toEqual(stats);
+    expect(saved.roomId).toBe("anderer-raum");
+    await reopened.importCopies(
+      "a",
+      parseCharacters(serializeCharacters([saved])),
+    );
+    expect(
+      (await store.list("a")).every(
+        (hero) =>
+          JSON.stringify(hero.sheet.currentStats) === JSON.stringify(stats),
+      ),
+    ).toBe(true);
+    await expect(
+      store.updateCurrentStats("a", character.id, { endurance: 100 }),
+    ).rejects.toThrow();
+    expect(
+      (await store.list("a")).find((c) => c.id === character.id)?.sheet
+        .currentStats,
+    ).toEqual(stats);
+  });
+  it("führt gleichzeitige Feldänderungen ohne Verlust anderer Werte zusammen", async () => {
+    const { name, store } = fresh();
+    await store.create("a", character);
+    await Promise.all([
+      store.updateCurrentStats("a", character.id, { endurance: 4 }),
+      createIndexedDbStore(name).updateCurrentStats("a", character.id, {
+        hope: 3,
+      }),
+    ]);
+    expect((await store.list("a"))[0].sheet.currentStats).toMatchObject({
+      endurance: 4,
+      hope: 3,
+    });
+    await expect(
+      store.updateCurrentStats("b", character.id, { hope: 0 }),
+    ).rejects.toThrow();
+  });
+  it("liest alte IndexedDB-Dokumente mit kompatiblen Standardwerten", async () => {
+    const { name, store } = fresh();
+    await store.create("a", character);
+    const legacy = structuredClone(character) as unknown as {
+      sheet: { currentStats?: unknown };
+    };
+    delete legacy.sheet.currentStats;
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open(name, 1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction("characters", "readwrite");
+        tx.objectStore("characters").put({ playerId: "a", character: legacy });
+        tx.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+        tx.onabort = () => {
+          db.close();
+          reject(tx.error);
+        };
+      };
+    });
+    expect((await store.list("a"))[0].sheet.currentStats).toEqual(
+      initialCurrentStats(character.sheet),
+    );
+    await store.updateCurrentStats("a", character.id, { wounded: true });
+    expect(
+      (await createIndexedDbStore(name).list("a"))[0].sheet.currentStats,
+    ).toEqual({ ...initialCurrentStats(character.sheet), wounded: true });
+  });
+  it("erhält Schattenmale nach Schattenabbau und lässt ihre Heilung nur beim Julfest zu", async () => {
+    const { name, store } = fresh();
+    await store.create("a", {
+      ...character,
+      sheet: {
+        ...character.sheet,
+        currentStats: {
+          ...character.sheet.currentStats,
+          shadow: 5,
+          shadowScars: 2,
+        },
+      },
+    });
+    await store.updateCurrentStats("a", character.id, { shadow: 2 });
+    await expect(
+      store.updateCurrentStats("a", character.id, { shadow: 1 }),
+    ).rejects.toThrow("Gesamt-Schatten");
+    await expect(
+      store.updateCurrentStats("a", character.id, { shadowScars: 1 }),
+    ).rejects.toThrow("Julfest");
+    expect(
+      (await createIndexedDbStore(name).list("a"))[0].sheet.currentStats,
+    ).toMatchObject({ shadow: 2, shadowScars: 2 });
+    await store.updateCurrentStats(
+      "a",
+      character.id,
+      { shadow: 1, shadowScars: 1 },
+      { healScarsAtYule: true },
+    );
+    expect(
+      (await createIndexedDbStore(name).list("a"))[0].sheet.currentStats,
+    ).toMatchObject({ shadow: 1, shadowScars: 1 });
   });
 });

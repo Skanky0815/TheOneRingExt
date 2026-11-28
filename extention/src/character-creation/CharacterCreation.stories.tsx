@@ -1,3 +1,4 @@
+import type { Character } from "../character-sheet/context/CharacterSheetContext";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import CharacterCreation from "./CharacterCreation";
@@ -160,6 +161,11 @@ const completeWithWeaponReward = (
         },
       }),
     );
+    const saved = requests.find(r => r.method === "post")?.data as Character;
+    await expect(saved.sheet.currentStats).toEqual({
+      endurance: saved.sheet.endurance, hope: saved.sheet.hope,
+      fatigue: 0, shadow: 0, shadowScars: 0, wounded: false, injury: "",
+    });
     await waitFor(() =>
       expect(obr.popover.close).toHaveBeenCalledWith("character-create"),
     );

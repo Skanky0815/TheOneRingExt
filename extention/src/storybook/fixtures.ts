@@ -12,6 +12,7 @@ export const character: Character = {
   roomId: "storybook-room",
   name: "Alaric",
   sheet: {
+    currentStats: { endurance: 25, hope: 12, fatigue: 0, shadow: 0, shadowScars: 0, wounded: false, injury: "" },
     treasure: 0,
     adventure: 0,
     skill: 0,

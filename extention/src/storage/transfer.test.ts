@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { character } from "../storybook/fixtures";
+import { initialCurrentStats } from "../character-sheet/helper/currentStats";
 import { parseCharacters, serializeCharacters } from "./transfer";
 
 describe("JSON-Sicherungen", () => {
@@ -41,6 +42,57 @@ describe("JSON-Sicherungen", () => {
     backup.characters[0].playerId = "fremder-spieler";
     expect(parseCharacters(JSON.stringify(backup))[0]).not.toHaveProperty(
       "playerId",
+    );
+  });
+  it("übernimmt alte v1-Sicherungen mit vollen aktuellen Ressourcen", () => {
+    const legacy = JSON.parse(serializeCharacters([character]));
+    legacy.version = 1;
+    delete legacy.characters[0].sheet.currentStats;
+    expect(
+      parseCharacters(JSON.stringify(legacy))[0].sheet.currentStats,
+    ).toEqual(initialCurrentStats(character.sheet));
+  });
+  it("überträgt aktuelle Werte und Verletzungen vollständig in Format v2", () => {
+    const stats = {
+      endurance: 4,
+      hope: 2,
+      fatigue: 3,
+      shadow: 2,
+      shadowScars: 1,
+      wounded: true,
+      injury: "Linker Arm",
+    };
+    const json = serializeCharacters([
+      { ...character, sheet: { ...character.sheet, currentStats: stats } },
+    ]);
+    expect(JSON.parse(json).version).toBe(2);
+    expect(parseCharacters(json)[0].sheet.currentStats).toEqual(stats);
+  });
+  it.each([
+    { endurance: -1 },
+    { endurance: 26 },
+    { hope: 13 },
+    { fatigue: 1.5 },
+    { shadow: -1 },
+    { shadowScars: "1" },
+    { shadow: 1, shadowScars: 2 },
+    { wounded: "true" },
+    { injury: 42 },
+  ])(
+    "weist ungültige aktuelle Werte im gesamten Import zurück: %j",
+    (patch) => {
+      const backup = JSON.parse(serializeCharacters([character, character]));
+      Object.assign(backup.characters[1].sheet.currentStats, patch);
+      expect(() => parseCharacters(JSON.stringify(backup))).toThrow(
+        "currentStats",
+      );
+    },
+  );
+  it("lehnt v2-Sicherungen ohne aktuelle Werte ab", () => {
+    const backup = JSON.parse(serializeCharacters([character]));
+    delete backup.characters[0].sheet.currentStats;
+    expect(() => parseCharacters(JSON.stringify(backup))).toThrow(
+      "aktuellen Charakterwerte",
     );
   });
 });

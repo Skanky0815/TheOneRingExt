@@ -1,3 +1,4 @@
+import { initialCurrentStats } from "../character-sheet/helper/currentStats";
 import type {
   Character,
   Sheet,
@@ -84,7 +85,36 @@ export function validateCharacter(value: unknown): Character {
     return invalid("id/name dürfen nicht leer sein");
   const s = object(character.sheet, "sheet");
   const skillData = object(s.skills, "sheet.skills");
+  const maxima = {
+    endurance: number(s.endurance, "endurance"),
+    hope: number(s.hope, "hope"),
+  };
+  const current =
+    s.currentStats === undefined
+      ? initialCurrentStats(maxima)
+      : object(s.currentStats, "currentStats");
+  const currentEndurance = number(current.endurance, "currentStats.endurance");
+  const currentHope = number(current.hope, "currentStats.hope");
+  if (currentEndurance > maxima.endurance)
+    return invalid("currentStats.endurance überschreitet das Maximum");
+  if (currentHope > maxima.hope)
+    return invalid("currentStats.hope überschreitet das Maximum");
+  const shadow = number(current.shadow, "currentStats.shadow");
+  const shadowScars = number(current.shadowScars, "currentStats.shadowScars");
+  if (shadowScars > shadow)
+    return invalid(
+      "currentStats.shadowScars dürfen den Gesamt-Schatten nicht überschreiten",
+    );
   const sheet: Sheet = {
+    currentStats: {
+      endurance: currentEndurance,
+      hope: currentHope,
+      fatigue: number(current.fatigue, "currentStats.fatigue"),
+      shadow,
+      shadowScars,
+      wounded: bool(current.wounded, "currentStats.wounded"),
+      injury: text(current.injury, "currentStats.injury"),
+    },
     treasure: number(s.treasure, "treasure"),
     adventure: number(s.adventure, "adventure"),
     skill: number(s.skill, "skill"),

@@ -1,3 +1,8 @@
+import {
+  applyCurrentStatsPatch,
+  type CurrentStatsOptions,
+  type CurrentStats,
+} from "../character-sheet/helper/currentStats";
 import type { Character } from "../character-sheet/context/CharacterSheetContext";
 import { validateCharacter } from "./validation";
 
@@ -8,6 +13,12 @@ export interface CharacterStore {
     playerId: string,
     id: string,
     update: Partial<Character>,
+  ): Promise<Character>;
+  updateCurrentStats(
+    playerId: string,
+    id: string,
+    patch: Partial<CurrentStats>,
+    options?: CurrentStatsOptions,
   ): Promise<Character>;
   remove(playerId: string, id: string, roomId: string): Promise<void>;
   select(playerId: string, id: string, roomId: string): Promise<void>;
@@ -100,13 +111,59 @@ export function createIndexedDbStore(
   function checkPlayer(playerId: string) {
     if (!playerId) throw new Error("Keine Spieler-ID verfügbar.");
   }
+  async function change(
+    playerId: string,
+    id: string,
+    edit: (character: Character) => Character,
+  ) {
+    checkPlayer(playerId);
+    return transaction<Character>("readwrite", (store, done, fail) => {
+      const request = store.get([playerId, id]);
+      request.onsuccess = () => {
+        const row = request.result as Row | undefined;
+        if (!row) {
+          fail("Charakter nicht gefunden.");
+          return;
+        }
+        try {
+          const previous = validateCharacter(row.character);
+          const character = validateCharacter({
+            ...edit(previous),
+            id,
+            roomId: previous.roomId,
+          });
+          store.put({ playerId, character });
+          done(character);
+        } catch (error) {
+          fail(
+            error instanceof Error
+              ? error.message
+              : "Ungültige Charakterdaten.",
+          );
+        }
+      };
+    });
+  }
   return {
     async list(playerId) {
       checkPlayer(playerId);
-      return transaction("readonly", (store, done) => {
+      return transaction("readonly", (store, done, fail) => {
         const request = store.index("playerId").getAll(playerId);
-        request.onsuccess = () =>
-          done((request.result as Row[]).map((row) => row.character));
+        request.onsuccess = () => {
+          try {
+            done(
+              (request.result as Row[]).map((row) =>
+                validateCharacter(row.character),
+              ),
+            );
+          } catch (error) {
+            fail(
+              error instanceof Error
+                ? error.message
+                : "Ungültige Charakterdaten.",
+            );
+          }
+        };
       });
     },
     async create(playerId, value) {
@@ -118,33 +175,22 @@ export function createIndexedDbStore(
       });
     },
     async update(playerId, id, update) {
-      checkPlayer(playerId);
-      return transaction("readwrite", (store, done, fail) => {
-        const request = store.get([playerId, id]);
-        request.onsuccess = () => {
-          const row = request.result as Row | undefined;
-          if (!row) {
-            fail("Charakter nicht gefunden.");
-            return;
-          }
-          try {
-            const character = validateCharacter({
-              ...row.character,
-              ...update,
-              id,
-              roomId: row.character.roomId,
-            });
-            store.put({ playerId, character });
-            done(character);
-          } catch (error) {
-            fail(
-              error instanceof Error
-                ? error.message
-                : "Ungültige Charakterdaten.",
-            );
-          }
-        };
-      });
+      return change(playerId, id, (previous) => ({ ...previous, ...update }));
+    },
+    async updateCurrentStats(playerId, id, patch, options) {
+      // Innerhalb derselben Transaktion zusammenführen: parallele Feldänderungen
+      // dürfen andere aktuelle Werte nicht mit einem alten Bogen überschreiben.
+      return change(playerId, id, (previous) => ({
+        ...previous,
+        sheet: {
+          ...previous.sheet,
+          currentStats: applyCurrentStatsPatch(
+            previous.sheet.currentStats,
+            patch,
+            options,
+          ),
+        },
+      }));
     },
     async remove(playerId, id, roomId) {
       checkPlayer(playerId);

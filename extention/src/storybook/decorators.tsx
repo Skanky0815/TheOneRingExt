@@ -21,6 +21,7 @@ export const withSheet: Decorator = (Story, context) => (
       attributeCheck,
       attackCheck,
       setMetadataValue,
+      saveCurrentStats: fn(async () => {}),
     }}
   >
     <Story />

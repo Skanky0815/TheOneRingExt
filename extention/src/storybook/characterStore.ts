@@ -1,3 +1,4 @@
+import { applyCurrentStatsPatch } from "../character-sheet/helper/currentStats";
 import { character } from "./fixtures";
 import type { Character } from "../character-sheet/context/CharacterSheetContext";
 import type { CharacterStore } from "../storage/indexedDb";
@@ -22,7 +23,7 @@ function record(method: string, url: string, data?: unknown) {
 const store: CharacterStore = {
   async list() {
     record("get", "/characters");
-    return structuredClone(characters);
+    return characters.map(validateCharacter);
   },
   async create(_playerId, character) {
     const created = validateCharacter(character);
@@ -41,6 +42,14 @@ const store: CharacterStore = {
     record("put", `/characters/${id}`, character);
     characters[index] = character;
     return structuredClone(character);
+  },
+  async updateCurrentStats(playerId, id, patch, options) {
+    const previous = characters.find(c => c.id === id);
+    if (!previous) throw new Error("Charakter nicht gefunden.");
+    const normalized = validateCharacter(previous);
+    return store.update(playerId, id, { sheet: { ...normalized.sheet,
+      currentStats: applyCurrentStatsPatch(normalized.sheet.currentStats, patch, options),
+    } });
   },
   async remove(_playerId, id, roomId) {
     if (characters.find((c) => c.id === id)?.roomId === roomId)

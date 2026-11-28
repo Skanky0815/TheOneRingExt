@@ -44,6 +44,8 @@ an DicePlus für Würfelproben.
 - Verwende React Query für asynchrone Charakterdaten; berücksichtige Spieler und Raum in
   Cache-Schlüsseln, wenn die Daten davon abhängen.
 - Behandle Ladezustände, leere Ergebnisse und Speicherfehler sichtbar.
+- Maximalwerte und aktuelle Ressourcen getrennt halten. Aktuelle Werte stehen unter
+  `sheet.currentStats`; Änderungen an einzelnen Feldern atomar zusammenführen.
 - Validiere JSON-Importe vollständig vor dem Schreiben. Importiere atomar als neue
   Kopien und melde Speichererfolg erst nach IndexedDB-Transaktionsabschluss.
 - Prüfe Eingaben serverseitig. Eine vom Client gesendete Spieler-ID ist kein

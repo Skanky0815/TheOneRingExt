@@ -1,3 +1,4 @@
+import type { CurrentStatsOptions, CurrentStats } from "../helper/currentStats";
 import store from "../../storage/characterStore";
 import { getPlayerScope } from "../../libs/playerScope";
 import { notifyCharacterChange } from "../../storage/changes";
@@ -14,5 +15,11 @@ export async function createCharacter(character: Character) {
 export async function updateCharacter(id: string, character: Partial<Character>) {
   const { playerId } = getPlayerScope();
   const updated = await store.update(playerId, id, character);
+  notifyCharacterChange(playerId); return updated;
+}
+
+export async function updateCurrentStats(id: string, patch: Partial<CurrentStats>, options?: CurrentStatsOptions) {
+  const { playerId } = getPlayerScope();
+  const updated = await store.updateCurrentStats(playerId, id, patch, options);
   notifyCharacterChange(playerId); return updated;
 }

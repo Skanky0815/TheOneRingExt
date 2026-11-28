@@ -4,8 +4,12 @@ type Message = { data: unknown };
 const listeners = new Map<string, Set<(message: Message) => void>>();
 const obr = {
   isAvailable: false,
-  isReady: false,
+  isReady: true,
   onReady: fn((callback: () => void) => callback()),
+  theme: {
+    getTheme: fn(async () => ({ mode: "LIGHT" })),
+    onChange: fn((_callback: unknown) => () => {}),
+  },
   room: { id: "storybook-room" },
   player: {
     id: "storybook-player",

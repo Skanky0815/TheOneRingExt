@@ -18,9 +18,9 @@ const config: StorybookConfig = {
             ),
           },
           {
-            find: /.*\/libs\/client\.ts$/,
+            find: /.*\/storage\/characterStore(?:\.ts)?$/,
             replacement: fileURLToPath(
-              new URL("../src/storybook/client.ts", import.meta.url),
+              new URL("../src/storybook/characterStore.ts", import.meta.url),
             ),
           },
         ],

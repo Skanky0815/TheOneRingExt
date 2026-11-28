@@ -1,7 +1,7 @@
 {
   "name": "theoneringext",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "./node_modules/.bin/vite",
@@ -14,7 +14,11 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:stories": "vitest run --project storybook",
-    "test:stories:watch": "vitest --project storybook"
+    "test:stories:watch": "vitest --project storybook",
+    "test:storage": "vitest run --project storage",
+    "build:pages": "VITE_BASE_PATH=/TheOneRingExt/ npm run build",
+    "version": "node scripts/sync-version.mjs",
+    "check:pages": "node scripts/verify-pages.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -23,7 +27,6 @@
     "@mui/material": "^9.1.1",
     "@owlbear-rodeo/sdk": "^3.1.0",
     "@tanstack/react-query": "^5.101.0",
-    "axios": "^1.18.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "uuid": "^14.0.1"

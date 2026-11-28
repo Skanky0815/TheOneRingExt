@@ -6,7 +6,7 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![Storybook 10](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
-![Go 1.24](https://img.shields.io/badge/Go-1.24-00ADD8?logo=go&logoColor=white)
+[![Release](https://img.shields.io/github/v/release/Skanky0815/TheOneRingExt)](https://github.com/Skanky0815/TheOneRingExt/releases)
 
 Erweiterung für [Owlbear Rodeo](https://www.owlbear.rodeo/) zum Rollenspiel
 „The One Ring“. Sie verbindet Charaktererstellung, Heldenverwaltung und
@@ -22,7 +22,8 @@ Charakterbogen mit einer Anbindung an DicePlus für Würfelproben.
 - **DicePlus:** Nachrichtenvertrag und Anforderung von Fertigkeitsproben.
 - **Storybook:** 37 Story-Dateien mit Komponentenbeschreibungen, Zuständen,
   Interaktionstests und vollständigem Erstellungsablauf.
-- **API:** Go-HTTP-Server mit PostgreSQL und eingebetteten SQL-Migrationen.
+- **Lokale Speicherung:** IndexedDB pro Owlbear-Spieler mit JSON-Export und -Import.
+- **Veröffentlichung:** Statische Erweiterung für GitHub Pages, Release per Versionstag.
 
 Das Projekt ist noch in Entwicklung: Kulturdaten sind teilweise unvollständig,
 Gönner und Vorteile noch nicht vollständig umgesetzt. Angriffsauswertung,
@@ -54,31 +55,14 @@ Ausprobieren der Charaktererstellung die Story **Initial** öffnen. **Complete**
 führt den Ablauf als Interaktionstest aus. Mobile Ansichten lassen sich in einer
 einzelnen Story über das Viewport-Menü der oberen Werkzeugleiste auswählen.
 
-Storybook verwendet lokale API- und Owlbear-Mocks. Es verändert keine echten
+Storybook verwendet lokale Speicher- und Owlbear-Mocks. Es verändert keine echten
 Charaktere und öffnet keine echten Owlbear-Popover. Die Vorschau ersetzt keinen
 Integrationstest mit Owlbear Rodeo und DicePlus.
 
-## Lokale Entwicklung
+## Lokale Entwicklung und Speicherung
 
-### Backend und Datenbank
-
-Mit Docker und Docker Compose im Projektstamm starten:
-
-```sh
-docker compose up --build
-```
-
-Die API ist unter `http://localhost:8080/api` erreichbar. PostgreSQL verwendet
-Port `5432`. Compose enthält lokale Entwicklungswerte; eigene Verbindungen werden
-über `DATABASE_URL`, `PORT` und `CORS_ALLOWED_ORIGINS` konfiguriert.
-
-Alternativ lässt sich der Server mit Go gemäß [server/go.mod](server/go.mod)
-betreiben. Weitere Hinweise stehen in [server/README.md](server/README.md).
-Die aktuelle API verwendet die unten aufgeführten Charakter-Endpunkte.
-
-### Frontend
-
-In einem separaten Terminal:
+Für die Erweiterung werden kein eigener Backend-Dienst, PostgreSQL oder Node.js
+im laufenden Betrieb benötigt. Node.js 24 und npm werden zum Entwickeln und Bauen benötigt:
 
 ```sh
 cd extention
@@ -86,11 +70,84 @@ npm ci
 npm run dev
 ```
 
-Vite zeigt die lokale URL beim Start an, üblicherweise
-`http://localhost:5173`. Der API-Client verwendet aktuell fest
-`http://localhost:8080/api`. Die vollständige Erweiterung benötigt den
-Owlbear-Kontext; für eigenständige Komponentenentwicklung Storybook verwenden.
-Das Manifest liegt unter [extention/public/manifest.json](extention/public/manifest.json).
+Vite zeigt die lokale URL an, üblicherweise `http://localhost:5173`.
+Die Erweiterung benötigt den Owlbear-Kontext; Komponenten lassen sich eigenständig
+in Storybook ansehen. Das Manifest liegt unter
+[extention/public/manifest.json](extention/public/manifest.json).
+
+Charaktere werden in IndexedDB gespeichert, getrennt nach Owlbear-Spieler-ID.
+Der aktive Held eines Raums bleibt nach dem Neuladen ausgewählt. Das ist eine
+lokale Zuordnung, keine Anmeldung oder Synchronisierung mit anderen Geräten.
+Änderungen aus dem Erstellungsfenster aktualisieren die Hauptansicht.
+
+In der Heldenübersicht exportiert **JSON exportieren** alle eigenen Helden.
+**JSON importieren** prüft die gesamte Sicherung und legt neue Kopien mit neuen
+IDs an. Bestehende Helden werden nicht überschrieben; importierte Helden müssen
+für den aktuellen Raum neu ausgewählt werden. Das Sicherungsformat besitzt eine
+eigene Versionsnummer, unabhängig von der App-Version.
+
+Browserprofil, Hosting-Origin und gegebenenfalls die Speicherpartition des
+Browsers bestimmen den Datenbestand. Ein anderes Gerät, ein anderes Profil,
+gelöschte Browserdaten oder der Wechsel von localhost zu GitHub Pages führen
+zu einem separaten bzw. leeren Bestand. Deshalb regelmäßig JSON-Sicherungen
+außerhalb des Browsers aufbewahren. Es gibt keine automatische Cloud-Sicherung.
+Blockierter Speicher oder Schreibfehler werden angezeigt.
+
+Der bisherige Go-/PostgreSQL-Server und `compose.yml` bleiben als Altbestand
+vorhanden. Die Erweiterung greift nicht mehr darauf zu. Bestehende Serverdaten
+werden weder gelöscht noch automatisch migriert. Der JSON-Import akzeptiert das
+neue versionierte Sicherungsformat; rohe API-Antworten oder SQL-Dumps müssen zuvor
+gezielt konvertiert werden. Historische Serverhinweise: [server/README.md](server/README.md).
+
+## GitHub Pages, Versionen und Releases
+
+Die Versionsquelle ist `extention/package.json`, zunächst **0.1.0**.
+Paket-Lock und Owlbear-Manifest müssen dieselbe Version enthalten.
+`npm version` aktualisiert die Paketdateien und synchronisiert über das
+`version`-Skript das Manifest:
+
+```sh
+cd extention
+npm version patch --no-git-tag-version
+npm run build:pages
+npm run check:pages
+```
+
+`build:pages` baut nach `extention/dist/` mit `/TheOneRingExt/` als Basispfad.
+Enthalten sind `index.html`, `charater-create.html`, Manifest und Assets.
+Für einen anderen Pfad: `VITE_BASE_PATH=/anderer-pfad/ npm run build` und
+anschließend mit demselben `VITE_BASE_PATH` `npm run check:pages` ausführen.
+Für lokales Hosting im Root genügt `npm run build`.
+
+Der Workflow [Release and Pages](.github/workflows/release.yml) startet bei einem
+gepushten Tag wie `v0.1.0`. Er prüft Tag und Versionen, führt Lint, Unit-,
+IndexedDB- und Storybook-Tests aus und baut Erweiterung und Storybook. Anschließend
+legt er ein GitHub-Release mit generierten Release Notes und einem ZIP des
+Pages-Builds an und veröffentlicht die Erweiterung über GitHub Pages.
+Ein erneuter Lauf aktualisiert das ZIP eines bereits vorhandenen Releases.
+Die Pages-Veröffentlichung hat einen eigenen Job; dessen Fehlschlag nimmt ein
+bereits erstelltes Release nicht zurück.
+
+Pages muss unter **Settings → Pages → Source: GitHub Actions** aktiviert sein
+(ist für dieses Repository bereits eingerichtet). Die Umgebung `github-pages` erlaubt `master` und Release-Tags `v*`;
+die Tag-Freigabe ist eingerichtet. Die Veröffentlichung erfolgt
+an die für das Repository konfigurierte Pages-Adresse. Ohne eigene Domain wäre
+das `https://skanky0815.github.io/TheOneRingExt/`; das Owlbear-Manifest läge unter
+`https://skanky0815.github.io/TheOneRingExt/manifest.json`.
+
+Nach Prüfung und Commit des gewünschten Versionsstands erfolgt ein Release
+bewusst durch einen Tag-Push, beispielsweise für die vorbereitete erste Version:
+
+```sh
+git tag -a v0.1.0 -m "Release 0.1.0"
+git push origin master
+git push origin v0.1.0
+```
+
+Diese Befehle sind die Anleitung zur Veröffentlichung; das Vorbereiten des
+Workflows erzeugt keinen Tag und löst noch kein Deployment aus. Für spätere
+Versionen den passenden neuen Tag verwenden. Die Erweiterung selbst läuft
+anschließend vollständig als statische Seite im Browser.
 
 ## Prüfungen
 
@@ -99,13 +156,15 @@ Frontend, jeweils im Verzeichnis `extention/`:
 ```sh
 npm run lint
 npm run test
+npm run test:storage
 npm run test:stories
-npm run build
+npm run build:pages
+npm run check:pages
 npm run build-storybook
 ```
 
 `npm run test` führt die Unit-Tests aus, `npm run test:stories` die
-Storybook-Tests in Chromium. Die Watch-Varianten heißen `test:watch` und
+Storybook-Tests in Chromium. `test:storage` prüft die echte IndexedDB in Chromium. Die Watch-Varianten heißen `test:watch` und
 `test:stories:watch`. Für Linux benötigt Chromium zusätzlich Systempakete:
 
 ```sh
@@ -126,7 +185,7 @@ Kompilierbarkeit. Datenbankverhalten muss mit PostgreSQL geprüft werden.
 
 Der Workflow [Frontend tests](.github/workflows/frontend-tests.yml) läuft bei
 Pull Requests und Pushes auf `master` und kann zusätzlich manuell gestartet werden. Er prüft Lint,
-Unit- und Storybook-Tests sowie beide Frontend-Builds unter Node.js 24 auf Linux.
+Unit-, IndexedDB- und Storybook-Tests sowie den geprüften Pages-Build und den Storybook-Build unter Node.js 24 auf Linux.
 Ältere Durchläufe desselben PRs werden bei neuen Änderungen abgebrochen.
 Der Workflow deployt nichts und enthält keine Backend-Integrationsprüfung.
 Das Status-Badge oben zeigt den letzten Durchlauf auf `master`; beim privaten
@@ -141,31 +200,16 @@ Repository ist dafür gegebenenfalls eine GitHub-Anmeldung erforderlich.
 | `extention/src/character-sheet/`    | Charakterbogen und dessen Zustand              |
 | `extention/src/component/`          | Gemeinsame UI-Komponenten                      |
 | `extention/src/assets/`             | Spieldaten, Typen und Bilder                   |
-| `extention/src/libs/`               | API-Client und DicePlus-Nachrichten            |
+| `extention/src/libs/`               | Owlbear-Spielerkontext und DicePlus-Nachrichten |
+| `extention/src/storage/`            | IndexedDB, Validierung, JSON-Sicherungen       |
 | `extention/src/storybook/`          | Beispieldaten, Mocks und Kontext-Decorator     |
 | `extention/.storybook/`             | Storybook-Konfiguration und Docs-Theme         |
-| `server/internal/`                  | Datenmodell, HTTP-Handler und Datenbankzugriff |
+| `server/internal/`                  | Bisheriger Backend-Code, vom Frontend ungenutzt |
 | `compose.yml`                       | Lokale PostgreSQL- und Server-Umgebung         |
 
 Die vorhandene Verzeichnisschreibweise `extention/` bleibt bewusst erhalten.
 Hinweise zur Zusammenarbeit stehen in [AGENTS.md](AGENTS.md), Einzelheiten zum
 Frontend und zu Storybook in [extention/README.md](extention/README.md).
-
-## API-Überblick
-
-| Methode  | Pfad                        | Zweck                                               |
-| -------- | --------------------------- | --------------------------------------------------- |
-| `GET`    | `/api/health`               | Datenbankverbindung prüfen                          |
-| `GET`    | `/api/characters`           | Charaktere des Spielers laden; optional `?roomId=…` |
-| `POST`   | `/api/characters`           | Charakter erstellen                                 |
-| `GET`    | `/api/characters/{id}`      | Einzelnen Charakter laden                           |
-| `PUT`    | `/api/characters/{id}`      | Charakter aktualisieren                             |
-| `DELETE` | `/api/characters/{id}`      | Charakter löschen                                   |
-| `PATCH`  | `/api/characters/{id}/room` | Charakter einem Raum zuordnen                       |
-
-Charakteranfragen verwenden den Header `tor-player-id`. Dieser Header ist
-aktuell eine Zuordnung zum Spieler, kein Identitätsnachweis. CORS ersetzt keine
-Authentifizierung; diese Abgrenzung ist vor einem öffentlichen Betrieb zu beachten.
 
 ## Quellen und Assets
 

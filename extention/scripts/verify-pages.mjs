@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { readFile, access } from "node:fs/promises";
+import { resolve, join } from "node:path";
+
+const base = process.env.VITE_BASE_PATH || "/TheOneRingExt/";
+assert(base.startsWith("/") && base.endsWith("/"), "Ungültiger Basispfad");
+const dist = resolve("dist");
+const manifest = JSON.parse(
+  await readFile(join(dist, "manifest.json"), "utf8"),
+);
+const pkg = JSON.parse(await readFile("package.json", "utf8"));
+assert.equal(manifest.version, pkg.version, "Manifestversion");
+assert.equal(manifest.action.icon, `${base}icon.svg`);
+assert.equal(manifest.action.popover, `${base}index.html`);
+await access(join(dist, ".nojekyll"));
+await access(join(dist, "icon.svg"));
+for (const page of ["index.html", "charater-create.html"]) {
+  const html = await readFile(join(dist, page), "utf8");
+  const references = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)];
+  assert(references.length > 0, `${page}: Keine lokalen Assets gefunden`);
+  for (const [, url] of references) {
+    assert(url.startsWith(base), `${page}: Falscher Assetpfad ${url}`);
+    await access(join(dist, url.slice(base.length)));
+  }
+}
+console.log(
+  `Pages-Artefakt geprüft: Version ${pkg.version}, Basispfad ${base}, beide HTML-Einstiegspunkte.`,
+);

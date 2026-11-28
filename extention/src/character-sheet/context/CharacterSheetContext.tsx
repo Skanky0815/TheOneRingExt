@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import usePlayerScope from "../../hook/usePlayerScope";
+import { useCharacterChanges } from "../../storage/changes";
 import { isSuccessfulAttributeCheck } from "../helper/attributeCheck.ts";
 import OBR from "@owlbear-rodeo/sdk";
 import { createContext, type ReactNode, useCallback, useMemo } from "react";
@@ -98,6 +101,8 @@ export interface RollOptions {
 interface CharacterSheetContextValue {
   character: Character | undefined;
   isLoading: boolean;
+  error?: Error | null;
+  retry?: () => void;
   setMetadataValue: (key: string, value: number) => Promise<void>;
   attributeCheck: (options: RollOptions, targetNumber: number) => Promise<void>;
   attackCheck: (weapon: Weapon) => Promise<void>;
@@ -109,18 +114,16 @@ const CharacterSheetContext = createContext<
 
 export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
   const queryClient = useQueryClient();
-  const { data: character, isLoading } = useQuery<Character>({
-    queryKey: ["character"],
-    queryFn: async (): Promise<Character> => {
-      const response = await fetchCharacterForRoom(OBR.room.id);
-
-      return response.data[0];
-    },
+  const { playerId, roomId } = usePlayerScope();
+  useCharacterChanges();
+  const { data: character, isLoading, error, refetch } = useQuery({
+    queryKey: ["character", playerId, roomId],
+    queryFn: async () => (await fetchCharacterForRoom(roomId)) ?? null,
   });
 
-  if (character) {
-    OBR.player.setName(character.name);
-  }
+  useEffect(() => {
+    if (character) void OBR.player.setName(character.name);
+  }, [character]);
 
   const setMetadataValue = useCallback(
     async (key: string, value: number) => {
@@ -128,9 +131,9 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
         ...character!,
         sheet: { ...character!.sheet, [key]: value },
       });
-      queryClient.invalidateQueries({ queryKey: ["character"] });
+      queryClient.invalidateQueries({ queryKey: ["character", playerId, roomId] });
     },
-    [character, queryClient],
+    [character, queryClient, playerId, roomId],
   );
 
   const attributeCheck = useCallback(
@@ -197,13 +200,15 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
 
   const value = useMemo<CharacterSheetContextValue>(
     () => ({
-      character: character,
+      character: character ?? undefined,
+      error,
+      retry: () => { void refetch(); },
       isLoading,
       setMetadataValue,
       attributeCheck,
       attackCheck,
     }),
-    [character, isLoading, setMetadataValue, attributeCheck, attackCheck],
+    [character, isLoading, error, refetch, setMetadataValue, attributeCheck, attackCheck],
   );
 
   return (

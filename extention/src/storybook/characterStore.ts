@@ -1,0 +1,69 @@
+import { character } from "./fixtures";
+import type { Character } from "../character-sheet/context/CharacterSheetContext";
+import type { CharacterStore } from "../storage/indexedDb";
+import { validateCharacter } from "../storage/validation";
+
+let characters: Character[] = [];
+let failure: Error | null = null;
+// Operationsprotokoll für bestehende Story-Assertions; es werden keine HTTP-Requests gesendet.
+export const requests: { method: string; url: string; data: unknown }[] = [];
+export function resetStore(data: Character[] = [character]) {
+  characters = structuredClone(data);
+  requests.length = 0;
+  failure = null;
+}
+export function failStore(error: Error) {
+  failure = error;
+}
+function record(method: string, url: string, data?: unknown) {
+  if (failure) throw failure;
+  requests.push({ method, url, data: structuredClone(data) });
+}
+const store: CharacterStore = {
+  async list() {
+    record("get", "/characters");
+    return structuredClone(characters);
+  },
+  async create(_playerId, character) {
+    const created = validateCharacter(character);
+    record("post", "/characters", created);
+    characters.push(created);
+    return structuredClone(created);
+  },
+  async update(_playerId, id, update) {
+    const index = characters.findIndex((c) => c.id === id);
+    if (index < 0) throw new Error("Charakter nicht gefunden.");
+    const character = validateCharacter({
+      ...characters[index],
+      ...update,
+      id,
+    });
+    record("put", `/characters/${id}`, character);
+    characters[index] = character;
+    return structuredClone(character);
+  },
+  async remove(_playerId, id, roomId) {
+    if (characters.find((c) => c.id === id)?.roomId === roomId)
+      throw new Error("Du kannst nicht deinen aktiven Charakter löschen.");
+    record("delete", `/characters/${id}`);
+    characters = characters.filter((c) => c.id !== id);
+  },
+  async select(_playerId, id, roomId) {
+    record("patch", `/characters/${id}/room`, { roomId });
+    characters = characters.map((c) => ({
+      ...c,
+      roomId: c.id === id ? roomId : c.roomId === roomId ? null : c.roomId,
+    }));
+  },
+  async importCopies(_playerId, values) {
+    const copies = values.map((value) => ({
+      ...validateCharacter(value),
+      id: crypto.randomUUID(),
+      roomId: null,
+    }));
+    record("import", "/characters", copies);
+    characters.push(...copies);
+    return copies.length;
+  },
+};
+export default store;

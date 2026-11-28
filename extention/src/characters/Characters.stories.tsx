@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import Characters from "./Characters";
-import { resetApi, requests } from "../storybook/client";
+import { resetStore, requests } from "../storybook/characterStore";
 import { character } from "../storybook/fixtures";
 import obr from "../storybook/obr";
 const meta = {
@@ -43,7 +43,7 @@ export const Empty: Story = {
       },
     },
   },
-  beforeEach: () => resetApi([]),
+  beforeEach: () => resetStore([]),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -86,7 +86,7 @@ export const DeleteInactive: Story = {
     },
   },
   beforeEach: () =>
-    resetApi([
+    resetStore([
       character,
       { ...character, id: "other-hero", roomId: null, name: "Balin" },
     ]),
@@ -107,5 +107,44 @@ export const DeleteInactive: Story = {
       url: "/characters/other-hero",
       data: undefined,
     });
+  },
+};
+
+export const ImportBackup: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findAllByRole("heading", { name: "Alaric" });
+    const { serializeCharacters } = await import("../storage/transfer");
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await userEvent.upload(input, new File([
+      serializeCharacters([{ ...character, name: "Importierter Held" }]),
+    ], "held.json", { type: "application/json" }));
+    await expect(await canvas.findByRole("heading", { name: "Importierter Held" })).toBeVisible();
+    await expect(canvas.getByText("1 Charaktere als neue Kopien importiert.")).toBeVisible();
+    await expect(requests.find(r => r.method === "import")?.data).toEqual([
+      expect.objectContaining({ id: expect.not.stringMatching(character.id), roomId: null }),
+    ]);
+  },
+};
+export const InvalidBackup: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findAllByRole("heading", { name: "Alaric" });
+    await userEvent.upload(canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!,
+      new File(["{"], "fehler.json", { type: "application/json" }));
+    await expect(await canvas.findByText("Die Datei enthält kein gültiges JSON.")).toBeVisible();
+    await expect(requests.some(r => r.method === "import")).toBe(false);
+    await expect(canvas.getAllByRole("heading", { name: "Alaric" })).toHaveLength(2);
+  },
+};
+export const StorageUnavailable: Story = {
+  beforeEach: async () => {
+    const { failStore } = await import("../storybook/characterStore");
+    failStore(new Error("Lokaler Speicher nicht verfügbar."));
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("Lokaler Speicher nicht verfügbar.")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
   },
 };

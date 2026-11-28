@@ -1,143 +1,92 @@
-# React + TypeScript + Vite
+# The One Ring – Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React, TypeScript, Vite und MUI; Owlbear Rodeo stellt den Spielerkontext und
+DicePlus die bisherige Würfelanbindung. Charaktere werden lokal in IndexedDB
+verwaltet. Ein eigener Server ist für den Betrieb nicht erforderlich.
 
-Currently, two official plugins are available:
+## Entwicklung
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
-
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
-
-## Storybook und Komponententests
-
-Im Verzeichnis `extention/` ausführen (Node.js 24 empfohlen):
+Mit Node.js 24 im Verzeichnis `extention/`:
 
 ```sh
 npm ci
 npx playwright install chromium
+npm run dev
+```
+
+Die Erweiterung benötigt Owlbear Rodeo. Für die Komponentenansicht ohne Spielraum:
+
+```sh
 npm run storybook
 ```
 
-Storybook öffnet sich auf `http://localhost:6006`. Die Navigation enthält
+Storybook läuft unter `http://localhost:6006`. Die Navigation enthält
 `Komponenten`, `Charaktererstellung`, `Charakterbogen` und `Abläufe`.
-Jede UI-Komponente besitzt eine benachbarte `*.stories.tsx`-Datei. Die Abläufe
-zeigen die gesamte Charaktererstellung, den Charakterbogen, die Heldenübersicht
-und die Navigation der Erweiterung.
+Die Docs erläutern Eigenschaften und Grenzen; das Viewport-Menü einer Story
+bietet mobile Ansichten. Die vollständige Erstellung lässt sich in **Initial**
+manuell ausprobieren und in **Complete** als Interaktionstest verfolgen.
+
+## Speicherung und Sicherungen
+
+`src/storage/indexedDb.ts` implementiert die versionierte Datenbank. Schreibende
+Operationen sind atomar und gelten erst nach Transaktionsabschluss als erfolgreich.
+Die Spieler-ID trennt lokale Bibliotheken; die Raum-ID bestimmt den aktiven Helden.
+React Query cached mit Spieler-/Raumschlüsseln. BroadcastChannel, lokale Ereignisse
+und erneuter Fensterfokus aktualisieren die Ansichten nach Änderungen.
+
+In der Heldenübersicht lassen sich JSON-Sicherungen exportieren und importieren.
+Importe werden vollständig strukturell geprüft und mit neuen IDs ohne Raumzuordnung
+als Kopien gespeichert. Die Prüfung ersetzt keine Prüfung der Spielregeln.
+Bestehende Helden bleiben erhalten. Sicherungen haben die Kennung
+`the-one-ring.characters` und Formatversion `1`; unbekannte Versionen werden
+abgelehnt. Es gibt keine automatische Übernahme bisheriger Serverdaten.
+
+Die Daten gehören zum jeweiligen Browserprofil und zur Hosting-Origin, eventuell
+zusätzlich zur Speicherpartition des Browsers. Geräte-/Browserwechsel oder das
+Löschen von Browserdaten erfordern ein zuvor exportiertes JSON-Backup. Die
+Erweiterung synchronisiert keine Charaktere zwischen Geräten.
+
+## Prüfung
 
 ```sh
-npm run test                  # bestehende Unit-Tests
-npm run test:stories          # alle Stories und play-Tests in Chromium
-npm run test:stories:watch    # Browser-Tests im Watch-Modus
 npm run lint
+npm run test                  # Unit-Tests einschließlich JSON-Validierung
+npm run test:storage          # echte IndexedDB in Chromium
+npm run test:stories          # Stories und play-Tests in Chromium
 npm run build
-npm run build-storybook       # statisches Storybook nach storybook-static/
+npm run build:pages
+npm run check:pages           # prüft dist/ auf Versionen und Unterpfad
+npm run build-storybook
 ```
 
-Die Story-Tests verwenden das offizielle Vitest-Addon von Storybook und benötigen
-keinen laufenden Storybook-Server. Sie prüfen unter anderem Auswahlbedingungen,
-Navigation, Würfelanfragen, den Löschschutz für aktive Helden und die Erstellung
-bis zum Speichern. Jede Story wird zusätzlich im Browser gerendert. Die
-`play`-Funktionen können auch direkt in Storybook nachvollzogen werden.
+Für Chromium unter Linux: `npx playwright install --with-deps chromium`.
+Watch-Modi: `test:watch` und `test:stories:watch`.
 
-### Beispieldaten und Isolation
+`.storybook/main.ts` ersetzt das Owlbear-SDK und den Charakterspeicher durch
+isolierte Mocks aus `src/storybook/`. Jede Story erhält zurückgesetzte Beispieldaten
+und einen eigenen React-Query-Client. Die Vorschau verändert keine echten Helden
+oder Owlbear-Popover. Die vollständige Erstellung verwendet den echten
+`CreateContextProvider`. Die Fixtures verwenden Waldläufer des Nordens, weil die
+Bardinger-Daten noch unvollständig sind.
 
-`.storybook/main.ts` ersetzt ausschließlich für Storybook das Owlbear-SDK und
-den API-Client durch lokale Mocks aus `src/storybook/`. Es werden keine echten
-Spieler geändert, Popover geöffnet oder Charaktere auf dem Server gespeichert.
-Die normalen Vite-Builds verwenden weiterhin die echten Anbindungen.
-API-Daten und SDK-Aufrufe werden vor jeder Story zurückgesetzt; jede Story
-bekommt einen eigenen React-Query-Client.
+Neue Stories verwenden `Meta`/`StoryObj` aus `@storybook/react-vite` und
+`expect`, `fn`, `userEvent`, `within` aus `storybook/test`. Speicher-Tests verwenden
+`*.browser.ts` und echte IndexedDB statt des Storybook-Mocks. Integration mit
+Owlbear Rodeo und DicePlus muss zusätzlich im Spielraum geprüft werden.
 
-Einzelne Schritte nach der Kulturauswahl verwenden einen vorbereiteten,
-lokal veränderbaren Kontext. Die vollständige Charaktererstellung verwendet
-den echten `CreateContextProvider` und den simulierten API-Client. Die Fixtures
-verwenden die Waldläufer des Nordens, da die Bardinger-Daten noch unvollständig
-sind. Platzhalter und noch nicht implementierte Spielschritte werden unverändert
-angezeigt; die Tests führen keine neuen Spielregeln ein.
+## Builds und Veröffentlichung
 
-Neue Stories verwenden `Meta` und `StoryObj` aus `@storybook/react-vite` sowie
-`expect`, `fn`, `userEvent` und `within` aus `storybook/test`. Gemeinsame
-Fixtures und Kontext-Decorator liegen unter `src/storybook/`. Browser-Tests
-ersetzen keine Integrationsprüfung mit Owlbear Rodeo, DicePlus und PostgreSQL.
+`npm run build` erzeugt `dist/` für Hosting im Root. `npm run build:pages`
+verwendet `/TheOneRingExt/`; alternativ den Basispfad über `VITE_BASE_PATH`
+setzen. Vite baut beide HTML-Seiten und passt Manifest, Assets und das
+Erstellungs-Popover an den Basispfad an. Der Betrieb benötigt nur statisches
+HTTPS-Hosting, kein Node.js.
 
-Referenz: [Storybook Vitest-Addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon).
+Die Version steht in `package.json`. `npm version patch --no-git-tag-version`
+aktualisiert Paket, Lockdatei und Owlbear-Manifest. Der Release-Workflow prüft diese
+Version gegen den gepushten Tag `vX.Y.Z`, erstellt ein Release mit ZIP und deployt
+GitHub Pages. Die vollständige Anleitung steht in der
+[Projekt-README](../README.md#github-pages-versionen-und-releases).
 
-### Tests bei Pull Requests
-
-Der Workflow `.github/workflows/frontend-tests.yml` läuft bei jedem geöffneten,
-aktualisierten oder erneut geöffneten Pull Request und bei Pushes auf `master`.
-Zusätzlich lässt er sich
-unter GitHub Actions manuell starten, sobald er auf dem Standardbranch liegt.
-
-Er installiert die Abhängigkeiten mit `npm ci` unter Node.js 24 und prüft Lint,
-Unit-Tests, Storybook-Tests in Chromium sowie die Builds von Erweiterung und
-Storybook. Chromium und seine Linux-Systemabhängigkeiten werden auf dem Runner
-installiert; ein laufender Storybook-Server oder Backend ist nicht erforderlich.
-Neuere Änderungen am selben PR brechen einen noch laufenden älteren Durchlauf ab.
-Die Ergebnisse erscheinen im PR als Check `Unit and Storybook tests`.
+Der PR-Workflow prüft Lint, Unit-, IndexedDB- und Storybook-Tests, den Pages-Build
+mit Pfadprüfung sowie den Storybook-Build. Er veröffentlicht nichts.

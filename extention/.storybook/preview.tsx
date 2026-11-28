@@ -1,3 +1,4 @@
+import { OwlbearContextProvider } from "../src/context/OwlbearContext";
 import type { Preview } from "@storybook/react-vite";
 import { create } from "storybook/theming";
 import { CssBaseline, Box } from "@mui/material";
@@ -5,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { PluginThemeProvider } from "../src/plugin/PluginThemeProvider";
 import { NavigationContextProvider } from "../src/context/NavigationContext";
-import { resetApi } from "../src/storybook/client";
+import { resetStore } from "../src/storybook/characterStore";
 import { resetObr } from "../src/storybook/obr";
 
 const preview: Preview = {
@@ -26,7 +27,7 @@ const preview: Preview = {
     },
   },
   beforeEach() {
-    resetApi();
+    resetStore();
     resetObr();
   },
   decorators: [
@@ -41,7 +42,8 @@ const preview: Preview = {
           }),
       );
       return (
-        <QueryClientProvider client={client}>
+        <OwlbearContextProvider>
+<QueryClientProvider client={client}>
           <PluginThemeProvider>
             <CssBaseline />
             <NavigationContextProvider>
@@ -51,6 +53,7 @@ const preview: Preview = {
             </NavigationContextProvider>
           </PluginThemeProvider>
         </QueryClientProvider>
+</OwlbearContextProvider>
       );
     },
   ],

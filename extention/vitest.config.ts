@@ -8,6 +8,18 @@ export default defineConfig({
     projects: [
       { extends: "./vite.config.ts", test: { name: "unit" } },
       {
+        test: {
+          name: "storage",
+          include: ["src/**/*.browser.ts"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+      {
         optimizeDeps: { include: ["storybook/theming"] },
         plugins: [
           storybookTest({

@@ -20,8 +20,9 @@ an DicePlus für Würfelproben.
 - `extention/src/characters/`: Heldenübersicht und Auswahl.
 - `extention/src/character-sheet/`: Charakterbogen und dessen Zustand.
 - `extention/src/assets/`: Spieldaten, Typen und Bilder.
-- `extention/src/libs/`: API-Client und DicePlus-Nachrichten.
-- `server/`: Go-HTTP-API mit PostgreSQL über pgx.
+- `extention/src/libs/`: Owlbear-Spielerkontext und DicePlus-Nachrichten.
+- `extention/src/storage/`: IndexedDB, JSON-Sicherungen, Validierung und Änderungsereignisse.
+- `server/`: Bisherige Go-HTTP-API mit PostgreSQL über pgx; vom Frontend ungenutzt.
 - `server/internal/sheet/`: HTTP-Handler und Datenbankzugriff.
 - `server/internal/model/`: Datenmodell des Charakterbogens.
 - `server/internal/db/`: Datenbankverbindung und eingebettete SQL-Migrationen.
@@ -33,14 +34,18 @@ an DicePlus für Würfelproben.
   Bestehende Änderungen des Nutzers erhalten; nichts ungefragt zurücksetzen.
 - Folge den vorhandenen Komponenten, Hooks und Formatierungskonventionen.
   Vermeide sachfremde Umbenennungen, Komplettformatierungen und neue Abhängigkeiten.
-- Halte Frontend-Typen, Go-Modelle und API-Verträge bei Änderungen konsistent.
-  Die Charakter-Endpunkte liegen unter `/api/characters`; Teile der README sind
-  veraltet. Prüfe Beschreibungen gegen die tatsächliche Implementierung.
+- Halte Frontend-Typen, Speicher-Validierung und JSON-Sicherungsformat konsistent.
+  IndexedDB-Schema und Sicherungsformat besitzen eigene Versionen. Änderungen an
+  gespeicherten Daten brauchen nachvollziehbare Migrationen; vorhandene Daten erhalten.
+  Der bisherige Server bleibt Altbestand. Bei Änderungen daran API-Verträge und
+  Go-Modelle abgleichen; seine Charakter-Endpunkte liegen unter `/api/characters`.
 - Führe Seiteneffekte und Owlbear-Abonnements in passenden React-Effekten aus;
   räume Listener und Timer auf. Berücksichtige die Bereitschaft des Owlbear SDK.
-- Verwende React Query für Serverdaten; berücksichtige Spieler und Raum in
+- Verwende React Query für asynchrone Charakterdaten; berücksichtige Spieler und Raum in
   Cache-Schlüsseln, wenn die Daten davon abhängen.
-- Behandle Ladezustände, leere Ergebnisse und fehlgeschlagene Requests sichtbar.
+- Behandle Ladezustände, leere Ergebnisse und Speicherfehler sichtbar.
+- Validiere JSON-Importe vollständig vor dem Schreiben. Importiere atomar als neue
+  Kopien und melde Speichererfolg erst nach IndexedDB-Transaktionsabschluss.
 - Prüfe Eingaben serverseitig. Eine vom Client gesendete Spieler-ID ist kein
   Identitätsnachweis; CORS ersetzt keine Authentifizierung.
 - Verändere Datenbankschemata über nachvollziehbare Migrationen. Beachte, dass
@@ -60,7 +65,11 @@ Frontend, im Verzeichnis `extention/`:
 ```sh
 npm run lint
 npm run test
-npm run build
+npm run test:storage
+npm run test:stories
+npm run build:pages
+npm run check:pages
+npm run build-storybook
 ```
 
 Backend, im Verzeichnis `server/` (Go-Version gemäß `go.mod`):
@@ -71,9 +80,10 @@ go vet ./...
 ```
 
 - Ergänze gezielte Tests bei Änderungen an Spiellogik, Fehlerbehebungen und
-  API-Verhalten. Bestehende Frontend-Tests verwenden Vitest.
+  Speicher- und API-Verhalten. Bestehende Frontend-Tests verwenden Vitest.
 - `go test` ohne Testdateien bestätigt nur die Kompilierbarkeit der Pakete.
-- Datenbankverhalten erfordert eine PostgreSQL-Instanz. UI- und
+- IndexedDB-Verhalten mit den echten Chromium-Speichertests prüfen.
+- Das Datenbankverhalten des bisherigen Servers erfordert eine PostgreSQL-Instanz. UI- und
   Integrationsprüfungen der Erweiterung benötigen gegebenenfalls Owlbear Rodeo
   und DicePlus. Statische Prüfungen ersetzen diese Laufzeittests nicht.
 - Für reine Dokumentationsänderungen genügt eine Prüfung von Inhalt und Pfaden.

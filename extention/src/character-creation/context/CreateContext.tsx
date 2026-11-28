@@ -1,3 +1,4 @@
+import usePlayerScope from "../../hook/usePlayerScope";
 import type { Culture, Skill } from "../../assets/Cultuers.ts";
 import { createContext, type ReactNode, useCallback, useState } from "react";
 import type { Calling } from "../../assets/Callings.ts";
@@ -59,6 +60,7 @@ interface CreateContextValue {
 const CreateContext = createContext<CreateContextValue | undefined>(undefined);
 
 export function CreateContextProvider({ children }: { children?: ReactNode }) {
+  usePlayerScope();
   // Die kulturellen Startwerte überleben das Aus-/Einblenden des Erfahrungsschritts.
   const [experienceBase, setExperienceBase] = useState<
     CreateContextValue["experienceBase"]
@@ -125,9 +127,9 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
 
   const createCharacterMutation = useMutation({
     mutationFn: createCharacter,
-    onSuccess: () => {
+    onSuccess: (created) => {
       OBR.notification.show("Charakter wurde erstellt", "SUCCESS").then(() => {
-        OBR.broadcast.sendMessage(`${ID}/character-created`, character, {
+        OBR.broadcast.sendMessage(`${ID}/character-created`, created, {
           destination: "LOCAL",
         });
         OBR.popover.close("character-create");

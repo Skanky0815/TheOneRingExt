@@ -1,4 +1,4 @@
-import { Box, Divider, Stack, Typography } from "@mui/material";
+import { Alert, Button, Box, Divider, Stack, Typography } from "@mui/material";
 import ValueInput from "./component/ValueInput.tsx";
 import reactLogo from "../assets/icon.svg";
 import StrengthBox from "./component/StrengthBox.tsx";
@@ -19,7 +19,9 @@ import { WitsSkillsBox } from "./component/WitsSkillsBox.tsx";
 import { HeartSkillsBox } from "./component/HeartSkillsBox.tsx";
 
 export default function Sheet() {
-  const { character, isLoading } = useCharacterSheet();
+  const { character, isLoading, error, retry } = useCharacterSheet();
+
+  if (error) return <Stack spacing={2}><Alert severity="error">{error.message}</Alert><Button onClick={retry}>Erneut versuchen</Button></Stack>;
 
   if (isLoading) {
     return <Loading />;

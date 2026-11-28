@@ -1,4 +1,11 @@
-# The One Ring Extension — Server
+# The One Ring Extension — bisheriger Server
+
+> Die aktuelle Erweiterung verwendet IndexedDB und JSON-Sicherungen. Sie benötigt
+> diesen Server nicht mehr. Code und bestehende Daten bleiben erhalten; eine
+> automatische Datenmigration ist nicht enthalten. Die folgenden Hinweise
+> dokumentieren den bisherigen Betrieb und können veraltet sein (insbesondere
+> die Beispiel-Endpunkte: die Implementierung verwendet `/api/characters`).
+> Aktuelles Setup: [Projekt-README](../README.md).
 
 Go-Anwendung für CRUD des Charakterbogens, deployt als Azure Functions Custom Handler.
 

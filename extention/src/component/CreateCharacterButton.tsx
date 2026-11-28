@@ -1,31 +1,17 @@
 import OBR from "@owlbear-rodeo/sdk";
 import { Button, Tooltip } from "@mui/material";
 import { PersonAdd as PersonAddIcon } from "@mui/icons-material";
-import { ID } from "../App.tsx";
-import { useQueryClient } from "@tanstack/react-query";
+import { useCharacterChanges } from "../storage/changes";
 
 export default function CreateCharacterButton() {
-  const queryClient = useQueryClient();
+  useCharacterChanges();
   const handleNewCharacter = () => {
-    OBR.popover
-      .open({
-        id: "character-create",
-        url: "/charater-create.html",
-        width: 1024,
-        height: 768,
-      })
-      .then(() => {
-        const unsubscribe = OBR.broadcast.onMessage(
-          `${ID}/character-created`,
-          () => {
-            queryClient
-              .invalidateQueries({ queryKey: ["characters"] })
-              .then(() => {
-                unsubscribe();
-              });
-          },
-        );
-      });
+    void OBR.popover.open({
+      id: "character-create",
+      url: `${import.meta.env.BASE_URL}charater-create.html`,
+      width: 1024,
+      height: 768,
+    }).catch(() => OBR.notification.show("Charaktererstellung konnte nicht geöffnet werden.", "ERROR"));
   };
 
   return (

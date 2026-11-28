@@ -1,3 +1,4 @@
+import { OwlbearContextProvider } from "./context/OwlbearContext";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
@@ -10,13 +11,15 @@ const client = new QueryClient();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <PluginThemeProvider>
-      <QueryClientProvider client={client}>
-        <CssBaseline />
-        <NavigationContextProvider>
-          <App />
-        </NavigationContextProvider>
-      </QueryClientProvider>
-    </PluginThemeProvider>
+    <OwlbearContextProvider>
+      <PluginThemeProvider>
+        <QueryClientProvider client={client}>
+          <CssBaseline />
+          <NavigationContextProvider>
+            <App />
+          </NavigationContextProvider>
+        </QueryClientProvider>
+      </PluginThemeProvider>
+    </OwlbearContextProvider>
   </StrictMode>,
 );

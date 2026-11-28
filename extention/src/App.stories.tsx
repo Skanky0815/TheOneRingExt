@@ -7,7 +7,7 @@ export default {
     docs: {
       description: {
         component:
-          "Die Erweiterung mit Navigation zwischen Charakterbogen, Notizen und Heldenübersicht. Die Notizansicht ist derzeit ein Platzhalter. In Storybook werden API- und Owlbear-Aufrufe lokal simuliert.",
+          "Die Erweiterung mit Navigation zwischen Charakterbogen, Notizen und Heldenübersicht. Die Notizansicht ist derzeit ein Platzhalter. In Storybook werden Speicher- und Owlbear-Aufrufe lokal simuliert.",
       },
     },
   },
@@ -35,5 +35,22 @@ export const Navigation: StoryObj<typeof App> = {
     await expect(
       await canvas.findByRole("heading", { name: "Character Auswahl" }),
     ).toBeVisible();
+  },
+};
+
+export const SwitchActiveCharacter: StoryObj<typeof App> = {
+  beforeEach: async () => {
+    const { resetStore } = await import("./storybook/characterStore");
+    const { character } = await import("./storybook/fixtures");
+    resetStore([character, { ...character, id: "second-hero", name: "Balin", roomId: null }]);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("heading", { name: "Alaric" });
+    await userEvent.click(canvas.getByRole("tab", { name: "Charaktere" }));
+    await userEvent.click(await canvas.findByRole("heading", { name: "Balin" }));
+    await canvas.findAllByRole("heading", { name: "Balin" });
+    await userEvent.click(canvas.getByRole("tab", { name: "Charakter" }));
+    await expect(await canvas.findByRole("heading", { name: "Balin" })).toBeVisible();
   },
 };

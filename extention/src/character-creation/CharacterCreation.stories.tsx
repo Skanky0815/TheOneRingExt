@@ -4,7 +4,7 @@ import CharacterCreation from "./CharacterCreation";
 import { withCreation } from "../storybook/decorators";
 import { selectCulture, selectCalling } from "../storybook/interactions";
 import { culture, calling } from "../storybook/fixtures";
-import { requests } from "../storybook/client";
+import { requests } from "../storybook/characterStore";
 import obr from "../storybook/obr";
 const meta = {
   title: "Abläufe/Charaktererstellung",
@@ -12,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Zusammenhängender Ablauf von der Kultur- und Berufungswahl über Erfahrung und Ausrüstung bis zum Namen und Speichern. „Initial“ eignet sich zum manuellen Ausprobieren; „Complete“ führt den vorhandenen Ablauf automatisch aus. Der echte Erstellungskontext wird verwendet, gespeichert wird ausschließlich im lokalen API-Mock. Noch leere Spielschritte bleiben als solche sichtbar.",
+          "Zusammenhängender Ablauf von der Kultur- und Berufungswahl über Erfahrung und Ausrüstung bis zum Namen und Speichern. „Initial“ eignet sich zum manuellen Ausprobieren; „Complete“ führt den vorhandenen Ablauf automatisch aus. Der echte Erstellungskontext wird verwendet, gespeichert wird ausschließlich im lokalen Speicher-Mock. Noch leere Spielschritte bleiben als solche sichtbar.",
       },
     },
     layout: "fullscreen",
@@ -43,7 +43,7 @@ export const Complete: Story = {
     docs: {
       description: {
         story:
-          "Der Interaktionstest übernimmt Kultur und Berufung, verteilt Erfahrung, durchläuft die weiteren Schritte und speichert den Namen Alaric im lokalen API-Mock. Er prüft anschließend das Schließen des simulierten Popovers.",
+          "Der Interaktionstest übernimmt Kultur und Berufung, verteilt Erfahrung, durchläuft die weiteren Schritte und speichert den Namen Alaric im lokalen Speicher-Mock. Er prüft anschließend das Schließen des simulierten Popovers.",
       },
     },
   },

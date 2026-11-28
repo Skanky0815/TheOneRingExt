@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CharacterSheetProvider } from "./context/CharacterSheetContext";
-import { resetApi } from "../storybook/client";
+import { resetStore } from "../storybook/characterStore";
 import { character } from "../storybook/fixtures";
 import obr from "../storybook/obr";
 import { ID } from "../App";
@@ -18,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Der vollständige Charakterbogen mit Attributen, Fertigkeiten, Ausrüstung und weiteren Bereichen. Die Stories zeigen einen Beispielhelden, den Ladezustand und die Ansicht ohne aktiven Charakter. Die Anzeige-Stories verwenden einen Storybook-Kontext, der Grenzwerttest den echten Charakterbogen-Kontext mit simulierten API- und Würfelantworten. Änderungen werden nicht auf einem Server gespeichert.",
+          "Der vollständige Charakterbogen mit Attributen, Fertigkeiten, Ausrüstung und weiteren Bereichen. Die Stories zeigen einen Beispielhelden, den Ladezustand und die Ansicht ohne aktiven Charakter. Die Anzeige-Stories verwenden einen Storybook-Kontext, der Grenzwerttest den echten Charakterbogen-Kontext mit simulierten Speicher- und Würfelantworten. Änderungen werden nicht auf einem Server gespeichert.",
       },
     },
   },
@@ -85,7 +85,7 @@ export const NumericRollBoundaries: Story = {
     },
   },
   beforeEach: () =>
-    resetApi([
+    resetStore([
       {
         ...character,
         sheet: { ...character.sheet, strength: 6, heart: 5, wits: 4 },

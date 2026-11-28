@@ -49,11 +49,17 @@ jobs:
       - name: Install Chromium and system dependencies
         run: npx --no-install playwright install --with-deps chromium
 
+      - name: IndexedDB browser tests
+        run: npm run test:storage
+
       - name: Storybook browser tests
         run: npm run test:stories
 
-      - name: Build extension
-        run: npm run build
+      - name: Build extension for Pages
+        run: npm run build:pages
+
+      - name: Verify Pages artifact
+        run: npm run check:pages
 
       - name: Build Storybook
         run: npm run build-storybook

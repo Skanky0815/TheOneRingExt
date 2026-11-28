@@ -1,17 +1,18 @@
-import apiClient from "../../libs/client.ts";
-import type { Character } from "../context/CharacterSheetContext.tsx";
+import store from "../../storage/characterStore";
+import { getPlayerScope } from "../../libs/playerScope";
+import { notifyCharacterChange } from "../../storage/changes";
+import type { Character } from "../context/CharacterSheetContext";
 
 export async function fetchCharacterForRoom(roomId: string) {
-  return await apiClient.get<Character[]>(`/characters?roomId=${roomId}`);
+  return (await store.list(getPlayerScope().playerId)).find(character => character.roomId === roomId);
 }
-
 export async function createCharacter(character: Character) {
-  return await apiClient.post(`/characters`, character);
+  const { playerId } = getPlayerScope();
+  const created = await store.create(playerId, character);
+  notifyCharacterChange(playerId); return created;
 }
-
-export async function updateCharacter(
-  id: string,
-  character: Partial<Character>,
-) {
-  return await apiClient.put(`/characters/${id}`, character);
+export async function updateCharacter(id: string, character: Partial<Character>) {
+  const { playerId } = getPlayerScope();
+  const updated = await store.update(playerId, id, character);
+  notifyCharacterChange(playerId); return updated;
 }

@@ -4,6 +4,8 @@ import { CultureCard } from "./CultureCard.tsx";
 import useCreate from "../hook/useCreate.ts";
 import { StepActions } from "./StepActions.tsx";
 import { cultureProblems } from "../helper/validateCulture";
+import { PREPARED_CULTURES } from "../../assets/PreparedCultures";
+import { UnavailableCultureCard } from "./UnavailableCultureCard";
 
 interface CultureStepProps {
   onNext: () => void;
@@ -34,6 +36,13 @@ export default function CultureStep({ onNext, onBack }: CultureStepProps) {
               culture.name === selectedCulture?.name ? cultureChoices : null
             }
             selected={culture.name === selectedCulture?.name}
+          />
+        ))}
+        {PREPARED_CULTURES.map((culture) => (
+          <UnavailableCultureCard
+            key={culture.name}
+            name={culture.name}
+            description={culture.description}
           />
         ))}
       </Stack>

@@ -160,6 +160,22 @@ Fertigkeitsproben berücksichtigen beide Zustände in der TOR-Auswertung.
 Maßgeblich sind die Zustände vor dem Hoffnungseinsatz für die jeweilige Probe;
 während des Würfelns geänderte Werte wirken erst auf weitere Proben.
 
+## Vorbereitete Kulturen
+
+Die Kulturübersicht enthält die sechs Kulturen des Grundregelwerks. Zwerge aus
+Durins Volk, Elben aus Lindon, Hobbits aus dem Auenland und Menschen aus Bree
+sind als Beschreibungskarten in `src/assets/PreparedCultures.ts` vorbereitet.
+Sie enthalten bewusst keine erfundenen Startwerte und sind nicht auswählbar.
+Nach dem GRW-Abgleich werden sie in die regulären Kulturdaten übernommen.
+
+Die deutschen Einführungstexte sind eigene Kurzfassungen. Quellen:
+
+- [Offizielle Leseprobe, Inhaltsverzeichnis](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/370267-sample.pdf):
+  Kulturen und GRW-Seiten 34 (Zwerge), 36 (Elben), 38 (Hobbits), 40 (Bree).
+- [Free-League-Vorstellung auf D&D Beyond](https://www.dndbeyond.com/posts/1859-venture-into-middle-earthtm-with-free-league):
+  kurze Hintergrundcharakterisierung. Dieser Artikel beschreibt die 5e-Adaption;
+  daraus werden ausschließlich Hintergrundmotive, keine Regeln übernommen.
+
 ## Prüfung
 
 ```sh

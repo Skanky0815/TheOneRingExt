@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, within } from "storybook/test";
 import CultureStep from "./CultureStep";
 import { withCreation } from "../../storybook/decorators";
+import { PREPARED_CULTURES } from "../../assets/PreparedCultures";
 const meta = {
   title: "Charaktererstellung/Schritte/CultureStep",
   parameters: {
@@ -32,6 +33,18 @@ export const Default: StoryObj<typeof meta> = {
       canvas.getByRole("heading", { name: "Heldenhafte Kulturen" }),
     ).toBeVisible();
     await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
-    await expect(canvas.getByText("Noch nicht verfügbar")).toBeVisible();
+    await expect(canvas.getAllByText("Noch nicht verfügbar")).toHaveLength(5);
+    for (const culture of PREPARED_CULTURES) {
+      const heading = canvas.getByRole("heading", {
+        name: culture.name,
+      });
+      await expect(heading).toBeVisible();
+      await expect(canvas.getByText(culture.description)).toBeVisible();
+      // Die Vorschau darf weder die Übernahme noch auswählbare Regeldaten anbieten.
+      const card = within(heading.closest(".MuiCard-root") as HTMLElement);
+      await expect(card.queryByRole("button")).not.toBeInTheDocument();
+      await expect(card.queryByRole("tab")).not.toBeInTheDocument();
+      await expect(card.getByRole("alert")).toHaveTextContent("Spielwerte");
+    }
   },
 };

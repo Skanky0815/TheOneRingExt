@@ -91,6 +91,37 @@ Gruppenverwaltung oder Synchronisierung und keine automatische Berechnung aus
 anderen Spielerhelden. Situative Gönnerwirkungen werden angezeigt (auch per Tooltip
 im Bogen), aber nicht automatisch ausgeführt oder abgebucht.
 
+Zusätzlich zeigt die Auswahl fünf **vorläufige, nicht auswählbare Vorschauen**
+aus `assets/PreparedPatrons.ts`: Celeborn und Galadriel als gemeinsamen Eintrag
+aus *Realms of the Three Rings* sowie Fróra (Tochter Dwalins), Mjolin von Harmelt,
+Daza Redhanded und Nál, die Schmiedin, aus *Moria – Through the Doors of Durin*.
+Bezeichnungen, Vollständigkeit, Gemeinschaftsboni und Sonderwirkungen sind noch
+am jeweiligen Buch abzugleichen. Der Nutzer hat diesen Abgleich ausdrücklich auf
+später verschoben. Es wird auch kein vorläufiger Nullbonus vergeben. Die
+Vorschauen gehören nicht zur Auswahl-/Speicherliste `PATRONS`; vorhandene
+Gönnerzuordnungen und Sicherungen ändern sich dadurch nicht.
+Die fünf Vorschauen besitzen eigene Imagegen-Illustrationen im Stil der
+vorhandenen Gönnerkarten. Optimierte WebP-Dateien, Alternativtexte, verzögertes
+Laden und eine Ersatzdarstellung bei Bildfehlern sind eingebunden. Prompts und
+Originalpfade stehen in `src/assets/img/patrons/PROVENANCE.md`; die Motive sind
+freie Interpretationen und ersetzen keinen Abgleich mit den Büchern.
+
+Die neuen deutschen Kurztexte sind eigene Zusammenfassungen und Abenteuerideen.
+Recherchegrundlagen und Grenzen:
+
+- [Moria, Verlagsübersicht](https://freeleaguepublishing.com/shop/the-one-ring/moria-through-the-doors-of-durin/)
+  bestätigt neue Gönner, nennt jedoch nicht die vollständigen Detailregeln.
+- [Moria-Spielbericht mit Gönnerliste](https://www.flechamagica.com/post/moria)
+  nennt die vier neuen Zwergengönner; keine verbindliche Quelle für Regelwerte
+  oder deutsche Übersetzungen.
+- [Rezension zu Realms of the Three Rings](https://rlyehreviews.blogspot.com/2026/07/realms-of-resistance.html)
+  behandelt die Elbenherrscher als Gönner und Galadriels Gaben. Die genaue
+  gemeinsame Gönnerregel bleibt offen; Círdan wird nicht doppelt angelegt.
+- [Peoples of Wilderland, Verlagsübersicht](https://www.freeleagueunbound.com/shop/the-one-ring/peoples-of-wilderland/)
+  beschreibt Kulturen und Herkunftstabellen; daraus sind keine zusätzlichen
+  Gönner belegt. Eine vollständige Liste aller Erweiterungsbücher wird hier
+  nicht beansprucht.
+
 Name, vollständige Kultur-/Berufungswahl, genau ausgegebene zehn Erfahrungspunkte,
 eine noch gültige Anfangsbelohnung und Gönner/Gemeinschaft werden vor dem Speichern
 geprüft. Doppelklicks erzeugen keinen zweiten Helden; Schreibfehler bleiben sichtbar

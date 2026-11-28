@@ -56,3 +56,47 @@ https://www.freeleagueunbound.com/the-one-ring/patrons/balin-son-of-fundin/
 
 Die vorläufig freigegebenen Bonus-/Wirkungsangaben wurden bei dieser visuellen
 Erweiterung nicht verändert; ihr vollständiger Regelabgleich bleibt in Issue #7.
+
+## Erweiterungsgönner – Vorschauen
+
+Erstellt am 28.11.2026 mit dem integrierten Imagegen-Werkzeug. Gleicher
+Aquarell-/Tuscheansatz wie die vorhandene Serie. Neue Originale als PNG;
+Formatkonvertierung auf 768 × 512 Pixel, WebP-Qualität 82, ohne inhaltliche
+Nachbearbeitung. Alle fünf Ausgaben wurden visuell geprüft.
+
+Die Gestaltung ist eine freie Interpretation: Alter, Kleidung, Haarfarbe und
+Szenerie sind gestalterische Entscheidungen, keine bestätigten Angaben aus den
+Erweiterungsbüchern. Namen, Zuordnung und Regeln der Vorschauen bleiben zum
+späteren Buchabgleich offen. Die Bilder schalten keine Gönnerauswahl frei.
+
+### Vollständige Prompts und Originale
+
+#### celeborn-galadriel.webp
+
+Original: `/Users/ricoschulz/.codex/generated_images/01a22118-d3ef-7a31-b6d4-503901e470fc/exec-76be749c-a177-4870-b4f7-80a316122463.png`
+
+Use case: illustration-story. Asset type: patron selection card for a Tolkien tabletop roleplaying companion. Original hand-painted watercolor and fine ink fantasy storybook illustration on textured ivory paper, subdued earthy pigments, softly shaded, detailed but legible at small sizes. Landscape 3:2, waist-up portrait, centered with generous clear margins around head and hands, gentle natural light. No text, borders, labels, logos or watermark. Original interpretation, no resemblance to film actors, no copied official art. Subject: Celeborn and Galadriel together, two dignified ageless elven rulers, Celeborn with long silver hair and Galadriel with long golden hair, both in elegant pale silver and ivory woodland robes, standing side by side on a quiet platform among golden-leaved trees of Lorien, warm filtered daylight, both faces equally visible.
+
+#### frora.webp
+
+Original: `/Users/ricoschulz/.codex/generated_images/01a22118-d3ef-7a31-b6d4-503901e470fc/exec-7ed87fba-98cb-4168-93cf-f21387a4280f.png`
+
+Use case: illustration-story. Asset type: patron selection card for a Tolkien tabletop roleplaying companion. Original hand-painted watercolor and fine ink fantasy storybook illustration on textured ivory paper, subdued earthy pigments, softly shaded, detailed but legible at small sizes. Landscape 3:2, waist-up portrait, centered with generous clear margins around head and hands, gentle natural light. No text, borders, labels, logos or watermark. Original interpretation, no resemblance to film actors, no copied official art. Subject: Frora, daughter of Dwalin, a young adult female dwarf explorer, sturdy proportions, thoughtful determined face, long reddish-brown braided hair, muted russet travelling cloak and practical leather belt, holding a folded map, old dwarven mountains and a distant shadowed stone archway behind her.
+
+#### mjolin.webp
+
+Original: `/Users/ricoschulz/.codex/generated_images/01a22118-d3ef-7a31-b6d4-503901e470fc/exec-26b49ed7-94bf-4b89-b4aa-ef84b9b70f35.png`
+
+Use case: illustration-story. Asset type: patron selection card for a Tolkien tabletop roleplaying companion. Original hand-painted watercolor and fine ink fantasy storybook illustration on textured ivory paper, subdued earthy pigments, softly shaded, detailed but legible at small sizes. Landscape 3:2, waist-up portrait, centered with generous clear margins around head and hands, gentle natural light. No text, borders, labels, logos or watermark. Original interpretation, no resemblance to film actors, no copied official art. Subject: Mjolin of Harmelt, an older male dwarf lord with a dark grey braided beard, solemn thoughtful face, modest weathered burgundy and brown clothing with a small bronze clasp, standing before old dwarf-built stone columns and a quiet dim hall, dignified but visibly worn surroundings.
+
+#### daza.webp
+
+Original: `/Users/ricoschulz/.codex/generated_images/01a22118-d3ef-7a31-b6d4-503901e470fc/exec-4df2950a-efa9-4d3e-bbe6-ea2d7f98850a.png`
+
+Use case: illustration-story. Asset type: patron selection card for a Tolkien tabletop roleplaying companion. Original hand-painted watercolor and fine ink fantasy storybook illustration on textured ivory paper, subdued earthy pigments, softly shaded, detailed but legible at small sizes. Landscape 3:2, waist-up portrait, centered with generous clear margins around head and hands, gentle natural light. No text, borders, labels, logos or watermark. Original interpretation, no resemblance to film actors, no copied official art. Subject: Daza Redhanded, a sturdy veteran dwarf adventurer with weathered face and dark braided hair, practical worn travelling cloak and red leather work gloves, standing near a rugged mountain path and ancient dwarf stonework, alert determined expression, no blood or gore, no text.
+
+#### nal.webp
+
+Original: `/Users/ricoschulz/.codex/generated_images/01a22118-d3ef-7a31-b6d4-503901e470fc/exec-7065ec4f-ad4f-48fe-98a9-e7a8012a3233.png`
+
+Use case: illustration-story. Asset type: patron selection card for a Tolkien tabletop roleplaying companion. Original hand-painted watercolor and fine ink fantasy storybook illustration on textured ivory paper, subdued earthy pigments, softly shaded, detailed but legible at small sizes. Landscape 3:2, waist-up portrait, centered with generous clear margins around head and hands, gentle natural light. No text, borders, labels, logos or watermark. Original interpretation, no resemblance to film actors, no copied official art. Subject: Nal the smith, a sturdy adult female dwarf craftswoman, dark braided hair tied away from the face, calm capable expression, heavy leather smithing apron over muted blue-grey sleeves, holding a small smithing hammer at rest beside an anvil, softly glowing forge and old carved stone workshop behind her.

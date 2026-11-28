@@ -4,6 +4,8 @@ import { StepActions } from "./StepActions.tsx";
 import useCreate from "../hook/useCreate";
 import { findPatron, PATRONS, startingFellowship } from "../../assets/Patrons";
 import PatronCard from "./PatronCard";
+import { PREPARED_PATRONS } from "../../assets/PreparedPatrons";
+import { PreparedPatronCard } from "./PreparedPatronCard";
 
 interface PatreonStepProps {
   onNext: () => void;
@@ -49,6 +51,9 @@ export const PatreonStep = ({ onNext, onBack }: PatreonStepProps) => {
             selected={option.id === id}
             onSelect={setId}
           />
+        ))}
+        {PREPARED_PATRONS.map((option) => (
+          <PreparedPatronCard key={option.id} patron={option} />
         ))}
       </Box>
       <TextField

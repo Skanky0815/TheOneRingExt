@@ -47,7 +47,7 @@ export function rollNativeDice(
   } catch (error) {
     if (error instanceof RollStartError) throw error;
     throw new RollStartError(
-      "Die sichere Zufallsquelle ist nicht verfügbar. Bitte DicePlus wählen.",
+      "Die sichere Zufallsquelle ist nicht verfügbar. Bitte die Browser-Unterstützung für sichere Zufallszahlen prüfen.",
     );
   }
 }

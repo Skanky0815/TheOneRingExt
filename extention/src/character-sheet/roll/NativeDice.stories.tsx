@@ -5,12 +5,11 @@ import useCharacterSheet from "../hook/useCharacterSheet";
 import SkillRow from "../component/SkillRow";
 import CurrentStatsBox from "../component/CurrentStatsBox";
 import { RollPresentationProvider, RollResultDialog } from "./RollPresentation";
-import { ROLL_PROVIDERS, type DiceProvider } from "./rollProviders";
+import { type DiceProvider } from "./rollProviders";
 import { TOR_ROLL_CHANNEL, type PresentedRoll } from "./rollProtocol";
 import { character } from "../../storybook/fixtures";
 import store, { requests } from "../../storybook/characterStore";
 import obr from "../../storybook/obr";
-import { DICE_PLUS_CHANNELS } from "../../libs/dicePlus";
 
 const controlledNative = fn<DiceProvider>(async (plan) => ({
   featDice: plan.featDice.count === 2 ? ["eye", "gandalf"] : ["gandalf"],
@@ -19,7 +18,6 @@ const controlledNative = fn<DiceProvider>(async (plan) => ({
     (_, i) => [6, 2, 5][i % 3],
   ),
 }));
-const providers = { ...ROLL_PROVIDERS, native: controlledNative };
 function Probe() {
   const { character: hero } = useCharacterSheet();
   const skill = hero?.sheet.skills.strength.find(
@@ -37,7 +35,7 @@ const meta = {
   component: Probe,
   render: () => (
     <RollPresentationProvider>
-      <CharacterSheetProvider providers={providers}>
+      <CharacterSheetProvider rollDice={controlledNative}>
         <Probe />
       </CharacterSheetProvider>
     </RollPresentationProvider>
@@ -81,8 +79,8 @@ async function openRoll(element: HTMLElement) {
   );
   const body = within(element.ownerDocument.body);
   await expect(
-    body.getByRole("combobox", { name: "Würfelanbieter" }),
-  ).toHaveValue("native");
+    body.queryByRole("combobox", { name: "Würfelanbieter" }),
+  ).not.toBeInTheDocument();
   return body;
 }
 export const PublicRoll: Story = {
@@ -91,7 +89,9 @@ export const PublicRoll: Story = {
     await userEvent.click(
       body.getByRole("checkbox", { name: "1 Punkt Hoffnung einsetzen" }),
     );
-    await userEvent.dblClick(body.getByRole("button", { name: "Würfeln" }));
+    await userEvent.dblClick(
+      body.getByRole("button", { name: "Öffentlich würfeln" }),
+    );
     const dialog = await body.findByRole("dialog", {
       name: `${character.name}: Athletik`,
     });
@@ -110,13 +110,11 @@ export const PublicRoll: Story = {
       ([channel]) => channel === TOR_ROLL_CHANNEL,
     );
     await expect(outgoing).toHaveLength(1);
+    await expect(
+      obr.broadcast.sendMessage.mock.calls.map(([channel]) => channel),
+    ).toEqual([TOR_ROLL_CHANNEL]);
     await expect(outgoing[0][2]).toEqual({ destination: "REMOTE" });
     await expect(outgoing[0][1]).not.toHaveProperty("character");
-    await expect(
-      obr.broadcast.sendMessage.mock.calls.some(
-        ([channel]) => channel === DICE_PLUS_CHANNELS.rollRequest,
-      ),
-    ).toBe(false);
     await userEvent.click(result.getByRole("button", { name: "Schließen" }));
     await expect(
       (await store.list("storybook-player"))[0].sheet.currentStats.hope,
@@ -129,11 +127,7 @@ export const PublicRoll: Story = {
 export const PrivateRoll: Story = {
   play: async ({ canvasElement }) => {
     const body = await openRoll(canvasElement);
-    await userEvent.selectOptions(
-      body.getByRole("combobox", { name: "Sichtbarkeit" }),
-      "self",
-    );
-    await userEvent.click(body.getByRole("button", { name: "Würfeln" }));
+    await userEvent.click(body.getByRole("button", { name: "Privat würfeln" }));
     const dialog = await body.findByRole("dialog", {
       name: `${character.name}: Athletik · privat`,
     });
@@ -185,7 +179,9 @@ export const ShareFailureDoesNotReroll: Story = {
       },
     );
     try {
-      await userEvent.click(body.getByRole("button", { name: "Würfeln" }));
+      await userEvent.click(
+        body.getByRole("button", { name: "Öffentlich würfeln" }),
+      );
       await expect(await body.findByRole("alert")).toHaveTextContent(
         "Bitte nicht erneut würfeln",
       );

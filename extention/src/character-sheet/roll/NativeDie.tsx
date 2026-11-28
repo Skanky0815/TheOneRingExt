@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { loadDiceSymbols, type DiceSymbols } from "./diceSymbols";
 import type { FeatFace } from "./evaluateRoll";
 import {
   alignToFace,
@@ -26,6 +27,7 @@ function paint(
   kind: "d6" | "d12",
   value: FeatFace,
   angle: number,
+  symbols: DiceSymbols,
 ) {
   const mesh = DICE_MESHES[kind];
   const index = value === "eye" ? 10 : value === "gandalf" ? 11 : value - 1;
@@ -73,19 +75,14 @@ function paint(
     ctx.textBaseline = "middle";
     ctx.font = "bold 23px Georgia, serif";
     if (kind === "d12" && face === 11) {
-      ctx.beginPath();
-      ctx.ellipse(x, y, 12, 6, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(x, y, 2, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(symbols.eye, x - 18, y - 20, 36, 40);
+    } else if (kind === "d12" && face === 12) {
+      ctx.drawImage(symbols.gandalf, x - 18, y - 20, 36, 40);
+    } else if (kind === "d6" && face === 6) {
+      ctx.fillText("6", x - 5, y);
+      ctx.drawImage(symbols.success, x + 3, y - 16, 16, 18);
     } else {
-      const label =
-        kind === "d12" && face === 12
-          ? "ᚷ"
-          : kind === "d6" && face === 6
-            ? "✦"
-            : String(face);
+      const label = String(face);
       if (kind === "d6" && face <= 3) {
         ctx.lineWidth = 0.9;
         ctx.strokeText(label, x, y);
@@ -127,19 +124,36 @@ export default function NativeDie({
     if (!ctx) return;
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     let frame = 0;
-    const start = performance.now();
-    const draw = (now: number) => {
-      const progress = animate ? Math.min(1, (now - start) / 950) : 1;
-      try {
-        paint(ctx, kind, value, Math.pow(1 - progress, 3) * Math.PI * 5);
-      } catch {
-        setSupported(false);
-        return;
-      }
-      if (progress < 1) frame = requestAnimationFrame(draw);
+    let active = true;
+    void loadDiceSymbols()
+      .then((symbols) => {
+        if (!active) return;
+        const start = performance.now();
+        const draw = (now: number) => {
+          const progress = animate ? Math.min(1, (now - start) / 950) : 1;
+          try {
+            paint(
+              ctx,
+              kind,
+              value,
+              Math.pow(1 - progress, 3) * Math.PI * 5,
+              symbols,
+            );
+          } catch {
+            setSupported(false);
+            return;
+          }
+          if (progress < 1) frame = requestAnimationFrame(draw);
+        };
+        draw(start);
+      })
+      .catch(() => {
+        if (active) setSupported(false);
+      });
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
     };
-    draw(start);
-    return () => cancelAnimationFrame(frame);
   }, [kind, value, animate, supported]);
   return (
     <Box

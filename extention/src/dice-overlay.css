@@ -1,0 +1,16 @@
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent !important;
+}
+.tor-overlay-error {
+  margin: 20px;
+  padding: 16px;
+  background: #ece1b8;
+  color: #880000;
+  border-radius: 8px;
+}

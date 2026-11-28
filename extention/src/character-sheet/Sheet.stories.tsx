@@ -1,16 +1,10 @@
-import { dicePlusResponse } from "../storybook/dicePlus";
+import { createControlledDice } from "../storybook/controlledDice";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CharacterSheetProvider } from "./context/CharacterSheetContext";
 import { resetStore } from "../storybook/characterStore";
 import { character } from "../storybook/fixtures";
 import obr from "../storybook/obr";
-import { ID } from "../App";
-import {
-  DICE_PLUS_CHANNELS,
-  rollResultChannel,
-  type RollRequest,
-} from "../libs/dicePlus";
 import Sheet from "./Sheet";
 import { withSheet } from "../storybook/decorators";
 import {
@@ -19,6 +13,7 @@ import {
   attackCheck,
 } from "../storybook/decorators";
 import { findSheetDetail } from "./helper/sheetDetails";
+const controlled = createControlledDice();
 const meta = {
   title: "Abläufe/Charakterbogen",
   parameters: {
@@ -125,11 +120,12 @@ export const NumericRollBoundaries: Story = {
     docs: {
       description: {
         story:
-          "Prüft reguläre numerische Proben mit dem echten Charakterbogen-Kontext und simulierten DicePlus-Antworten: Für Kraft, Mut und Verstand scheitert SW − 1; SW und SW + 1 gelingen. Die Antworten enthalten vollständige Einzelwürfel ohne Sonderseiten.",
+          "Prüft reguläre numerische Proben mit dem echten Charakterbogen-Kontext und kontrollierten eigenen Würfeln: Für Kraft, Mut und Verstand scheitert SW − 1; SW und SW + 1 gelingen. Die Antworten enthalten vollständige Einzelwürfel ohne Sonderseiten.",
       },
     },
   },
-  beforeEach: () =>
+  beforeEach: () => {
+    controlled.reset();
     resetStore([
       {
         ...character,
@@ -147,9 +143,10 @@ export const NumericRollBoundaries: Story = {
           ) as typeof character.sheet.skills,
         },
       },
-    ]),
+    ]);
+  },
   render: () => (
-    <CharacterSheetProvider defaultDiceProvider="dicePlus">
+    <CharacterSheetProvider rollDice={controlled.roll}>
       <Sheet />
     </CharacterSheetProvider>
   ),
@@ -170,26 +167,27 @@ export const NumericRollBoundaries: Story = {
       for (const offset of [-1, 0, 1]) {
         const button = canvas.getByRole("button", { name: skill });
         await userEvent.click(button);
+        const previous = controlled.roll.mock.calls.length;
         await userEvent.click(
           within(canvasElement.ownerDocument.body).getByRole("button", {
-            name: "Würfeln",
+            name: "Öffentlich würfeln",
           }),
         );
-        const request = obr.broadcast.sendMessage.mock.calls.findLast(
-          ([channel]) => channel === DICE_PLUS_CHANNELS.rollRequest,
-        )?.[1] as RollRequest;
-        await expect(request).toMatchObject({
-          diceNotation: expect.stringContaining(`# ${skill}`),
-        });
+        await waitFor(() =>
+          expect(controlled.roll).toHaveBeenCalledTimes(previous + 1),
+        );
+        const [plan, metadata] = controlled.roll.mock.calls.at(-1)!;
+        await expect(metadata.label).toBe(skill);
+        await expect(plan.targetNumber).toBe(targetNumber);
         await expect(
           within(canvasElement.ownerDocument.body).getByRole("button", {
-            name: "Würfeln",
+            name: "Öffentlich würfeln",
           }),
         ).toBeDisabled();
-        await obr.broadcast.sendMessage(
-          rollResultChannel(ID),
-          dicePlusResponse(request.rollId, [targetNumber + offset - 9], [4, 5]),
-        );
+        controlled.resolve(metadata.rollId, {
+          featDice: [targetNumber + offset - 9],
+          successDice: [4, 5],
+        });
         await waitFor(() =>
           expect(obr.notification.show).toHaveBeenLastCalledWith(
             expect.stringContaining(
@@ -213,7 +211,8 @@ export const ResourceFieldMapping: Story = {
       },
     },
   },
-  beforeEach: () =>
+  beforeEach: () => {
+    controlled.reset();
     resetStore([
       {
         ...character,
@@ -225,9 +224,10 @@ export const ResourceFieldMapping: Story = {
           fellowship: 44,
         },
       },
-    ]),
+    ]);
+  },
   render: () => (
-    <CharacterSheetProvider defaultDiceProvider="dicePlus">
+    <CharacterSheetProvider rollDice={controlled.roll}>
       <Sheet />
     </CharacterSheetProvider>
   ),

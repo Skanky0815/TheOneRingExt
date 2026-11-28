@@ -3,8 +3,8 @@
 ## Ziel und Kommunikation
 
 Dieses Projekt ist eine Erweiterung für Owlbear Rodeo zum Rollenspiel „The One Ring“.
-Es umfasst Charaktererstellung, Heldenverwaltung, Charakterbögen und eine Anbindung
-an DicePlus für Würfelproben.
+Es umfasst Charaktererstellung, Heldenverwaltung, Charakterbögen und eigene
+3D-Würfel für Würfelproben.
 
 - Kommuniziere mit dem Nutzer auf Deutsch, klar und unkompliziert.
 - Setze überschaubare, zum Auftrag passende Änderungen vollständig um.
@@ -20,7 +20,7 @@ an DicePlus für Würfelproben.
 - `extention/src/characters/`: Heldenübersicht und Auswahl.
 - `extention/src/character-sheet/`: Charakterbogen und dessen Zustand.
 - `extention/src/assets/`: Spieldaten, Typen und Bilder.
-- `extention/src/libs/`: Owlbear-Spielerkontext und DicePlus-Nachrichten.
+- `extention/src/libs/`: Owlbear-Spielerkontext und Wurffehler.
 - `extention/src/storage/`: IndexedDB, JSON-Sicherungen, Validierung und Änderungsereignisse.
 - `server/`: Bisherige Go-HTTP-API mit PostgreSQL über pgx; vom Frontend ungenutzt.
 - `server/internal/sheet/`: HTTP-Handler und Datenbankzugriff.
@@ -86,8 +86,8 @@ go vet ./...
 - `go test` ohne Testdateien bestätigt nur die Kompilierbarkeit der Pakete.
 - IndexedDB-Verhalten mit den echten Chromium-Speichertests prüfen.
 - Das Datenbankverhalten des bisherigen Servers erfordert eine PostgreSQL-Instanz. UI- und
-  Integrationsprüfungen der Erweiterung benötigen gegebenenfalls Owlbear Rodeo
-  und DicePlus. Statische Prüfungen ersetzen diese Laufzeittests nicht.
+  Integrationsprüfungen der Erweiterung benötigen gegebenenfalls Owlbear Rodeo.
+  Statische Prüfungen ersetzen diese Laufzeittests nicht.
 - Für reine Dokumentationsänderungen genügt eine Prüfung von Inhalt und Pfaden.
 
 ## Dokumentation und Umfang

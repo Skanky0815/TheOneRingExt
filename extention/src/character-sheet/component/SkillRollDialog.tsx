@@ -1,3 +1,5 @@
+import PublicOutlined from "@mui/icons-material/PublicOutlined";
+import LockOutlined from "@mui/icons-material/LockOutlined";
 import Star from "@mui/icons-material/Star";
 import StarBorder from "@mui/icons-material/StarBorder";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
@@ -23,8 +25,7 @@ import {
 } from "@mui/material";
 import { useRef, useState } from "react";
 import type { Character, Skill } from "../context/CharacterSheetContext";
-import type { DiceProviderId } from "../roll/rollProviders";
-import type { RollTarget } from "../../libs/dicePlus";
+import type { RollVisibility } from "../roll/rollProviders";
 import {
   buildSkillRollPlan,
   defaultRollSelection,
@@ -38,22 +39,20 @@ export default function SkillRollDialog({
   targetNumber,
   onClose,
   onRoll,
-  initialProvider = "native",
 }: {
   character: Character;
   skill: Skill;
   targetNumber: number;
   onClose: () => void;
-  onRoll: (plan: SkillRollPlan, provider: DiceProviderId, visibility: RollTarget) => Promise<void>;
-  initialProvider?: DiceProviderId;
+  onRoll: (plan: SkillRollPlan, visibility: RollVisibility) => Promise<void>;
 }) {
-  const [provider, setProvider] = useState(initialProvider);
-  const [visibility, setVisibility] = useState<RollTarget>("everyone");
   const [selection, setSelection] = useState(() =>
     defaultRollSelection(skill, character),
   );
   const [adjustment, setAdjustment] = useState("0");
-  const [pending, setPending] = useState(false);
+  const [pendingVisibility, setPendingVisibility] =
+    useState<RollVisibility | null>(null);
+  const pending = pendingVisibility !== null;
   const [failure, setFailure] = useState<string | null>(null);
   const locked = useRef(false);
   const inspirations = inspirationSources(character);
@@ -74,13 +73,13 @@ export default function SkillRollDialog({
   } catch (error) {
     invalid = error instanceof Error ? error.message : "Ungültige Auswahl.";
   }
-  const roll = async () => {
+  const roll = async (visibility: RollVisibility) => {
     if (locked.current || !plan) return;
     locked.current = true;
-    setPending(true);
+    setPendingVisibility(visibility);
     setFailure(null);
     try {
-      await onRoll(plan, provider, visibility);
+      await onRoll(plan, visibility);
       onClose();
     } catch (error) {
       setFailure(
@@ -90,7 +89,7 @@ export default function SkillRollDialog({
       );
     } finally {
       locked.current = false;
-      setPending(false);
+      setPendingVisibility(null);
     }
   };
   return (
@@ -156,16 +155,6 @@ export default function SkillRollDialog({
       </DialogTitle>
       <DialogContent dividers>
         <Stack spacing={2}>
-          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
-            <TextField select label="Würfelanbieter" value={provider} disabled={pending} size="small" slotProps={{ select: { native: true } }} onChange={(event) => setProvider(event.target.value as DiceProviderId)}>
-              <option value="native">Eigene 3D-Würfel</option>
-              <option value="dicePlus">DicePlus</option>
-            </TextField>
-            <TextField select label="Sichtbarkeit" value={visibility} disabled={pending} size="small" slotProps={{ select: { native: true } }} onChange={(event) => setVisibility(event.target.value as RollTarget)}>
-              <option value="everyone">Alle im Raum</option>
-              <option value="self">Nur ich</option>
-            </TextField>
-          </Stack>
           <FormControl disabled={pending}>
             <FormLabel id="roll-mode-label">Würfelmodus</FormLabel>
             <RadioGroup
@@ -331,18 +320,49 @@ export default function SkillRollDialog({
           {failure && <Alert severity="error">{failure}</Alert>}
         </Stack>
       </DialogContent>
-      <DialogActions>
+      <DialogActions
+        sx={{
+          flexWrap: "wrap",
+          gap: 1,
+          p: 2,
+          "& > :not(style) ~ :not(style)": { ml: 0 },
+        }}
+      >
         <Button onClick={onClose} disabled={pending}>
           Abbrechen
         </Button>
-        <Button
-          onClick={() => void roll()}
-          disabled={pending || !plan}
-          loading={pending}
-          variant="contained"
-        >
-          Würfeln
-        </Button>
+        <Box sx={{ display: "flex", gap: 1 }}>
+          <Tooltip title="Nur du siehst den Wurf und das Ergebnis.">
+            <span>
+              <Button
+                size="small"
+                aria-label="Privat würfeln"
+                onClick={() => void roll("self")}
+                disabled={pending || !plan}
+                loading={pendingVisibility === "self"}
+                startIcon={<LockOutlined />}
+                variant="outlined"
+              >
+                Privat
+              </Button>
+            </span>
+          </Tooltip>
+          <Tooltip title="Alle im Raum sehen den Wurf und das Ergebnis.">
+            <span>
+              <Button
+                size="small"
+                aria-label="Öffentlich würfeln"
+                onClick={() => void roll("everyone")}
+                disabled={pending || !plan}
+                loading={pendingVisibility === "everyone"}
+                startIcon={<PublicOutlined />}
+                variant="contained"
+              >
+                Öffentlich
+              </Button>
+            </span>
+          </Tooltip>
+        </Box>
       </DialogActions>
     </Dialog>
   );

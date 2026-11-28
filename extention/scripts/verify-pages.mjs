@@ -10,7 +10,12 @@ const manifest = JSON.parse(
 );
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 assert.equal(manifest.version, pkg.version, "Manifestversion");
-assert.equal(manifest.icon, `${base}logo.svg`, "Logo der Erweiterungsübersicht");
+assert.equal(
+  manifest.icon,
+  `${base}logo.svg`,
+  "Logo der Erweiterungsübersicht",
+);
+assert.equal(manifest.background_url, `${base}dice-background.html`);
 assert(
   typeof manifest.description === "string" &&
     manifest.description.trim().length > 0 &&
@@ -22,7 +27,12 @@ assert.equal(manifest.action.popover, `${base}index.html`);
 await access(join(dist, ".nojekyll"));
 await access(join(dist, "icon.svg"));
 await access(join(dist, "logo.svg"));
-for (const page of ["index.html", "charater-create.html"]) {
+for (const page of [
+  "index.html",
+  "charater-create.html",
+  "dice-overlay.html",
+  "dice-background.html",
+]) {
   const html = await readFile(join(dist, page), "utf8");
   const references = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)];
   assert(references.length > 0, `${page}: Keine lokalen Assets gefunden`);
@@ -32,5 +42,5 @@ for (const page of ["index.html", "charater-create.html"]) {
   }
 }
 console.log(
-  `Pages-Artefakt geprüft: Version ${pkg.version}, Basispfad ${base}, beide HTML-Einstiegspunkte.`,
+  `Pages-Artefakt geprüft: Version ${pkg.version}, Basispfad ${base}, alle vier HTML-Einstiegspunkte.`,
 );

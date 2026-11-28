@@ -22,6 +22,7 @@ import OBR from "@owlbear-rodeo/sdk";
 import usePlayerScope from "../../hook/usePlayerScope";
 import { describeRoll, evaluateRoll } from "./evaluateRoll";
 import NativeDie from "./NativeDie";
+import { presentOnBoard } from "./boardPresentation";
 import { RollPresentationContext } from "./useRollPresentation";
 import {
   RollInbox,
@@ -36,6 +37,8 @@ export function RollPresentationProvider({
 }) {
   const { roomId } = usePlayerScope();
   const inbox = useRef(new RollInbox());
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), [roomId]);
   const [display, setDisplay] = useState<{
     roll: PresentedRoll;
     warning: string | null;
@@ -43,9 +46,32 @@ export function RollPresentationProvider({
   const present = useCallback(
     (roll: PresentedRoll) => {
       if (roll.roomId !== roomId || !inbox.current.remember(roll)) return;
-      setDisplay({ roll, warning: null });
+      pending.current?.abort();
+      if (roll.provider === "native" && OBR.isAvailable) {
+        setDisplay(null);
+        const controller = new AbortController();
+        pending.current = controller;
+        void presentOnBoard(roll, controller.signal)
+          .then(() => {
+            if (controller.signal.aborted) return;
+            void OBR.action.close().catch(() => {});
+          })
+          .catch(() => {
+            if (!controller.signal.aborted)
+              setDisplay({
+                roll,
+                warning:
+                  "Die Spielfeldanzeige konnte nicht geöffnet werden. Das Ergebnis wird hier angezeigt; bitte nicht erneut würfeln.",
+              });
+          });
+      } else setDisplay({ roll, warning: null });
       if (roll.visibility === "everyone") {
         const reportFailure = () => {
+          if (roll.provider === "native" && OBR.isAvailable)
+            void OBR.notification.show(
+              "Das Ergebnis konnte nicht mit der Gruppe geteilt werden. Bitte nicht erneut würfeln.",
+              "WARNING",
+            );
           setDisplay((previous) =>
             previous?.roll.rollId === roll.rollId
               ? {
@@ -76,7 +102,8 @@ export function RollPresentationProvider({
       if (!active) return;
       unsubscribe = OBR.broadcast.onMessage(TOR_ROLL_CHANNEL, ({ data }) => {
         const roll = inbox.current.receive(data, roomId);
-        if (roll) setDisplay({ roll, warning: null });
+        if (roll && !(roll.provider === "native" && OBR.isAvailable))
+          setDisplay({ roll, warning: null });
       });
     };
     if (OBR.isReady) subscribe();

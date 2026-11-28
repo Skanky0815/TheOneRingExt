@@ -20,7 +20,13 @@ export default defineConfig({
         },
       },
       {
-        optimizeDeps: { include: ["storybook/theming"] },
+        optimizeDeps: {
+          include: [
+            "storybook/theming",
+            "@mui/icons-material/LockOutlined",
+            "@mui/icons-material/PublicOutlined",
+          ],
+        },
         plugins: [
           storybookTest({
             configDir: fileURLToPath(new URL("./.storybook", import.meta.url)),

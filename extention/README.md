@@ -1,7 +1,7 @@
 # The One Ring – Frontend
 
 React, TypeScript, Vite und MUI; Owlbear Rodeo stellt den Spielerkontext und
-DicePlus die bisherige Würfelanbindung. Charaktere werden lokal in IndexedDB
+eigene 3D-Würfel die Würfelproben. Charaktere werden lokal in IndexedDB
 verwaltet. Ein eigener Server ist für den Betrieb nicht erforderlich.
 
 ## Entwicklung
@@ -291,7 +291,7 @@ nicht ergänzt oder durch Nullwerte ersetzt.
 Neue Stories verwenden `Meta`/`StoryObj` aus `@storybook/react-vite` und
 `expect`, `fn`, `userEvent`, `within` aus `storybook/test`. Speicher-Tests verwenden
 `*.browser.ts` und echte IndexedDB statt des Storybook-Mocks. Integration mit
-Owlbear Rodeo und DicePlus muss zusätzlich im Spielraum geprüft werden.
+Owlbear Rodeo muss zusätzlich im Spielraum geprüft werden.
 
 ## Fertigkeitsproben und Würfeldialog (#10)
 
@@ -314,20 +314,14 @@ werden. Die Regeln wurden mit dem Nutzer anhand des Grundregelwerks der
 - Weitere situative Zusatz-/Abzugswürfel sind frei einstellbar. Die Zahl der
   Erfolgswürfel sinkt höchstens auf 0. Bereits gewählte Boni nicht doppelt zählen.
 
-`src/character-sheet/roll/rollPlan.ts` erzeugt den Anbieter-unabhängigen Plan mit
-Quellen, Kosten, Schwellenwert und Zuständen. Eigene Hoffnung wird vor dem Versand
+`src/character-sheet/roll/rollPlan.ts` erzeugt den Würfelplan mit
+Quellen, Kosten, Schwellenwert und Zuständen. Eigene Hoffnung wird vor dem Würfeln
 atomar vom aktuellen Speicherstand abgezogen; Doppelklicks starten keine zweite
-Probe. Nachweisliche Startfehler buchen sie zurück. Nach Versand bleibt sie bei
-Timeout oder unklarem Fehler verbraucht, da der Wurf bereits erfolgt sein kann.
+Probe. Nachweisliche Startfehler buchen sie zurück. Nach Wurfstart bleibt sie bei
+einem unklaren Fehler verbraucht, da der Wurf bereits erfolgt sein kann.
 Der Dialog weist darauf hin; vor erneutem Würfeln das Ergebnis prüfen.
 
-`src/libs/dicePlusClient.ts` abonniert Ergebnis- und Fehlerkanal vor dem Versand,
-ordnet Antworten über `rollId` zu und entfernt Listener/Timer nach Abschluss.
-Der Timeout beträgt 30 Sekunden; Verlassen des Bogens bricht das Warten ab.
-Vertrag und Fehlerkanal beschreibt die
-[DicePlus-Dokumentation](https://extensions.owlbear.rodeo/dice-plus).
-
-## TOR-Auswertung und DicePlus-Einzelwürfel (#4)
+## TOR-Auswertung und eigene Einzelwürfel (#4)
 
 `src/character-sheet/roll/evaluateRoll.ts` ist eine reine, vom Würfelanbieter
 unabhängige Funktion. Sie erhält den bestätigten Würfelplan und Einzelwürfel
@@ -351,34 +345,18 @@ Die folgenden Regeln wurden im Gespräch anhand des GRW vom Nutzer bestätigt:
   Hoffnungseinsatz den Stand für diesen Schnappschuss; spätere Änderungen
   während des Wartens beeinflussen die laufende Probe nicht.
 
-Der technische Vertrag folgt der
-[DicePlus-Dokumentation, Roll Request/Result Channel](https://extensions.owlbear.rodeo/dice-plus):
-`result.groups[]` enthält `diceType`, `dice[]`, `total`, optional `isNegative`,
-`isCondensed` und `condensedCount`. Jeder Einzelwürfel hat `value` und `kept`.
-DicePlus kann sehr große Antworten aggregieren; solche Ergebnisse eignen sich
-nicht für diese Regelauswertung und werden sichtbar abgewiesen.
+Die eigenen Würfel liefern vollständige Einzelwerte; der Auswerter prüft Anzahl
+und zulässige Seiten. Es gibt keinen Rückfall auf eine bloße Gesamtsumme.
+Bevorzugte und benachteiligte Proben übergeben beide Heldenwürfel an die lokale
+TOR-Auswertung; Sonderseiten werden nach ihrer Bedeutung eingeordnet.
 
-`src/libs/dicePlusTorAdapter.ts` prüft Typ, Anzahl, Seitenwerte und Vollständigkeit.
-Es gibt keinen Rückfall auf `totalValue`, wenn Einzelwürfel fehlen. Gewöhnliche
-W12 werden bewusst mit **11 = Auge, 12 = Gandalf** auf TOR-Seiten abgebildet;
-das ist die Konvention unseres Adapters, keine besondere DicePlus-TOR-Funktion.
-Die physischen DicePlus-Würfel zeigen weiterhin Zahlen.
-
-Auch bei bevorzugten/benachteiligten Proben werden **beide W12 ohne kh/kl**
-angefordert: Numerisches Aussortieren würde das Auge als 11 zu hoch bewerten.
-Der Auswerter übernimmt die richtige Auswahl. `showResults: false` unterdrückt
-das ungeeignete numerische DicePlus-Pop-up. Stattdessen erhält der würfelnde
-Spieler eine TOR-Ergebnismitteilung mit Erfolgsgrad, Summe/Schwellenwert,
-Erfolgszeichen und wirksamen Sonderregeln. Der DicePlus-Verlauf enthält weiterhin
-den ausdrücklich als Rohwurf beschrifteten Wurf und dessen numerische Rohsumme.
-Die Erweiterung ändert diesen externen Verlauf nicht. Die eigene öffentliche
-TOR-Ergebnisanzeige wird unabhängig davon im Raum geteilt (siehe #9).
-
-Die Stories unter `Charakterbogen/Probenauswertung` prüfen den echten Kontext
-mit simulierten vollständigen DicePlus-Antworten. Ein zusätzlicher Test mit
-echtem DicePlus im Owlbear-Spielraum bleibt erforderlich. Angriffe, Sonderfähigkeiten,
-magische Erfolge und automatische Schattenfolgen sind nicht Bestandteil der
-hier ausgewerteten gewöhnlichen Fertigkeitsproben.
+Die Stories unter `Charakterbogen/Probenauswertung` und der Grenzwerttest im
+Charakterbogen prüfen den echten Kontext mit kontrollierten eigenen Würfeln.
+Das umfasst Sonderseiten, Zustände vor dem Hoffnungseinsatz, spätere Änderungen
+am Bogen, ungültige Einzelwerte sowie SW − 1, SW und SW + 1 für alle Attribute.
+Ein echter Test mit zwei Spielern in Owlbear steht weiterhin aus. Angriffe,
+Sonderfähigkeiten, magische Erfolge und automatische Schattenfolgen sind nicht
+Bestandteil der hier ausgewerteten gewöhnlichen Fertigkeitsproben.
 
 ## Builds und Veröffentlichung
 
@@ -399,18 +377,55 @@ mit Pfadprüfung sowie den Storybook-Build. Er veröffentlicht nichts.
 
 ## Eigene Würfel (#9)
 
-Standard sind eigene Würfel ohne zusätzliche Erweiterung oder Backend. DicePlus
-bleibt im Probendialog wählbar. Auch die zufällige Attributreihe bei der
+Die Erweiterung verwendet ausschließlich eigene Würfel ohne zusätzliche
+Erweiterung oder Backend. Der Probendialog startet den Wurf direkt über „Öffentlich würfeln“ oder
+„Privat würfeln“ am unteren Rand; Icons und Tooltips erläutern die Sichtbarkeit. Auch die zufällige Attributreihe bei der
 Charaktererstellung nutzt einen eigenen W6. `crypto.getRandomValues` mit Rejection
 Sampling erzeugt jede Seite genau einmal; dieselben Werte werden ausgewertet und
 angezeigt. Fehlende sichere Zufallszahlen führen zu einem sichtbaren Startfehler.
 
-Die animierte Ansicht projiziert Würfelkörper (W6 und W12) auf Canvas. Die
-Drehbewegung stellt das bereits ermittelte Ergebnis dar; sie ist keine physikalische
-Simulation. Heldenwürfel zeigen Auge/Gandalf, Erfolgswürfel das Erfolgszeichen.
-Verworfene Würfel und erschöpfte Ergebnisse bleiben nachvollziehbar. Textwerte
-funktionieren auch ohne Canvas; Animationen lassen sich abschalten und beachten
-„Bewegung reduzieren“. Timer, Animationen und Raum-Abonnements werden aufgeräumt.
+In Owlbear zeigt `dice-overlay.html` die eigenen Würfel als transparente Fläche
+über der Karte. Three.js rendert W6 und W12, Rapier simuliert Boden, Begrenzungen
+und Kollisionen zwischen den Würfeln. Die Simulation wird vor dem Abspielen
+berechnet; die Beschriftung wird durch eine feste Rotation der Seitenzuordnung
+so gewählt, dass das bereits ermittelte Ergebnis oben liegt. Während der Bewegung
+ändert sich keine Beschriftung. Die Physik erzeugt keine neuen Spielwerte und
+bucht keine Ressourcen. Die Darstellung dauert höchstens drei Sekunden.
+
+Ein Hintergrundfenster (`background_url` im Manifest) empfängt öffentliche Würfe
+auch bei geschlossenem Charakterbogen. Der eigene Wurf wird per lokalem Broadcast
+übergeben und erst nach bestätigtem Öffnen schließt der Charakterbogen. Fehlt der
+Hintergrund, bleibt das gültige Ergebnis im bisherigen Dialog sichtbar. Die
+Nutzdaten der Anzeige stehen ausschließlich im URL-Fragment, nicht im HTTP-Pfad
+oder Query-String. Private Würfe werden nur lokal weitergereicht.
+
+Die Würfel sind elfenbeinfarben mit roten, selbst gezeichneten Zeichen: Auge,
+Gandalf-Rune, Erfolgszeichen auf der Sechs sowie hohle Ziffern für W6-Seiten 1–3.
+Die drei Sonderzeichen liegen als transparente SVG-Dateien unter
+`src/assets/img/dice/` und werden vor dem Texturaufbau dekodiert. Dieselben SVGs
+versorgen auch die bisherige Canvas-Ansicht. Die Story „Würfelsymbole“ zeigt sie
+mit 128, 48 und 24 Pixeln; Quellen und Gestaltungsdetails stehen im dortigen
+README.
+
+Gestaltungsreferenz ist das offizielle
+[White Dice Set](https://freeleaguepublishing.com/shop/the-one-ring/white-dice-set/),
+mit [Produktfotos bei Philibert](https://www.philibertnet.com/en/the-one-ring/108786-the-one-ring-white-dice-set-7350105220470.html).
+Es werden keine Herstellertexturen oder Produktfotos eingebunden. Die technische
+Architektur folgt den Möglichkeiten des offiziellen
+[Owlbear-Würfelbeispiels](https://docs.owlbear.rodeo/extensions/examples/dice/)
+und der [Popover-API](https://docs.owlbear.rodeo/extensions/apis/popover/);
+der Implementierungscode ist eigenständig.
+
+Einzelwerte, verworfene Heldenwürfel und erschöpfte Ergebnisse bleiben als Text
+sichtbar. Bei fehlendem WebGL, verkanteten Würfeln oder mehr als 32 Würfeln gibt es
+einen Textfallback; diese Grenze betrifft nur die 3D-Ansicht. Die Rollbewegung ist
+abschaltbar und startet bei „Bewegung reduzieren“ ausgeschaltet. Schließen oder
+Escape gibt die Karte wieder frei: Ein transparentes Owlbear-Popover leitet
+Mausklicks nicht an die darunterliegende Karte weiter. Animationen, GPU-Ressourcen,
+Timer und Abonnements werden aufgeräumt. Die Hintergrund- und Overlay-Seiten
+werden statisch mit GitHub Pages ausgeliefert; ein Node-Backend ist nicht nötig.
+Außerhalb von Owlbear bleibt der bisherige Ergebnisdialog verfügbar; die neue
+Physikansicht lässt sich in Storybook unter „3D-Würfel auf dem Spielfeld“ prüfen.
 
 Öffentliche Würfe übertragen einen versionierten Schnappschuss aus Würfelplan und
 Einzelwerten über Owlbear Broadcast an andere Clients im Raum. Empfänger validieren
@@ -424,7 +439,7 @@ Grenzen folgen der [Owlbear-Broadcast-Dokumentation](https://docs.owlbear.rodeo/
 
 Automatisierte Chromium-Tests prüfen Darstellung, Weiterleitung, Duplikate,
 private Würfe, Fehler, reduzierte Bewegung und Textfallback mit isolierten Mocks.
-Ein echter Test mit zwei Spielern in Owlbear und dem optionalen DicePlus steht
+Ein echter Test mit zwei Spielern in Owlbear steht
 noch aus. Angriffe und Schutzwürfe sind weiterhin gesondert zu implementieren.
 
 ## Illustrationen (#21)

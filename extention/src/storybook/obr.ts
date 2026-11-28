@@ -19,6 +19,8 @@ const obr = {
   notification: {
     show: fn(async (_message: string, _variant?: string) => "notification"),
   },
+  viewport: { getWidth: fn(async () => 1280), getHeight: fn(async () => 800) },
+  action: { close: fn(async () => {}) },
   popover: {
     open: fn(async (_options: unknown) => {}),
     close: fn(async (_id: string) => {}),

@@ -40,6 +40,7 @@ export default defineConfig(({ mode }) => {
               "Paket- und Manifestversion müssen übereinstimmen. Bitte npm run version ausführen.",
             );
           manifest.icon = `${base}logo.svg`;
+          manifest.background_url = `${base}dice-background.html`;
           manifest.action.icon = `${base}icon.svg`;
           manifest.action.popover = `${base}index.html`;
           await writeFile(file, JSON.stringify(manifest, null, 2));
@@ -53,6 +54,8 @@ export default defineConfig(({ mode }) => {
           creation: fileURLToPath(
             new URL("./charater-create.html", import.meta.url),
           ),
+          diceOverlay: fileURLToPath(new URL("./dice-overlay.html", import.meta.url)),
+          diceBackground: fileURLToPath(new URL("./dice-background.html", import.meta.url)),
         },
       },
     },

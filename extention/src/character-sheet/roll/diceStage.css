@@ -1,0 +1,122 @@
+@font-face {
+  font-family: "TorDiceHeading";
+  src: url("../../assets/anirm___.ttf") format("truetype");
+  font-display: swap;
+}
+.tor-dice-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  color: #2e2424;
+  font:
+    13px/1.4 Georgia,
+    serif;
+  isolation: isolate;
+}
+.tor-dice-canvas {
+  position: absolute;
+  inset: 62px 0 125px;
+}
+.tor-dice-canvas canvas {
+  display: block;
+}
+.tor-dice-heading,
+.tor-dice-summary {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  background: rgba(244, 235, 207, 0.94);
+  border: 1px solid #ae8d55;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0003;
+}
+.tor-dice-heading {
+  inset: 8px 8px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.tor-dice-heading h2 {
+  font:
+    14px "TorDiceHeading",
+    Georgia,
+    serif;
+  color: #880000;
+  margin: 0 0 3px;
+  overflow-wrap: anywhere;
+}
+.tor-dice-heading span {
+  font-size: 11px;
+}
+.tor-dice-stage button {
+  padding: 7px 12px;
+  background: #2f5233;
+  color: #fff9e8;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+.tor-dice-stage button:focus-visible,
+.tor-dice-stage input:focus-visible {
+  outline: 3px solid #880000;
+  outline-offset: 3px;
+}
+.tor-dice-summary {
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  max-height: 35%;
+  overflow: auto;
+  padding: 10px 14px;
+}
+.tor-dice-summary p {
+  margin: 0 0 6px;
+}
+.tor-dice-summary [role="alert"] {
+  color: #880000;
+}
+.tor-dice-summary ul {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 4px 0 8px;
+  list-style: none;
+}
+.tor-dice-summary li {
+  border: 1px solid #ab8a55;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.tor-dice-muted {
+  opacity: 0.6;
+}
+.tor-dice-summary label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tor-dice-summary small {
+  display: block;
+  font-size: 10px;
+  margin-top: 3px;
+}
+@media (max-width: 480px) {
+  .tor-dice-heading h2 {
+    font-size: 11px;
+  }
+  .tor-dice-heading {
+    padding: 8px;
+  }
+  .tor-dice-summary {
+    width: calc(100% - 16px);
+    font-size: 12px;
+  }
+}

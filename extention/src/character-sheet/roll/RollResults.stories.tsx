@@ -6,15 +6,12 @@ import SkillRow from "../component/SkillRow";
 import CurrentStatsBox from "../component/CurrentStatsBox";
 import { character } from "../../storybook/fixtures";
 import { resetStore } from "../../storybook/characterStore";
-import { dicePlusResponse } from "../../storybook/dicePlus";
+import { createControlledDice } from "../../storybook/controlledDice";
+import type { FeatFace } from "./evaluateRoll";
 import obr from "../../storybook/obr";
-import {
-  DICE_PLUS_CHANNELS,
-  rollResultChannel,
-  type RollRequest,
-} from "../../libs/dicePlus";
-import { ID } from "../../App";
 import { updateCurrentStats } from "../action/character";
+
+const controlled = createControlledDice();
 
 function Probe() {
   const { character: hero } = useCharacterSheet();
@@ -32,7 +29,7 @@ const meta = {
   title: "Charakterbogen/Probenauswertung",
   component: Probe,
   render: () => (
-    <CharacterSheetProvider defaultDiceProvider="dicePlus">
+    <CharacterSheetProvider rollDice={controlled.roll}>
       <Probe />
     </CharacterSheetProvider>
   ),
@@ -40,7 +37,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Echter Probenablauf mit simulierten DicePlus-Einzelwürfeln. W12: 11 = Auge, 12 = Gandalf. Die TOR-Auswertung wählt den Heldenwürfel selbst, ignoriert bei Erschöpft W6-Seiten 1–3 und berücksichtigt Verzweifelt vor dem Hoffnungseinsatz. Das korrigierte Ergebnis erscheint als Owlbear-Mitteilung (in Storybook geprüft, nicht als echtes Pop-up).",
+          "Echter Probenablauf mit kontrollierten eigenen Einzelwürfeln mit benannten Sonderseiten. Die TOR-Auswertung wählt den Heldenwürfel selbst, ignoriert bei Erschöpft W6-Seiten 1–3 und berücksichtigt Verzweifelt vor dem Hoffnungseinsatz. Das korrigierte Ergebnis erscheint als Owlbear-Mitteilung (in Storybook geprüft, nicht als echtes Pop-up).",
       },
     },
   },
@@ -54,7 +51,8 @@ const seed = ({
   miserable = false,
   hope = 12,
   shadow = 0,
-} = {}) =>
+} = {}) => (
+  controlled.reset(),
   resetStore([
     {
       ...character,
@@ -77,7 +75,8 @@ const seed = ({
         },
       },
     },
-  ]);
+  ])
+);
 const start = async (
   canvasElement: HTMLElement,
   options: { hope?: boolean; illFavoured?: boolean } = {},
@@ -92,35 +91,23 @@ const start = async (
     );
   if (options.illFavoured)
     await userEvent.click(body.getByRole("radio", { name: "Benachteiligt" }));
-  const previous = obr.broadcast.sendMessage.mock.calls.filter(
-    ([channel]) => channel === DICE_PLUS_CHANNELS.rollRequest,
-  ).length;
-  await userEvent.click(body.getByRole("button", { name: "Würfeln" }));
+  const previous = controlled.roll.mock.calls.length;
+  await userEvent.click(body.getByRole("button", { name: "Öffentlich würfeln" }));
   await waitFor(() =>
-    expect(
-      obr.broadcast.sendMessage.mock.calls.filter(
-        ([channel]) => channel === DICE_PLUS_CHANNELS.rollRequest,
-      ),
-    ).toHaveLength(previous + 1),
+    expect(controlled.roll).toHaveBeenCalledTimes(previous + 1),
   );
-  const request = obr.broadcast.sendMessage.mock.calls.findLast(
-    ([channel]) => channel === DICE_PLUS_CHANNELS.rollRequest,
-  )![1] as RollRequest;
-  await expect(request.showResults).toBe(false);
-  return request;
+  const [plan, metadata] = controlled.roll.mock.calls.at(-1)!;
+  return { ...metadata, plan };
 };
 const reply = async (
   canvasElement: HTMLElement,
-  request: RollRequest,
-  feat: number[],
+  request: Awaited<ReturnType<typeof start>>,
+  feat: FeatFace[],
   success: number[],
   text: string,
   successful: boolean,
 ) => {
-  await obr.broadcast.sendMessage(
-    rollResultChannel(ID),
-    dicePlusResponse(request.rollId, feat, success),
-  );
+  controlled.resolve(request.rollId, { featDice: feat, successDice: success });
   await waitFor(() =>
     expect(obr.notification.show).toHaveBeenLastCalledWith(
       expect.stringContaining(text),
@@ -137,7 +124,7 @@ export const Gandalf: Story = {
     await reply(
       canvasElement,
       request,
-      [12],
+      ["gandalf"],
       [],
       "Gandalf: automatischer Erfolg",
       true,
@@ -150,7 +137,7 @@ export const EyeCanSucceed: Story = {
     await reply(
       canvasElement,
       await start(canvasElement),
-      [11],
+      ["eye"],
       [6, 6],
       "Außergewöhnlicher Erfolg (12 / SW 12)",
       true,
@@ -163,7 +150,7 @@ export const MiserableEyeFails: Story = {
     await reply(
       canvasElement,
       await start(canvasElement),
-      [11],
+      ["eye"],
       [6, 6],
       "Auge bei Verzweifelt: automatischer Fehlschlag",
       false,
@@ -187,12 +174,12 @@ export const FavouredRanksEyeLowest: Story = {
   beforeEach: () => seed({ favorite: true, miserable: true }),
   play: async ({ canvasElement }) => {
     const request = await start(canvasElement);
-    await expect(request.diceNotation).toMatch(/^2d12\+2d6/);
-    await expect(request.diceNotation).not.toContain("kh");
+    await expect(request.plan.featDice).toEqual({ count: 2, keep: "best" });
+    await expect(request.plan.successDice).toBe(2);
     await reply(
       canvasElement,
       request,
-      [11, 10],
+      ["eye", 10],
       [4, 5],
       "Erfolg (19 / SW 12)",
       true,
@@ -205,7 +192,7 @@ export const IllFavouredUsesEye: Story = {
     await reply(
       canvasElement,
       await start(canvasElement, { illFavoured: true }),
-      [12, 11],
+      ["gandalf", "eye"],
       [6, 6],
       "Auge bei Verzweifelt",
       false,
@@ -219,7 +206,7 @@ export const HopeAffectsNextRoll: Story = {
     await reply(
       canvasElement,
       request,
-      [11],
+      ["eye"],
       [6, 6, 6],
       "Außergewöhnlicher Erfolg (18 / SW 12)",
       true,
@@ -234,7 +221,7 @@ export const HopeAffectsNextRoll: Story = {
     await reply(
       canvasElement,
       await start(canvasElement),
-      [11],
+      ["eye"],
       [6, 6],
       "Auge bei Verzweifelt",
       false,
@@ -268,19 +255,16 @@ export const MissingIndividualDice: Story = {
   beforeEach: () => seed(),
   play: async ({ canvasElement }) => {
     const request = await start(canvasElement, { hope: true });
-    await obr.broadcast.sendMessage(rollResultChannel(ID), {
-      rollId: request.rollId,
-      result: { totalValue: 100 },
-    });
+    controlled.resolve(request.rollId, { featDice: [], successDice: [] });
     const body = within(canvasElement.ownerDocument.body);
     await expect(
-      await body.findByText(/DicePlus liefert keine Einzelwürfel/),
+      await body.findByText(/Würfelanzahl stimmt nicht/),
     ).toBeVisible();
     await expect(obr.notification.show).not.toHaveBeenCalledWith(
       expect.anything(),
       "SUCCESS",
     );
-    await expect(body.getByRole("button", { name: "Würfeln" })).toBeEnabled();
+    await expect(body.getByRole("button", { name: "Öffentlich würfeln" })).toBeEnabled();
     await expect(
       body.getByText(/Der Hoffnungspunkt bleibt verbraucht/),
     ).toBeVisible();

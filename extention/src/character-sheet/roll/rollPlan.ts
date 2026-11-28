@@ -132,10 +132,3 @@ export function buildSkillRollPlan(
     selection: { ...selection },
   };
 }
-/** Alle Rohwürfel liefern lassen: Die TOR-Rangfolge der Sonderseiten wird lokal ausgewertet. */
-export function dicePlusNotation(plan: SkillRollPlan): string {
-  return (
-    `${plan.featDice.count}d12` +
-    (plan.successDice > 0 ? `+${plan.successDice}d6` : "")
-  );
-}

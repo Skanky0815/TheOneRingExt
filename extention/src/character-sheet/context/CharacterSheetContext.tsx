@@ -1,6 +1,6 @@
 import { buildSkillRollPlan, type SkillRollPlan } from "../roll/rollPlan";
 import { RollStartError } from "../../libs/rollErrors";
-import { ROLL_PROVIDERS, type DiceProviderId, type DiceProvider } from "../roll/rollProviders";
+import { nativeDiceProvider, type RollVisibility, type DiceProvider } from "../roll/rollProviders";
 import { useRollPresentation } from "../roll/useRollPresentation";
 import { MAX_SUCCESS_DICE } from "../roll/nativeDice";
 import type { CurrentStatsOptions, CurrentStats } from "../helper/currentStats";
@@ -18,9 +18,6 @@ import {
 } from "../../assets/WarGear.ts";
 import { type Override, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchCharacterForRoom, updateCharacter, updateCurrentStats, changeHope } from "../action/character.ts";
-import {
-  type RollTarget,
-} from "../../libs/dicePlus.ts";
 import { CombatCapabilities } from "../../assets/CombatCapabilities.ts";
 import type {
   HeartSkills,
@@ -95,14 +92,12 @@ export type Character = {
 
 export interface RollOptions {
   plan: SkillRollPlan;
-  provider?: DiceProviderId;
-  rollTarget?: RollTarget;
+  rollTarget?: RollVisibility;
   showResults?: boolean;
   label: string;
 }
 
 interface CharacterSheetContextValue {
-  defaultDiceProvider?: DiceProviderId;
   character: Character | undefined;
   isLoading: boolean;
   error?: Error | null;
@@ -117,10 +112,9 @@ const CharacterSheetContext = createContext<
   CharacterSheetContextValue | undefined
 >(undefined);
 
-export function CharacterSheetProvider({ children, defaultDiceProvider = "native", providers = ROLL_PROVIDERS }: {
+export function CharacterSheetProvider({ children, rollDice = nativeDiceProvider }: {
   children?: ReactNode;
-  defaultDiceProvider?: DiceProviderId;
-  providers?: Record<DiceProviderId, DiceProvider>;
+  rollDice?: DiceProvider;
 }) {
   const presentRoll = useRollPresentation();
   const queryClient = useQueryClient();
@@ -159,7 +153,7 @@ export function CharacterSheetProvider({ children, defaultDiceProvider = "native
   }, []);
 
   const attributeCheck = useCallback(async (
-    { plan: selectedPlan, provider = defaultDiceProvider, rollTarget = "everyone", showResults = true, label }: RollOptions,
+    { plan: selectedPlan, rollTarget = "everyone", showResults = true, label }: RollOptions,
     targetNumber: number,
   ): Promise<void> => {
     if (pendingRolls.current.size > 0) throw new Error("Es läuft bereits eine Probe. Bitte deren Ergebnis abwarten.");
@@ -170,7 +164,6 @@ export function CharacterSheetProvider({ children, defaultDiceProvider = "native
     try {
       if (!OBR.isReady) throw new RollStartError("Owlbear Rodeo ist noch nicht bereit.");
       if (targetNumber !== selectedPlan.targetNumber) throw new RollStartError("Der Schwellenwert der Probe ist widersprüchlich.");
-      if (!["native", "dicePlus"].includes(provider) || !providers[provider]) throw new RollStartError("Würfelanbieter nicht verfügbar.");
       const latest = await fetchCharacterForRoom(roomId);
       if (!latest || latest.id !== selectedPlan.characterId) throw new RollStartError("Der aktive Held hat sich geändert. Bitte die Probe neu öffnen.");
       const findSkill = (hero: Character) => [...hero.sheet.skills.strength, ...hero.sheet.skills.heart, ...hero.sheet.skills.wits]
@@ -198,12 +191,12 @@ export function CharacterSheetProvider({ children, defaultDiceProvider = "native
       };
       metadata.playerName = metadata.playerName.slice(0, 200);
       metadata.label = metadata.label.slice(0, 200);
-      void OBR.notification.show("Rolling dice...");
+      void OBR.notification.show("Würfel werden geworfen …");
       sent = true;
-      const dice = await providers[provider](plan, metadata, { signal: controller.signal });
+      const dice = await rollDice(plan, metadata, { signal: controller.signal });
       const outcome = evaluateRoll(plan, dice);
       if (showResults) {
-        presentRoll({ ...metadata, version: 1, provider, dice, plan: {
+        presentRoll({ ...metadata, version: 1, provider: "native", dice, plan: {
           featDice: { ...plan.featDice }, successDice: plan.successDice, targetNumber: plan.targetNumber, conditions: { ...plan.conditions },
         } });
         void OBR.notification.show(describeRoll(label, outcome), outcome.successful ? "SUCCESS" : "ERROR");
@@ -219,7 +212,7 @@ export function CharacterSheetProvider({ children, defaultDiceProvider = "native
       }
       throw error;
     } finally { pendingRolls.current.delete(controller); }
-  }, [character, roomId, defaultDiceProvider, providers, presentRoll]);
+  }, [character, roomId, rollDice, presentRoll]);
 
   const attackCheck = useCallback((weapon: Weapon): Promise<void> => {
     console.log("attackCheck", weapon);
@@ -228,7 +221,6 @@ export function CharacterSheetProvider({ children, defaultDiceProvider = "native
 
   const value = useMemo<CharacterSheetContextValue>(
     () => ({
-      defaultDiceProvider,
       character: character ?? undefined,
       error,
       retry: () => { void refetch(); },
@@ -238,7 +230,7 @@ export function CharacterSheetProvider({ children, defaultDiceProvider = "native
       attributeCheck,
       attackCheck,
     }),
-    [character, isLoading, error, refetch, setMetadataValue, saveCurrentStats, attributeCheck, attackCheck, defaultDiceProvider],
+    [character, isLoading, error, refetch, setMetadataValue, saveCurrentStats, attributeCheck, attackCheck],
   );
 
   return (

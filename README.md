@@ -10,7 +10,7 @@
 
 Erweiterung für [Owlbear Rodeo](https://www.owlbear.rodeo/) zum Rollenspiel
 „The One Ring“. Sie verbindet Charaktererstellung, Heldenverwaltung und
-Charakterbogen mit einer Anbindung an DicePlus für Würfelproben.
+Charakterbogen mit eigenen 3D-Würfeln für Würfelproben.
 
 ## Aktueller Stand
 
@@ -21,7 +21,7 @@ Charakterbogen mit einer Anbindung an DicePlus für Würfelproben.
 - **Charakterbogen:** Attribute, Fertigkeiten, Kampffähigkeiten und Ausrüstung;
   aktuelle Ressourcen, Schattenmale, Verwundung und Verletzungen lokal speichern.
   Erschöpft und Verzweifelt werden automatisch angezeigt.
-- **DicePlus:** Würfeldialog und Auswertung von Fertigkeitsproben mit Gandalf,
+- **Eigene 3D-Würfel:** Würfeldialog und Auswertung von Fertigkeitsproben mit Gandalf,
   Auge, Erfolgszeichen sowie Erschöpft und Verzweifelt.
 - **Storybook:** 39 Story-Dateien mit Komponentenbeschreibungen, Zuständen,
   Interaktionstests und vollständigem Erstellungsablauf.
@@ -60,7 +60,7 @@ einzelnen Story über das Viewport-Menü der oberen Werkzeugleiste auswählen.
 
 Storybook verwendet lokale Speicher- und Owlbear-Mocks. Es verändert keine echten
 Charaktere und öffnet keine echten Owlbear-Popover. Die Vorschau ersetzt keinen
-Integrationstest mit Owlbear Rodeo und DicePlus.
+Integrationstest mit Owlbear Rodeo.
 
 ## Lokale Entwicklung und Speicherung
 
@@ -207,7 +207,7 @@ Repository ist dafür gegebenenfalls eine GitHub-Anmeldung erforderlich.
 | `extention/src/character-sheet/`    | Charakterbogen und dessen Zustand              |
 | `extention/src/component/`          | Gemeinsame UI-Komponenten                      |
 | `extention/src/assets/`             | Spieldaten, Typen und Bilder                   |
-| `extention/src/libs/`               | Owlbear-Spielerkontext und DicePlus-Nachrichten |
+| `extention/src/libs/`               | Owlbear-Spielerkontext und Wurffehler |
 | `extention/src/storage/`            | IndexedDB, Validierung, JSON-Sicherungen       |
 | `extention/src/storybook/`          | Beispieldaten, Mocks und Kontext-Decorator     |
 | `extention/.storybook/`             | Storybook-Konfiguration und Docs-Theme         |

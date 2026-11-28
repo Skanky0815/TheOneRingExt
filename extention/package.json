@@ -1,7 +1,7 @@
 {
   "name": "theoneringext",
   "private": true,
-  "version": "0.1.8",
+  "version": "0.1.9",
   "type": "module",
   "scripts": {
     "dev": "./node_modules/.bin/vite",
@@ -21,6 +21,7 @@
     "check:pages": "node scripts/verify-pages.mjs"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.1.1",
@@ -29,6 +30,7 @@
     "@tanstack/react-query": "^5.101.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
+    "three": "^0.187.0",
     "uuid": "^14.0.1"
   },
   "devDependencies": {
@@ -43,6 +45,7 @@
     "@types/node": "^24.12.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.0.1",
     "@vitest/browser-playwright": "^4.1.12",
     "babel-plugin-react-compiler": "^1.0.0",

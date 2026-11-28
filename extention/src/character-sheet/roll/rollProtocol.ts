@@ -6,12 +6,12 @@ import {
   type TorDice,
 } from "./evaluateRoll";
 import { MAX_SUCCESS_DICE } from "./nativeDice";
-import type { DiceProviderId, RollMetadata } from "./rollProviders";
+import type { RollMetadata } from "./rollProviders";
 
 export const TOR_ROLL_CHANNEL = `${EXTENSION_ID}/tor-roll/v1`;
 export type PresentedRoll = RollMetadata & {
   version: 1;
-  provider: DiceProviderId;
+  provider: "native";
   plan: EvaluationPlan;
   dice: TorDice;
 };
@@ -37,7 +37,7 @@ export function parsePublicRoll(
       raw.version !== 1 ||
       raw.roomId !== roomId ||
       raw.visibility !== "everyone" ||
-      !["native", "dicePlus"].includes(String(raw.provider))
+      raw.provider !== "native"
     )
       return null;
     const plan = record(raw.plan),
@@ -73,7 +73,7 @@ export function parsePublicRoll(
       label: text(raw.label),
       timestamp: Number(raw.timestamp),
       visibility: "everyone",
-      provider: raw.provider as DiceProviderId,
+      provider: "native",
       plan: {
         featDice: {
           count: feat.count as 1 | 2,
@@ -112,5 +112,25 @@ export class RollInbox {
   receive(value: unknown, roomId: string) {
     const roll = parsePublicRoll(value, roomId);
     return roll && this.remember(roll) ? roll : null;
+  }
+}
+
+/** Local-only transport/URL parser; never use this to accept private remote rolls. */
+export function parseLocalRoll(
+  value: unknown,
+  roomId: string,
+): PresentedRoll | null {
+  try {
+    const raw = record(value);
+    if (raw.visibility === "self") {
+      const parsed = parsePublicRoll(
+        { ...raw, visibility: "everyone" },
+        roomId,
+      );
+      return parsed && { ...parsed, visibility: "self" };
+    }
+    return parsePublicRoll(raw, roomId);
+  } catch {
+    return null;
   }
 }

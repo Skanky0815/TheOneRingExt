@@ -1,4 +1,5 @@
-import { dicePlusResponse } from "../../storybook/dicePlus";
+import { createControlledDice } from "../../storybook/controlledDice";
+import { RollStartError } from "../../libs/rollErrors";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within, userEvent, waitFor } from "storybook/test";
 import SkillRow from "./SkillRow";
@@ -11,13 +12,7 @@ import CharacterSheetContext, {
 import CurrentStatsBox from "./CurrentStatsBox";
 import { character } from "../../storybook/fixtures";
 import { requests, resetStore } from "../../storybook/characterStore";
-import obr from "../../storybook/obr";
-import {
-  DICE_PLUS_CHANNELS,
-  rollResultChannel,
-  type RollRequest,
-} from "../../libs/dicePlus";
-import { ID } from "../../App";
+const controlled = createControlledDice();
 const meta = {
   title: "Charakterbogen/SkillRow",
   parameters: {
@@ -42,6 +37,12 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     const body = bodyOf(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Athletik" }));
+    await expect(
+      body.queryByLabelText("Würfelanbieter"),
+    ).not.toBeInTheDocument();
+    await expect(
+      body.queryByRole("combobox", { name: "Sichtbarkeit" }),
+    ).not.toBeInTheDocument();
     await expect(attributeCheck).not.toHaveBeenCalled();
     await waitFor(() =>
       expect(
@@ -60,7 +61,9 @@ export const Default: Story = {
     await userEvent.unhover(
       body.getByRole("button", { name: "Information zu Hoffnung" }),
     );
-    await userEvent.click(body.getByRole("button", { name: "Würfeln" }));
+    await userEvent.click(
+      body.getByRole("button", { name: "Öffentlich würfeln" }),
+    );
     await expect(attributeCheck).toHaveBeenCalledWith(
       expect.objectContaining({
         label: "Athletik",
@@ -98,7 +101,9 @@ export const BonusesAndCancellation: Story = {
       body.getByRole("heading", { name: /Probe: Athletik.*1W12 \+ 6W6/ }),
     ).toBeVisible();
 
-    await userEvent.click(body.getByRole("button", { name: "Würfeln" }));
+    await userEvent.click(
+      body.getByRole("button", { name: "Öffentlich würfeln" }),
+    );
     await expect(attributeCheck).toHaveBeenCalledWith(
       expect.objectContaining({
         plan: expect.objectContaining({
@@ -130,15 +135,15 @@ export const FailureAndRetry: Story = {
   play: async ({ canvasElement }) => {
     const body = bodyOf(canvasElement);
     attributeCheck.mockRejectedValueOnce(
-      new Error("DicePlus antwortet nicht."),
+      new Error("Die Zufallsquelle ist nicht verfügbar."),
     );
     await userEvent.click(
       within(canvasElement).getByRole("button", { name: "Athletik" }),
     );
-    const roll = body.getByRole("button", { name: "Würfeln" });
+    const roll = body.getByRole("button", { name: "Öffentlich würfeln" });
     await userEvent.click(roll);
     await expect(
-      await body.findByText("DicePlus antwortet nicht."),
+      await body.findByText("Die Zufallsquelle ist nicht verfügbar."),
     ).toBeVisible();
     await expect(roll).toBeEnabled();
     await userEvent.click(roll);
@@ -161,9 +166,12 @@ export const PendingRoll: Story = {
     await userEvent.click(
       within(canvasElement).getByRole("button", { name: "Athletik" }),
     );
-    const roll = body.getByRole("button", { name: "Würfeln" });
+    const roll = body.getByRole("button", { name: "Öffentlich würfeln" });
     await userEvent.dblClick(roll);
     await expect(roll).toBeDisabled();
+    await expect(
+      body.getByRole("button", { name: "Privat würfeln" }),
+    ).toBeDisabled();
     await expect(
       body.getByRole("button", { name: "Abbrechen" }),
     ).toBeDisabled();
@@ -209,7 +217,9 @@ export const NoHope: Story = {
     await expect(
       body.getByRole("button", { name: "Inspiration verwenden" }),
     ).toBeDisabled();
-    await expect(body.getByRole("button", { name: "Würfeln" })).toBeEnabled();
+    await expect(
+      body.getByRole("button", { name: "Öffentlich würfeln" }),
+    ).toBeEnabled();
   },
 };
 function PersistedSkill() {
@@ -224,7 +234,8 @@ function PersistedSkill() {
     </>
   ) : null;
 }
-const seedOneHope = () =>
+const seedOneHope = () => {
+  controlled.reset();
   resetStore([
     {
       ...character,
@@ -234,22 +245,16 @@ const seedOneHope = () =>
       },
     },
   ]);
+};
 const requestAfterClick = async () => {
-  await waitFor(() =>
-    expect(
-      obr.broadcast.sendMessage.mock.calls.filter(
-        ([channel]) => channel === DICE_PLUS_CHANNELS.rollRequest,
-      ),
-    ).toHaveLength(1),
-  );
-  return obr.broadcast.sendMessage.mock.calls.find(
-    ([channel]) => channel === DICE_PLUS_CHANNELS.rollRequest,
-  )?.[1] as RollRequest;
+  await waitFor(() => expect(controlled.roll).toHaveBeenCalledTimes(1));
+  const [plan, metadata] = controlled.roll.mock.calls[0];
+  return { ...metadata, plan };
 };
 export const HopeSpentOnce: Story = {
   beforeEach: seedOneHope,
   render: () => (
-    <CharacterSheetProvider defaultDiceProvider="dicePlus">
+    <CharacterSheetProvider rollDice={controlled.roll}>
       <PersistedSkill />
     </CharacterSheetProvider>
   ),
@@ -268,21 +273,18 @@ export const HopeSpentOnce: Story = {
     await userEvent.click(
       body.getByRole("checkbox", { name: "1 Punkt Hoffnung einsetzen" }),
     );
-    await userEvent.dblClick(body.getByRole("button", { name: "Würfeln" }));
+    await userEvent.dblClick(
+      body.getByRole("button", { name: "Öffentlich würfeln" }),
+    );
     const request = await requestAfterClick();
     await expect(
       (requests.findLast((r) => r.method === "put")?.data as Character).sheet
         .currentStats.hope,
     ).toBe(0);
-    const counts = request.diceNotation.match(/^(\d+)d12(?:\+(\d+)d6)?/)!;
-    await obr.broadcast.sendMessage(
-      rollResultChannel(ID),
-      dicePlusResponse(
-        request.rollId,
-        Array(Number(counts[1])).fill(8),
-        Array(Number(counts[2] ?? 0)).fill(5),
-      ),
-    );
+    controlled.resolve(request.rollId, {
+      featDice: Array(request.plan.featDice.count).fill(8),
+      successDice: Array(request.plan.successDice).fill(5),
+    });
     await waitFor(() =>
       expect(body.queryByRole("dialog")).not.toBeInTheDocument(),
     );
@@ -297,7 +299,7 @@ export const HopeSpentOnce: Story = {
 export const StartFailureRefundsHope: Story = {
   beforeEach: seedOneHope,
   render: () => (
-    <CharacterSheetProvider defaultDiceProvider="dicePlus">
+    <CharacterSheetProvider rollDice={controlled.roll}>
       <PersistedSkill />
     </CharacterSheetProvider>
   ),
@@ -310,14 +312,14 @@ export const StartFailureRefundsHope: Story = {
     await userEvent.click(
       body.getByRole("checkbox", { name: "1 Punkt Hoffnung einsetzen" }),
     );
-    obr.broadcast.sendMessage.mockRejectedValueOnce(
-      new Error("Senden fehlgeschlagen"),
+    controlled.roll.mockRejectedValueOnce(
+      new RollStartError("Die sichere Zufallsquelle ist nicht verfügbar."),
     );
-    await userEvent.click(body.getByRole("button", { name: "Würfeln" }));
+    await userEvent.click(
+      body.getByRole("button", { name: "Öffentlich würfeln" }),
+    );
     await expect(
-      await body.findByText(
-        "Die Würfelanfrage konnte nicht an DicePlus gesendet werden.",
-      ),
+      await body.findByText("Die sichere Zufallsquelle ist nicht verfügbar."),
     ).toBeVisible();
     await expect(
       (requests.findLast((r) => r.method === "put")?.data as Character).sheet
@@ -329,7 +331,7 @@ export const StartFailureRefundsHope: Story = {
 export const UncertainFailureKeepsHopeSpent: Story = {
   beforeEach: seedOneHope,
   render: () => (
-    <CharacterSheetProvider defaultDiceProvider="dicePlus">
+    <CharacterSheetProvider rollDice={controlled.roll}>
       <PersistedSkill />
     </CharacterSheetProvider>
   ),
@@ -341,12 +343,11 @@ export const UncertainFailureKeepsHopeSpent: Story = {
     await userEvent.click(
       body.getByRole("checkbox", { name: "1 Punkt Hoffnung einsetzen" }),
     );
-    await userEvent.click(body.getByRole("button", { name: "Würfeln" }));
+    await userEvent.click(
+      body.getByRole("button", { name: "Öffentlich würfeln" }),
+    );
     const request = await requestAfterClick();
-    await obr.broadcast.sendMessage(`${ID}/roll-error`, {
-      rollId: request.rollId,
-      error: "Unklarer Anbieterfehler",
-    });
+    controlled.reject(request.rollId, new Error("Ungültiges Würfelergebnis"));
     await expect(
       await body.findByText(/Der Hoffnungspunkt bleibt verbraucht/),
     ).toBeVisible();
@@ -394,7 +395,9 @@ export const NoMatchingItem: Story = {
         body.getByRole("heading", { name: /Probe: Athletik.*2W12 \+ 2W6/ }),
       ).toBeVisible(),
     );
-    await userEvent.click(body.getByRole("button", { name: "Würfeln" }));
+    await userEvent.click(
+      body.getByRole("button", { name: "Öffentlich würfeln" }),
+    );
     await expect(attributeCheck).toHaveBeenCalledWith(
       expect.objectContaining({
         plan: expect.objectContaining({ successDice: 2 }),

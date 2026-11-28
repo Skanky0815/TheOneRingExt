@@ -3,7 +3,6 @@ import { character } from "../../storybook/fixtures";
 import {
   buildSkillRollPlan,
   defaultRollSelection,
-  dicePlusNotation,
   inspirationSources,
 } from "./rollPlan";
 import type { Skill } from "../context/CharacterSheetContext";
@@ -21,7 +20,6 @@ describe("Würfelplan", () => {
       successDice: 3,
       hopeCost: 0,
     });
-    expect(dicePlusNotation(plan)).toBe("2d12+3d6");
     const multiple = {
       ...character,
       sheet: {
@@ -63,23 +61,18 @@ describe("Würfelplan", () => {
     });
   });
   it.each([
-    ["normal", 1, "single", "1d12+3d6"],
-    ["favoured", 2, "best", "2d12+3d6"],
-    ["illFavoured", 2, "worst", "2d12+3d6"],
-    ["both", 1, "single", "1d12+3d6"],
-  ] as const)(
-    "Modus %s verändert nur Heldenwürfel",
-    (mode, count, keep, notation) => {
-      const plan = build({ mode });
-      expect(plan.featDice).toEqual({ count, keep });
-      expect(plan.successDice).toBe(3);
-      expect(dicePlusNotation(plan)).toBe(notation);
-    },
-  );
+    ["normal", 1, "single"],
+    ["favoured", 2, "best"],
+    ["illFavoured", 2, "worst"],
+    ["both", 1, "single"],
+  ] as const)("Modus %s verändert nur Heldenwürfel", (mode, count, keep) => {
+    const plan = build({ mode });
+    expect(plan.featDice).toEqual({ count, keep });
+    expect(plan.successDice).toBe(3);
+  });
   it("erlaubt situative Würfel ohne Begründung und begrenzt auf null", () => {
     const plan = build({ adjustment: -10 });
     expect(plan.successDice).toBe(0);
-    expect(dicePlusNotation(plan)).toBe("2d12");
     expect(build({ adjustment: 1 }).successDice).toBe(4);
     expect(() => build({ adjustment: 0.5 })).toThrow("ganze Zahlen");
   });

@@ -27,6 +27,7 @@ assert.equal(manifest.action.popover, `${base}index.html`);
 await access(join(dist, ".nojekyll"));
 await access(join(dist, "icon.svg"));
 await access(join(dist, "logo.svg"));
+await access(join(dist, "token.svg"));
 for (const page of [
   "index.html",
   "charater-create.html",

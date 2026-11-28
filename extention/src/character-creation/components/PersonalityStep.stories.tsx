@@ -8,7 +8,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Erfasst derzeit den Namen des Helden und übergibt jede Eingabe an den Erstellungskontext. Der Name bleibt beim Zurückgehen erhalten. Ein leerer Name ist nicht zulässig; Speicherfehler werden im Schritt angezeigt.",
+          "Erfasst Namen und optionales Porträt des Helden. Der Upload sitzt beim Namen und schneidet das Bild für den Token rund zu. Der Name bleibt beim Zurückgehen erhalten. Ein leerer Name ist nicht zulässig; Speicherfehler werden im Schritt angezeigt.",
       },
     },
   },

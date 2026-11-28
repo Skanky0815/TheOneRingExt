@@ -2,7 +2,7 @@ import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import { findPatron } from "../assets/Patrons";
 import { IconButton, Tooltip, Alert, Button, Box, Divider, Stack, Typography } from "@mui/material";
 import ValueInput from "./component/ValueInput.tsx";
-import reactLogo from "../assets/icon.svg";
+import { PortraitRing } from "../portraits/PortraitRing";
 import StrengthBox from "./component/StrengthBox.tsx";
 import CombatBox from "./component/CombatBox.tsx";
 import WarGearBox from "./component/WarGearBox.tsx";
@@ -91,7 +91,7 @@ export default function Sheet() {
           <Text label="Schattenpfad" content={character.sheet?.shadowPath} />
         </Stack>
         <Box sx={{ flex: 1, textAlign: "center" }}>
-          <img src={reactLogo} width={200} height={200} alt="The Ring Logo" />
+          <PortraitRing name={character.name} portrait={character.portrait} />
         </Box>
         <Stack spacing={2} sx={{ flex: 1 }}>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>

@@ -108,7 +108,7 @@ describe("Kompatibilität alter Waffenbezeichnungen", () => {
         description: "Fernkampfwaffe, 2-händig",
       });
       const exported = JSON.parse(serializeCharacters([imported]));
-      expect(exported.version).toBe(2);
+      expect(exported.version).toBe(3);
       expect(exported.characters[0].sheet.weapons[0].name).toBe("Großbogen");
       expect(exported.characters[0].roomId).toBeNull();
       expect(parseCharacters(JSON.stringify(exported))).toEqual([

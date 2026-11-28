@@ -47,7 +47,8 @@ früher falsch vergebene Boni lassen sich daraus nicht rekonstruieren.
 
 Die Korrektur ist idempotent und wird beim nächsten Schreiben mitgespeichert.
 Da sie die bestehende Struktur unverändert lässt, bleiben IndexedDB-Schema v1
-und Sicherungsformat v2 erhalten; Sicherungen v1 werden weiterhin angenommen.
+erhalten. Das aktuelle Sicherungsformat ist wegen der Porträts inzwischen v3;
+Sicherungen v1 und v2 werden weiterhin angenommen.
 
 ## Charaktererstellung: Stand von #7
 
@@ -157,9 +158,9 @@ In der Heldenübersicht lassen sich JSON-Sicherungen exportieren und importieren
 Importe werden vollständig strukturell geprüft und mit neuen IDs ohne Raumzuordnung
 als Kopien gespeichert. Die Prüfung ersetzt keine Prüfung der Spielregeln.
 Bestehende Helden bleiben erhalten. Sicherungen haben die Kennung
-`the-one-ring.characters` und Formatversion `2`; unbekannte Versionen werden
-abgelehnt. Version `1` wird weiterhin eingelesen; ohne aktuelle Werte werden
-Ausdauer und Hoffnung auf das Maximum gesetzt, die übrigen Werte auf 0 bzw.
+`the-one-ring.characters` und Formatversion `3`; unbekannte Versionen werden
+abgelehnt. Versionen `1` und `2` werden weiterhin eingelesen. In Version `1`
+werden ohne aktuelle Werte Ausdauer und Hoffnung auf das Maximum gesetzt, die übrigen Werte auf 0 bzw.
 nicht verwundet und einen leeren Verletzungstext. Es gibt keine automatische Übernahme bisheriger Serverdaten.
 
 Die Daten gehören zum jeweiligen Browserprofil und zur Hosting-Origin, eventuell
@@ -458,3 +459,60 @@ Darstellungsdaten; Charaktere und JSON-Sicherungen behalten ihr Format. Die
 Bardinger werden durch das neue Bild nicht freigeschaltet. Logo, Icons und
 nutzerseitige Porträts bleiben separate Aufgaben. Storybook enthält unter
 `Charaktererstellung/Illustrationen` die gesamte Serie und Fehlerfälle.
+
+## Porträts und Helden-Tokens (#12)
+
+Im Erstellungsschritt „Persönlichkeit“ steht der Upload direkt beim Namen. In der
+Heldenübersicht lassen sich Bilder hochladen, ersetzen oder entfernen. Unterstützt
+werden PNG, JPEG und WebP bis 5 MB, höchstens 8192 Pixel je Seite und 20 Megapixel.
+Dateityp und Inhalt werden geprüft und im Browser dekodiert. Mittiger quadratischer
+Zuschnitt und kreisförmige Alphamaske ergeben ein transparentes PNG mit 256 × 256
+Pixeln; auch rechteckige Vorlagen ergeben immer einen runden Token. Metadaten der
+Quelldatei werden nicht übernommen. Der Bildausschnitt ist derzeit nicht verschiebbar.
+
+`Character.portrait` ist ein optionales eingebettetes PNG. Alte Helden ohne Feld
+bleiben unverändert nutzbar; die bestehende IndexedDB-Objektstruktur benötigt keine
+neue Datenbankversion. JSON-Format v3 nimmt das Porträt mit, liest weiterhin v1/v2
+und importiert neue IDs ohne Raumzuordnung. Vor dem atomaren Import werden alle
+Porträts zusätzlich dekodiert und erneut rund gerastert; ein beschädigtes Bild
+verhindert den gesamten Import. Im Charakterblatt liegt das Bild in der Mitte
+hinter dem vorhandenen Ring, in der Heldenübersicht erscheint es als Avatar.
+
+„Held auswählen und platzieren“ übernimmt die lokale Auswahl auch dann, wenn
+keine Szene geöffnet ist oder die Token-Aktion scheitert. Die Oberfläche zeigt
+in diesem Fall eine Warnung und erlaubt dieselbe Auswahl erneut. Ohne Porträt
+wird ein mitgelieferter runder Ersatz-Token verwendet. Neue Tokens erscheinen in
+der Mitte des sichtbaren Kartenausschnitts auf der Charakterebene, sind sichtbar,
+unverriegelt und ein Rasterfeld groß. Raumrechte werden geprüft und weiterhin
+durch Owlbear durchgesetzt. Beim Wechsel bleibt der bisherige Token stehen.
+
+Eine feste ID aus Raum, Spieler und Held sowie entsprechende Token-Metadaten
+verhindern Duplikate. Doppelklicks werden zusammengeführt; Web Locks serialisieren
+Fenster derselben Origin. Ein vorhandener eigener Token wird aktualisiert, ohne
+Position, Skalierung, Sichtbarkeit oder Drehung zu verändern. Fremde Spieler-Tokens
+werden nicht übernommen. Das Verlassen der Heldenansicht bricht noch laufende
+Vorbereitungen ab; Szenenwechsel werden vor dem Schreiben abgefangen und Listener
+werden aufgeräumt. Manuell kopierte Duplikate werden nicht ungefragt gelöscht.
+
+Gemeinsame Porträts verwenden die offizielle
+[Owlbear-Assets-API](https://docs.owlbear.rodeo/extensions/apis/assets/): Beim ersten
+Platzieren eines Bildes muss der Nutzer das vorbereitete runde PNG im Owlbear-
+Ordnerdialog speichern und danach im Bilddialog das neue TOR-Porträt auswählen.
+Die API liefert beim Upload keine direkte Bildadresse zurück. Verwendet werden
+anschließend gemeinsam erreichbare HTTPS-Bildadressen aus diesem Dialog, keine
+lokalen Blob-URLs oder Base64-Szenenbilder. Größe, Erreichbarkeit und transparente
+Ecken des ausgewählten Bildes werden geprüft. Eine lokale, separate IndexedDB
+`the-one-ring-token-assets` (v1) cached die Zuordnung pro Spieler und Bildinhalt;
+sie ist nicht Teil der JSON-Sicherung. Bei nicht mehr erreichbaren Bildern wird
+der Cacheeintrag entfernt und eine erneute Verknüpfung angeboten. Nach Import oder
+Gerätewechsel kann eine erneute Owlbear-Bildauswahl nötig sein. Ein eigener
+Backend-Dienst wird weiterhin nicht benötigt. Entfernen oder Ersetzen des lokalen
+Porträts aktualisiert den Token bei der nächsten Heldenauswahl; es löscht keine
+Bilder aus der Owlbear-Bibliothek.
+
+Unit-Tests prüfen Identität, Mehrfachauswahl, Position/Größe, Besitzertrennung,
+Berechtigungen, Szenenwechsel und Abbruch. Echte Chromium-Speichertests prüfen
+runde Pixel/Transparenz, IndexedDB, JSON und alte Sicherungen. Storybook prüft
+Upload/Ersetzen/Entfernen, Bilddialog-Abbruch, Cache-Wiederverwendung, Importfehler,
+Heldenwechsel und das Porträt hinter dem Ring. Der echte Raumtest einschließlich
+Bilddialogen und einem zweiten Spieler ist vor Abschluss von #12 noch erforderlich.

@@ -25,6 +25,8 @@ export default defineConfig({
             "storybook/theming",
             "@mui/icons-material/LockOutlined",
             "@mui/icons-material/PublicOutlined",
+            "@owlbear-rodeo/sdk/lib/builders/ImageBuilder",
+            "@owlbear-rodeo/sdk/lib/builders/ImageUploadBuilder",
           ],
         },
         plugins: [

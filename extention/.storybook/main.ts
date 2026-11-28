@@ -12,7 +12,13 @@ const config: StorybookConfig = {
       resolve: {
         alias: [
           {
-            find: "@owlbear-rodeo/sdk",
+            find: /.*\/portraits\/tokenAssetCache(?:\.ts)?$/,
+            replacement: fileURLToPath(
+              new URL("../src/storybook/tokenAssetCache.ts", import.meta.url),
+            ),
+          },
+          {
+            find: /^@owlbear-rodeo\/sdk$/,
             replacement: fileURLToPath(
               new URL("../src/storybook/obr.ts", import.meta.url),
             ),

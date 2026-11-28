@@ -248,3 +248,30 @@ export const ResourceFieldMapping: Story = {
     }
   },
 };
+
+export const PortraitBehindRing: Story = {
+  beforeEach: async () => {
+    const { default: imageUrl } =
+      await import("../assets/img/illustrations/rangers-of-the-north.webp");
+    const { roundPortrait } = await import("../portraits/portrait");
+    const portrait = await roundPortrait(await (await fetch(imageUrl)).blob());
+    resetStore([{ ...character, portrait }]);
+  },
+  render: () => (
+    <CharacterSheetProvider>
+      <Sheet />
+    </CharacterSheetProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const portrait = await canvas.findByRole("img", {
+      name: "Porträt von Alaric",
+    });
+    expect(portrait.parentElement?.parentElement).toContainElement(
+      canvas.getByRole("img", { name: "The Ring Logo" }),
+    );
+    expect(
+      canvas.getAllByRole("img", { name: "Porträt von Alaric" }),
+    ).toHaveLength(1);
+  },
+};

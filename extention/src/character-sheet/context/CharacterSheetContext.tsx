@@ -1,3 +1,4 @@
+import type { Portrait } from "../../portraits/portrait";
 import { buildSkillRollPlan, type SkillRollPlan } from "../roll/rollPlan";
 import { RollStartError } from "../../libs/rollErrors";
 import { nativeDiceProvider, type RollVisibility, type DiceProvider } from "../roll/rollProviders";
@@ -84,6 +85,7 @@ export type Skill = {
 };
 
 export type Character = {
+  portrait?: Portrait | null;
   id: string;
   roomId: string | null;
   name: string;

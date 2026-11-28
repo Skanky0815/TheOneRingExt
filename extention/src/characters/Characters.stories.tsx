@@ -115,14 +115,27 @@ export const ImportBackup: Story = {
     const canvas = within(canvasElement);
     await canvas.findAllByRole("heading", { name: "Alaric" });
     const { serializeCharacters } = await import("../storage/transfer");
-    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
-    await userEvent.upload(input, new File([
-      serializeCharacters([{ ...character, name: "Importierter Held" }]),
-    ], "held.json", { type: "application/json" }));
-    await expect(await canvas.findByRole("heading", { name: "Importierter Held" })).toBeVisible();
-    await expect(canvas.getByText("1 Charaktere als neue Kopien importiert.")).toBeVisible();
-    await expect(requests.find(r => r.method === "import")?.data).toEqual([
-      expect.objectContaining({ id: expect.not.stringMatching(character.id), roomId: null }),
+    const input =
+      canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await userEvent.upload(
+      input,
+      new File(
+        [serializeCharacters([{ ...character, name: "Importierter Held" }])],
+        "held.json",
+        { type: "application/json" },
+      ),
+    );
+    await expect(
+      await canvas.findByRole("heading", { name: "Importierter Held" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText("1 Charaktere als neue Kopien importiert."),
+    ).toBeVisible();
+    await expect(requests.find((r) => r.method === "import")?.data).toEqual([
+      expect.objectContaining({
+        id: expect.not.stringMatching(character.id),
+        roomId: null,
+      }),
     ]);
   },
 };
@@ -130,11 +143,17 @@ export const InvalidBackup: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findAllByRole("heading", { name: "Alaric" });
-    await userEvent.upload(canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!,
-      new File(["{"], "fehler.json", { type: "application/json" }));
-    await expect(await canvas.findByText("Die Datei enthält kein gültiges JSON.")).toBeVisible();
-    await expect(requests.some(r => r.method === "import")).toBe(false);
-    await expect(canvas.getAllByRole("heading", { name: "Alaric" })).toHaveLength(2);
+    await userEvent.upload(
+      canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!,
+      new File(["{"], "fehler.json", { type: "application/json" }),
+    );
+    await expect(
+      await canvas.findByText("Die Datei enthält kein gültiges JSON."),
+    ).toBeVisible();
+    await expect(requests.some((r) => r.method === "import")).toBe(false);
+    await expect(
+      canvas.getAllByRole("heading", { name: "Alaric" }),
+    ).toHaveLength(2);
   },
 };
 export const StorageUnavailable: Story = {
@@ -144,7 +163,159 @@ export const StorageUnavailable: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText("Lokaler Speicher nicht verfügbar.")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
+    await expect(
+      await canvas.findByText("Lokaler Speicher nicht verfügbar."),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Erneut versuchen" }),
+    ).toBeVisible();
+  },
+};
+
+export const PortraitAndToken: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const { portraitFile } = await import("../storybook/portraitFixture");
+    await canvas.findAllByRole("heading", { name: "Alaric" });
+    await userEvent.upload(
+      canvas.getByLabelText("Porträt für Alaric hochladen"),
+      await portraitFile(),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getAllByRole("img", { name: "Porträt von Alaric" }),
+      ).toHaveLength(2),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: "Held Alaric auswählen und platzieren",
+      }),
+    );
+    // Cancelling the required asset picker keeps the hero selected without a token.
+    await canvas.findByText(
+      /Bitte das gerade gespeicherte runde TOR-Porträt auswählen/,
+    );
+    expect(obr.scene.items.addItems).not.toHaveBeenCalled();
+    const { roundPortrait, portraitBlob } =
+      await import("../portraits/portrait");
+    const portrait = await roundPortrait(await portraitFile());
+    const { spyOn } = await import("storybook/test");
+    const original = window.fetch;
+    const fetchMock = spyOn(window, "fetch").mockImplementation(
+      (input, init) =>
+        String(input) === "https://example.test/token.png"
+          ? Promise.resolve(new Response(portraitBlob(portrait)))
+          : original(input, init),
+    );
+    obr.assets.downloadImages.mockImplementation(async (_multiple, name) => [
+      {
+        name: name!,
+        image: {
+          url: "https://example.test/token.png",
+          mime: "image/png",
+          width: 256,
+          height: 256,
+        },
+      },
+    ]);
+    try {
+      await userEvent.click(
+        canvas.getByRole("button", {
+          name: "Held Alaric auswählen und platzieren",
+        }),
+      );
+      await canvas.findByText(
+        "Held ausgewählt und Token auf dem Spielfeld bereit.",
+      );
+      const { sceneItems } = await import("../storybook/obr");
+      expect(sceneItems).toHaveLength(1);
+      const calls = obr.assets.uploadImages.mock.calls.length;
+      await userEvent.click(
+        canvas.getByRole("button", {
+          name: "Held Alaric auswählen und platzieren",
+        }),
+      );
+      await waitFor(() =>
+        expect(obr.scene.items.updateItems).toHaveBeenCalledTimes(1),
+      );
+      expect(obr.scene.items.addItems).toHaveBeenCalledTimes(1);
+      expect(obr.assets.uploadImages).toHaveBeenCalledTimes(calls);
+      await userEvent.click(canvas.getByRole("button", { name: "Entfernen" }));
+      await waitFor(() =>
+        expect(
+          canvas.queryByRole("img", { name: "Porträt von Alaric" }),
+        ).not.toBeInTheDocument(),
+      );
+    } finally {
+      fetchMock.mockRestore();
+    }
+  },
+};
+export const TokenWithoutPortrait: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", {
+        name: "Held Alaric auswählen und platzieren",
+      }),
+    );
+    await canvas.findByText(
+      "Held ausgewählt und Token auf dem Spielfeld bereit.",
+    );
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: "Held Alaric auswählen und platzieren",
+      }),
+    );
+    await waitFor(() =>
+      expect(obr.scene.items.updateItems).toHaveBeenCalledTimes(1),
+    );
+    expect(obr.scene.items.addItems).toHaveBeenCalledTimes(1);
+  },
+};
+export const NoReadyScene: Story = {
+  beforeEach: () => {
+    obr.scene.isReady.mockResolvedValue(false);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", {
+        name: "Held Alaric auswählen und platzieren",
+      }),
+    );
+    await canvas.findByText(/Held ist ausgewählt.*Szene/);
+    expect(obr.scene.items.addItems).not.toHaveBeenCalled();
+  },
+};
+
+export const InvalidPortraitBackup: Story = {
+  play: async ({ canvasElement }) => {
+    const { roundPortrait } = await import("../portraits/portrait");
+    const { portraitFile } = await import("../storybook/portraitFixture");
+    const { serializeCharacters } = await import("../storage/transfer");
+    const portrait = await roundPortrait(await portraitFile());
+    const backup = JSON.parse(
+      serializeCharacters([
+        { ...character, portrait },
+        { ...character, id: "bad", portrait },
+      ]),
+    );
+    const bytes = Uint8Array.from(atob(portrait.dataUrl.slice(22)), (v) =>
+      v.charCodeAt(0),
+    );
+    bytes.fill(0, 33);
+    backup.characters[1].portrait.dataUrl =
+      "data:image/png;base64," + btoa(String.fromCharCode(...bytes));
+    const canvas = within(canvasElement);
+    await canvas.findAllByRole("heading", { name: "Alaric" });
+    await userEvent.upload(
+      canvas.getByLabelText("JSON importieren"),
+      new File([JSON.stringify(backup)], "ungueltig.json", {
+        type: "application/json",
+      }),
+    );
+    await canvas.findByText("Das Bild konnte nicht gelesen werden.");
+    expect(requests.some((request) => request.method === "import")).toBe(false);
   },
 };

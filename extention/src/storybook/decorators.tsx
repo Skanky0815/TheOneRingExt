@@ -70,6 +70,7 @@ export const withPreparedCreation: Decorator = function PreparedCreation(
     saveCharacter: fn(),
     isSaving: false,
     creationError: null,
+    setPortrait: (portrait) => setCharacter(c => ({...c, portrait})),
     addPersonality: (name) => setCharacter((c) => ({ ...c, name })),
     setSkillValue: (skill, newValue) =>
       setCharacter((c) => ({

@@ -1,3 +1,4 @@
+import type { Portrait } from "../../portraits/portrait";
 import { creationProblems } from "../helper/validateCreation";
 import { cultureProblems } from "../helper/validateCulture";
 import { findPatron, startingFellowship } from "../../assets/Patrons";
@@ -62,6 +63,7 @@ interface CreateContextValue {
   selectedCalling: Calling | null;
   addCalling: (calling: Calling, selectedFavoriteSkill: string[]) => void;
   addPersonality: (name: string) => void;
+  setPortrait: (portrait: Portrait | null) => void;
   setSkillValue: (skill: Skill, newValue: number) => void;
   setCombatCapabilities: (
     combatCapability: CombatCapability,
@@ -494,6 +496,7 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
         addCulture,
         selectedCalling,
         addCalling,
+        setPortrait: (portrait) => setCharacter(previous => ({...previous, portrait})),
         saveCharacter,
         isSaving: createCharacterMutation.isPending || hasSaved,
         creationError,

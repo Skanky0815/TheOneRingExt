@@ -52,7 +52,7 @@ describe("JSON-Sicherungen", () => {
       parseCharacters(JSON.stringify(legacy))[0].sheet.currentStats,
     ).toEqual(initialCurrentStats(character.sheet));
   });
-  it("überträgt aktuelle Werte und Verletzungen vollständig in Format v2", () => {
+  it("überträgt aktuelle Werte und Verletzungen vollständig in Format v3", () => {
     const stats = {
       endurance: 4,
       hope: 2,
@@ -65,7 +65,7 @@ describe("JSON-Sicherungen", () => {
     const json = serializeCharacters([
       { ...character, sheet: { ...character.sheet, currentStats: stats } },
     ]);
-    expect(JSON.parse(json).version).toBe(2);
+    expect(JSON.parse(json).version).toBe(3);
     expect(parseCharacters(json)[0].sheet.currentStats).toEqual(stats);
   });
   it.each([

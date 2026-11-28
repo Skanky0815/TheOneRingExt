@@ -1,3 +1,4 @@
+import { validatePortrait } from "../portraits/portrait";
 import { initialCurrentStats } from "../character-sheet/helper/currentStats";
 import { migrateWeaponData } from "./weaponCompatibility";
 import type {
@@ -204,5 +205,6 @@ export function validateCharacter(value: unknown): Character {
   };
   const roomId =
     character.roomId === null ? null : text(character.roomId, "roomId");
-  return { id, name, roomId, sheet: migrateWeaponData(sheet) };
+  const portrait=validatePortrait(character.portrait);
+  return { id, name, roomId, ...(portrait ? {portrait}:{}), sheet: migrateWeaponData(sheet) };
 }

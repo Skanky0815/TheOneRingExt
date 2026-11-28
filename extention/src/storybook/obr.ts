@@ -1,7 +1,13 @@
+import { ImageBuilder } from "@owlbear-rodeo/sdk/lib/builders/ImageBuilder";
+import { ImageUploadBuilder } from "@owlbear-rodeo/sdk/lib/builders/ImageUploadBuilder";
+import type { ImageContent, ImageGrid, Item } from "@owlbear-rodeo/sdk";
+import type PlayerApi from "@owlbear-rodeo/sdk/lib/api/PlayerApi";
+import { resetTokenAssets } from "./tokenAssetCache";
 import { fn } from "storybook/test";
 
 type Message = { data: unknown };
 const listeners = new Map<string, Set<(message: Message) => void>>();
+export let sceneItems: Item[] = [];
 const obr = {
   isAvailable: false,
   isReady: true,
@@ -14,12 +20,42 @@ const obr = {
   player: {
     id: "storybook-player",
     getId: fn(async () => "storybook-player"),
+    hasPermission: fn(async (_permission: string) => true),
     setName: fn(async (_name: string) => {}),
   },
   notification: {
     show: fn(async (_message: string, _variant?: string) => "notification"),
   },
-  viewport: { getWidth: fn(async () => 1280), getHeight: fn(async () => 800) },
+  scene: {
+    isReady: fn(async () => true),
+    onReadyChange: fn((_callback: (ready: boolean) => void) => () => {}),
+    items: {
+      getItems: fn(async () => structuredClone(sceneItems)),
+      addItems: fn(async (items: Item[]) => {
+        sceneItems.push(...structuredClone(items));
+      }),
+      updateItems: fn(
+        async (ids: string[], update: (items: Item[]) => void) => {
+          update(sceneItems.filter((item) => ids.includes(item.id)));
+        },
+      ),
+    },
+  },
+  assets: {
+    uploadImages: fn(async (_images: unknown[], _hint?: string) => {}),
+    downloadImages: fn(
+      async (
+        _multiple?: boolean,
+        _name?: string,
+        _hint?: string,
+      ): Promise<{ name: string; image: ImageContent }[]> => [],
+    ),
+  },
+  viewport: {
+    getWidth: fn(async () => 1280),
+    getHeight: fn(async () => 800),
+    inverseTransformPoint: fn(async (point: { x: number; y: number }) => point),
+  },
   action: { close: fn(async () => {}) },
   popover: {
     open: fn(async (_options: unknown) => {}),
@@ -43,6 +79,20 @@ const obr = {
 };
 export function resetObr() {
   listeners.clear();
+  sceneItems = [];
+  resetTokenAssets();
+  obr.scene.isReady.mockReset();
+  obr.scene.isReady.mockResolvedValue(true);
+  obr.scene.onReadyChange.mockClear();
+  obr.scene.items.getItems.mockClear();
+  obr.scene.items.addItems.mockClear();
+  obr.scene.items.updateItems.mockClear();
+  obr.assets.uploadImages.mockReset();
+  obr.assets.uploadImages.mockResolvedValue();
+  obr.assets.downloadImages.mockReset();
+  obr.assets.downloadImages.mockResolvedValue([]);
+  obr.player.hasPermission.mockReset();
+  obr.player.hasPermission.mockResolvedValue(true);
   obr.onReady.mockClear();
   obr.player.getId.mockClear();
   obr.player.setName.mockClear();
@@ -53,3 +103,8 @@ export function resetObr() {
   obr.broadcast.sendMessage.mockClear();
 }
 export default obr;
+
+export const buildImage = (image: ImageContent, grid: ImageGrid) =>
+  new ImageBuilder(obr.player as unknown as PlayerApi, image, grid);
+export const buildImageUpload = (file: File | Blob) =>
+  new ImageUploadBuilder(file);

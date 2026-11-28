@@ -2,7 +2,7 @@ import type { Character } from "../character-sheet/context/CharacterSheetContext
 import { validateCharacter } from "./validation";
 
 export const BACKUP_FORMAT = "the-one-ring.characters";
-export const BACKUP_VERSION = 2;
+export const BACKUP_VERSION = 3;
 
 export function serializeCharacters(characters: Character[]): string {
   return JSON.stringify(
@@ -31,13 +31,13 @@ export function parseCharacters(json: string): Character[] {
   const backup = data as Record<string, unknown>;
   if (backup.format !== BACKUP_FORMAT)
     throw new Error("Unbekanntes Sicherungsformat.");
-  if (backup.version !== 1 && backup.version !== BACKUP_VERSION)
+  if (backup.version !== 1 && backup.version !== 2 && backup.version !== BACKUP_VERSION)
     throw new Error("Diese Sicherungsversion wird nicht unterstützt.");
   if (!Array.isArray(backup.characters) || backup.characters.length === 0)
     throw new Error("Die Sicherung enthält keine Charaktere.");
   // Zuerst die gesamte Datei prüfen; erst danach wird eine Transaktion gestartet.
   if (
-    backup.version === 2 &&
+    (backup.version === 2 || backup.version === 3) &&
     backup.characters.some((value) => {
       if (!value || typeof value !== "object") return true;
       const sheet = (value as Record<string, unknown>).sheet;

@@ -23,6 +23,9 @@ Charakterbogen mit eigenen 3D-Würfeln für Würfelproben.
   Erschöpft und Verzweifelt werden automatisch angezeigt.
 - **Eigene 3D-Würfel:** Würfeldialog und Auswertung von Fertigkeitsproben mit Gandalf,
   Auge, Erfolgszeichen sowie Erschöpft und Verzweifelt.
+- **Porträts und Tokens:** Runde Porträts lokal speichern und mit JSON sichern;
+  Helden bei Auswahl ohne neue Duplikate auf dem Spielfeld platzieren. Einmalige
+  Bildfreigabe über die Owlbear-Bilddialoge; Porträt im Charakterbogen hinter dem Ring.
 - **Storybook:** 39 Story-Dateien mit Komponentenbeschreibungen, Zuständen,
   Interaktionstests und vollständigem Erstellungsablauf.
 - **Lokale Speicherung:** IndexedDB pro Owlbear-Spieler mit JSON-Export und -Import.

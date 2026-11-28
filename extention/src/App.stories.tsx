@@ -42,15 +42,26 @@ export const SwitchActiveCharacter: StoryObj<typeof App> = {
   beforeEach: async () => {
     const { resetStore } = await import("./storybook/characterStore");
     const { character } = await import("./storybook/fixtures");
-    resetStore([character, { ...character, id: "second-hero", name: "Balin", roomId: null }]);
+    resetStore([
+      character,
+      { ...character, id: "second-hero", name: "Balin", roomId: null },
+    ]);
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByRole("heading", { name: "Alaric" });
     await userEvent.click(canvas.getByRole("tab", { name: "Charaktere" }));
-    await userEvent.click(await canvas.findByRole("heading", { name: "Balin" }));
-    await canvas.findAllByRole("heading", { name: "Balin" });
+    await userEvent.click(
+      await canvas.findByRole("button", {
+        name: "Held Balin auswählen und platzieren",
+      }),
+    );
+    await canvas.findByText(
+      "Held ausgewählt und Token auf dem Spielfeld bereit.",
+    );
     await userEvent.click(canvas.getByRole("tab", { name: "Charakter" }));
-    await expect(await canvas.findByRole("heading", { name: "Balin" })).toBeVisible();
+    await expect(
+      await canvas.findByRole("heading", { name: "Balin" }),
+    ).toBeVisible();
   },
 };

@@ -1,6 +1,6 @@
 import usePlayerScope from "../../hook/usePlayerScope";
 import type { Culture, Skill } from "../../assets/Cultuers.ts";
-import { createContext, type ReactNode, useCallback, useState } from "react";
+import { createContext, type ReactNode, useCallback, useMemo, useState } from "react";
 import type { Calling } from "../../assets/Callings.ts";
 import { useMutation } from "@tanstack/react-query";
 import { createCharacter } from "../../character-sheet/action/character.ts";
@@ -23,6 +23,7 @@ import { CombatCapabilities } from "../../assets/CombatCapabilities.ts";
 import updateSkillValue from "../helper/updateSkillValue.ts";
 import { ID } from "../../App.tsx";
 import type { Reward } from "../../assets/Rewards.ts";
+import applyInitialReward from "../helper/applyInitialReward.ts";
 import updateWeapon from "../helper/updateWeapon.ts";
 
 interface CreateContextValue {
@@ -144,13 +145,19 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
     },
   });
 
+  // Der Entwurf enthält immer die Grundausrüstung. Die einzige Anfangsbelohnung
+  // wird daraus abgeleitet, sodass Wechsel und erneute Auswahl keine Boni stapeln.
+  const rewardedCharacter = useMemo(() => ({
+    ...character,
+    sheet: applyInitialReward(character.sheet, selectedReward),
+  }), [character, selectedReward]);
+
   const saveCharacter = useCallback(() => {
-    console.debug("saveCharacter", character);
     createCharacterMutation.mutate({
-      ...character,
+      ...rewardedCharacter,
       id: uuidv4(),
     });
-  }, [character, createCharacterMutation]);
+  }, [rewardedCharacter, createCharacterMutation]);
 
   const addPersonality = useCallback(
     (name: string) => {
@@ -353,154 +360,7 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
   }, []);
 
   const addReward = useCallback((reward: Reward, equipment: Equipment) => {
-    setSelectedReward({
-      reward,
-      equipment,
-    });
-    switch (reward.type) {
-      case "protection":
-        if (equipment.type === "Armor") {
-          setCharacter((prev) => ({
-            ...prev,
-            sheet: {
-              ...prev.sheet,
-              armor: {
-                ...(equipment as Armor),
-                protection: (equipment as Armor).protection + "+2",
-              },
-              rewards: [`${reward.name} ${equipment.name}`],
-            },
-          }));
-        }
-        if (equipment.type === "Helm") {
-          setCharacter((prev) => ({
-            ...prev,
-            sheet: {
-              ...prev.sheet,
-              helm: {
-                ...(equipment as Helm),
-                protection: (equipment as Helm).protection + "+2",
-              },
-              rewards: [`${reward.name} ${equipment.name}`],
-            },
-          }));
-        }
-        break;
-      case "load":
-        if (equipment.type === "Armor") {
-          setCharacter((prev) => ({
-            ...prev,
-            sheet: {
-              ...prev.sheet,
-              armor: {
-                ...(equipment as Armor),
-                load: Math.max(0, (equipment as Armor).load - 2),
-              },
-              rewards: [`${reward.name} ${equipment.name}`],
-            },
-          }));
-        }
-        if (equipment.type === "Helm") {
-          setCharacter((prev) => ({
-            ...prev,
-            sheet: {
-              ...prev.sheet,
-              helm: {
-                ...(equipment as Helm),
-                load: Math.max(0, (equipment as Helm).load - 2),
-              },
-              rewards: [`${reward.name} ${equipment.name}`],
-            },
-          }));
-        }
-        if (equipment.type === "Shield") {
-          setCharacter((prev) => ({
-            ...prev,
-            sheet: {
-              ...prev.sheet,
-              shield: {
-                ...(equipment as Shield),
-                load: Math.max(0, (equipment as Shield).load - 2),
-              },
-              rewards: [`${reward.name} ${equipment.name}`],
-            },
-          }));
-        }
-        break;
-      case "pierce":
-        setCharacter((prev) => {
-          const withWeapon = updateWeapon(
-            prev.sheet.weapons,
-            equipment as Weapon,
-          );
-          return {
-            ...prev,
-            sheet: {
-              ...prev.sheet,
-              weapons: updateWeapon(withWeapon, equipment as Weapon, {
-                sharp: true,
-                injury: undefined,
-                damage: undefined,
-              }),
-              rewards: [`${reward.name} ${equipment.name}`],
-            },
-          };
-        });
-        break;
-      case "harmful":
-        setCharacter((prev) => {
-          const withWeapon = updateWeapon(
-            prev.sheet.weapons,
-            equipment as Weapon,
-          );
-          return {
-            ...prev,
-            sheet: {
-              ...prev.sheet,
-              weapons: updateWeapon(withWeapon, equipment as Weapon, {
-                sharp: undefined,
-                injury: undefined,
-                damage: 1,
-              }),
-              rewards: [`${reward.name} ${equipment.name}`],
-            },
-          };
-        });
-        break;
-      case "injury_score":
-        setCharacter((prev) => {
-          const withWeapon = updateWeapon(
-            prev.sheet.weapons,
-            equipment as Weapon,
-          );
-          return {
-            ...prev,
-            sheet: {
-              ...prev.sheet,
-              weapons: updateWeapon(withWeapon, equipment as Weapon, {
-                sharp: undefined,
-                injury: 2,
-                damage: undefined,
-              }),
-              rewards: [`${reward.name} ${equipment.name}`],
-            },
-          };
-        });
-        break;
-      case "parry":
-        setCharacter((prev) => ({
-          ...prev,
-          sheet: {
-            ...prev.sheet,
-            shield: {
-              ...(equipment as Shield),
-              parry: (equipment as Shield).parry + 1,
-            },
-            rewards: [`${reward.name} ${equipment.name}`],
-          },
-        }));
-        break;
-    }
+    setSelectedReward({ reward, equipment });
   }, []);
 
   return (
@@ -515,7 +375,7 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
         addPersonality,
         setSkillValue,
         setCombatCapabilities,
-        character,
+        character: rewardedCharacter,
         addWeapon,
         addArmor,
         addShield,

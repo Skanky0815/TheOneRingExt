@@ -38,12 +38,13 @@ export const Initial: Story = {
     ).toBeDisabled();
   },
 };
-export const Complete: Story = {
+const completeWithWeaponReward = (
+  rewardName: "Scharf" | "Schwer" | "Tödlich",
+): Story => ({
   parameters: {
     docs: {
       description: {
-        story:
-          "Der Interaktionstest übernimmt Kultur und Berufung, verteilt Erfahrung, durchläuft die weiteren Schritte und speichert den Namen Alaric im lokalen Speicher-Mock. Er prüft anschließend das Schließen des simulierten Popovers.",
+        story: `Regressionstest für Issue #13: Erstellt einen Helden mit Schwert, Langschwert und Lederwams. Wiederholte Belohnungsauswahl sowie Wechsel von Waffe und Belohnungsart dürfen weder Ausrüstung entfernen noch Boni stapeln. Gespeichert wird abschließend ${rewardName}.`,
       },
     },
   },
@@ -80,8 +81,42 @@ export const Complete: Story = {
     await expect(canvas.getByText("0 / 10 Punkte übrig")).toBeVisible();
     await next();
     await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^Schwert - Schaden/ }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^Langschwert Kann/ }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^Lederwams Schutz/ }),
+    );
     await next();
     await canvas.findByRole("heading", { name: "Anfangsbelohnung" });
+    const selectWeaponReward = async (name: string) => {
+      await userEvent.click(
+        canvas.getByRole("button", { name: `${name} (Weapon)` }),
+      );
+      const target = await canvas.findByRole("button", {
+        name: "Langschwert",
+      });
+      // Eine Auswahl pro Waffe, auch wenn sie mehrere Verletzungsvarianten hat.
+      await expect(
+        canvas.getAllByRole("button", { name: "Langschwert" }),
+      ).toHaveLength(1);
+      await userEvent.click(target);
+      await userEvent.click(target);
+      await userEvent.click(canvas.getByRole("button", { name: "Schwert" }));
+      await userEvent.click(target);
+    };
+    for (const name of ["Schwer", "Tödlich", "Scharf"])
+      await selectWeaponReward(name);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Gut sitzend (Armor, Helm)" }),
+    );
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Lederwams" }),
+    );
+    await selectWeaponReward(rewardName);
     await next();
     await canvas.findByRole("heading", { name: "Gönner" });
     await next();
@@ -93,14 +128,47 @@ export const Complete: Story = {
     await waitFor(() =>
       expect(requests.find((r) => r.method === "post")?.data).toMatchObject({
         name: "Alaric",
-        sheet: { culture: culture.name, calling: calling.name },
+        sheet: {
+          culture: culture.name,
+          calling: calling.name,
+          armor: expect.objectContaining({
+            name: "Lederwams",
+            protection: "1W",
+          }),
+          rewards: [`${rewardName} Langschwert`],
+          weapons: [
+            expect.objectContaining({
+              name: "Waffenlos",
+              damage: 1,
+              sharp: false,
+            }),
+            expect.objectContaining({
+              name: "Schwert",
+              damage: 4,
+              injury: 16,
+              sharp: false,
+            }),
+            ...[16, 18].map((injury) =>
+              expect.objectContaining({
+                name: "Langschwert",
+                damage: rewardName === "Schwer" ? 6 : 5,
+                injury: injury + (rewardName === "Tödlich" ? 2 : 0),
+                sharp: rewardName === "Scharf",
+              }),
+            ),
+          ],
+        },
       }),
     );
     await waitFor(() =>
       expect(obr.popover.close).toHaveBeenCalledWith("character-create"),
     );
   },
-};
+});
+
+export const Complete: Story = completeWithWeaponReward("Scharf");
+export const CompleteHeavyWeapon: Story = completeWithWeaponReward("Schwer");
+export const CompleteDeadlyWeapon: Story = completeWithWeaponReward("Tödlich");
 
 export const ExperienceBudgetOnReturn: Story = {
   parameters: {

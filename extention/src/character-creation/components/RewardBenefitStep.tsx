@@ -92,6 +92,7 @@ const RewardEquipmentSelection = ({
     if (equipmentType === "Helm" && sheet.helm) {
       options.push(
         <Button
+          key={"helm-reward-selection"}
           color="primary"
           variant={
             selectedEquipment?.name === sheet.helm.name
@@ -108,6 +109,7 @@ const RewardEquipmentSelection = ({
     if (equipmentType === "Armor" && sheet.armor) {
       options.push(
         <Button
+          key={"armor-reward-selection"}
           color="primary"
           variant={
             selectedEquipment?.name === sheet.armor.name
@@ -124,6 +126,7 @@ const RewardEquipmentSelection = ({
     if (equipmentType === "Shield" && sheet.shield) {
       options.push(
         <Button
+          key={"shield-reward-selection"}
           color="primary"
           variant={
             selectedEquipment?.name === sheet.shield.name
@@ -138,7 +141,9 @@ const RewardEquipmentSelection = ({
     }
 
     if (equipmentType === "Weapon") {
-      sheet.weapons.slice(1).forEach((weapon) => {
+      sheet.weapons.slice(1).filter((weapon, index, weapons) =>
+        weapons.findIndex(candidate => candidate.name === weapon.name) === index,
+      ).forEach((weapon) => {
         options.push(
           <Button
             key={`${weapon.name}-reward-selection-button`}

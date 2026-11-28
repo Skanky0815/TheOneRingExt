@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
+import { Cultures, type Culture } from "../../assets/Cultuers";
 import { CultureCard } from "./CultureCard";
 import { culture } from "../../storybook/fixtures";
 import { selectCulture } from "../../storybook/interactions";
@@ -52,5 +53,36 @@ export const Selection: StoryObj<typeof meta> = {
       ),
       "strength",
     );
+  },
+};
+
+export const IncompleteCulture: StoryObj<typeof meta> = {
+  args: { culture: Cultures.find((item) => item.name === "Bardinger")! },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Noch nicht verfügbar")).toBeVisible();
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Fertigkeiten (Kraft)",
+    );
+    await expect(canvas.queryByRole("tab")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+    await expect(args.onSelect).not.toHaveBeenCalled();
+  },
+};
+
+export const MissingSections: StoryObj<typeof meta> = {
+  args: {
+    culture: {
+      name: "Unvollständige Testkultur",
+      description: "Kultur ohne hinterlegte Erstellungsdaten.",
+    } as Culture,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Noch nicht verfügbar")).toBeVisible();
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Abgeleitete Werte",
+    );
+    await expect(canvas.queryByRole("tab")).not.toBeInTheDocument();
   },
 };

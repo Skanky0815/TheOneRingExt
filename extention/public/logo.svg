@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title desc">
+  <title id="title">The One Ring</title>
+  <desc id="desc">Goldener Ring in einer Raute auf dunkelrotem Grund.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#811f2c"/>
+      <stop offset="1" stop-color="#340f1a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff0bb"/>
+      <stop offset=".45" stop-color="#d9b769"/>
+      <stop offset="1" stop-color="#a97632"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="48" fill="url(#background)" stroke="#d9b769" stroke-width="3"/>
+  <path d="m128 27 101 101-101 101L27 128Z" fill="none" stroke="#d9b769" stroke-opacity=".5" stroke-width="2"/>
+  <circle cx="128" cy="128" r="65" fill="none" stroke="#230b13" stroke-width="20"/>
+  <circle cx="128" cy="125" r="65" fill="none" stroke="url(#gold)" stroke-width="14"/>
+  <path d="M80 97a55 55 0 0 1 75-21" fill="none" stroke="#fff0bb" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>
+  <path d="m128 20 4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="#fff0bb"/>
+  <path d="m128 214 5 7-5 7-5-7Z" fill="#d9b769"/>
+</svg>

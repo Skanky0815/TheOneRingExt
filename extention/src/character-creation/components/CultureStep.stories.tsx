@@ -8,7 +8,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Erster Schritt der Charaktererstellung: eine Kultur vorbereiten und anschließend ihre Karte auswählen. „weiter“ bleibt bis zur Übernahme gesperrt. Einige Kulturdaten, insbesondere die Bardinger, sind noch unvollständig.",
+          "Erster Schritt der Charaktererstellung: eine Kultur vorbereiten und anschließend ihre Karte auswählen. „weiter“ bleibt bis zur Übernahme gesperrt. Unvollständige Kulturen wie die Bardinger werden mit einem Hinweis angezeigt und sind nicht auswählbar.",
       },
     },
   },
@@ -32,5 +32,6 @@ export const Default: StoryObj<typeof meta> = {
       canvas.getByRole("heading", { name: "Heldenhafte Kulturen" }),
     ).toBeVisible();
     await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
+    await expect(canvas.getByText("Noch nicht verfügbar")).toBeVisible();
   },
 };

@@ -10,10 +10,18 @@ const manifest = JSON.parse(
 );
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 assert.equal(manifest.version, pkg.version, "Manifestversion");
+assert.equal(manifest.icon, `${base}logo.svg`, "Logo der Erweiterungsübersicht");
+assert(
+  typeof manifest.description === "string" &&
+    manifest.description.trim().length > 0 &&
+    manifest.description.length <= 128,
+  "Manifestbeschreibung muss 1–128 Zeichen enthalten",
+);
 assert.equal(manifest.action.icon, `${base}icon.svg`);
 assert.equal(manifest.action.popover, `${base}index.html`);
 await access(join(dist, ".nojekyll"));
 await access(join(dist, "icon.svg"));
+await access(join(dist, "logo.svg"));
 for (const page of ["index.html", "charater-create.html"]) {
   const html = await readFile(join(dist, page), "utf8");
   const references = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)];

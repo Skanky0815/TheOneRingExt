@@ -77,6 +77,10 @@ Vite zeigt die lokale URL an, üblicherweise `http://localhost:5173`.
 Die Erweiterung benötigt den Owlbear-Kontext; Komponenten lassen sich eigenständig
 in Storybook ansehen. Das Manifest liegt unter
 [extention/public/manifest.json](extention/public/manifest.json).
+Die Owlbear-Erweiterungsübersicht verwendet dessen `description` und `icon`
+mit dem Ringlogo aus `extention/public/logo.svg`. Das Symbol der Werkzeugleiste
+wird separat über `action.icon` festgelegt. Der Pages-Build passt beide Bildpfade
+an den Hosting-Unterpfad an.
 
 Charaktere werden in IndexedDB gespeichert, getrennt nach Owlbear-Spieler-ID.
 Der aktive Held eines Raums bleibt nach dem Neuladen ausgewählt. Das ist eine

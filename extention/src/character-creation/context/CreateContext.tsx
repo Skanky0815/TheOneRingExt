@@ -1,4 +1,5 @@
 import { creationProblems } from "../helper/validateCreation";
+import { cultureProblems } from "../helper/validateCulture";
 import { findPatron, startingFellowship } from "../../assets/Patrons";
 import {
   applyCreationSources,
@@ -276,6 +277,7 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
       bonusAttribute?: keyof Attribute,
     ) => {
       if (
+        cultureProblems(culture).length > 0 ||
         !culture.attributeTables[selectedAttributeRow] ||
         !culture.culturalBlessing.length ||
         (culture.attributeBonus && !bonusAttribute)

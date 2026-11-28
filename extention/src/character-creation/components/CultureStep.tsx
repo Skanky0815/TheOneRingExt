@@ -3,6 +3,7 @@ import { Cultures } from "../../assets/Cultuers.ts";
 import { CultureCard } from "./CultureCard.tsx";
 import useCreate from "../hook/useCreate.ts";
 import { StepActions } from "./StepActions.tsx";
+import { cultureProblems } from "../helper/validateCulture";
 
 interface CultureStepProps {
   onNext: () => void;
@@ -40,7 +41,9 @@ export default function CultureStep({ onNext, onBack }: CultureStepProps) {
       <StepActions
         onNext={onNext}
         onBack={onBack}
-        nextDisabled={!selectedCulture}
+        nextDisabled={
+          !selectedCulture || cultureProblems(selectedCulture).length > 0
+        }
       />
     </Stack>
   );

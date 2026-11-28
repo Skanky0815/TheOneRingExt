@@ -1,5 +1,7 @@
 import type { CultureChoices } from "../helper/creationSources";
+import { cultureProblems } from "../helper/validateCulture";
 import {
+  Alert,
   Card,
   FormControl,
   FormControlLabel,
@@ -56,7 +58,30 @@ type CultureCardProps = {
   initialChoices?: CultureChoices | null;
 };
 
-export function CultureCard({
+export function CultureCard(props: CultureCardProps) {
+  const problems = cultureProblems(props.culture);
+  if (problems.length) {
+    return (
+      <Card sx={{ maxWidth: 400 }}>
+        <CardContent>
+          <Typography variant="h2" sx={{ mb: 1 }}>
+            {props.culture.name}
+          </Typography>
+          <Chip label="Noch nicht verfügbar" size="small" sx={{ mb: 1 }} />
+          <Typography sx={{ mb: 2 }}>{props.culture.description}</Typography>
+          <Alert severity="info">
+            Für diese Kultur fehlen vollständige Erstellungsdaten:{" "}
+            {problems.join(", ")}. Die Auswahl wird nach dem Regelabgleich
+            freigeschaltet.
+          </Alert>
+        </CardContent>
+      </Card>
+    );
+  }
+  return <AvailableCultureCard {...props} />;
+}
+
+function AvailableCultureCard({
   culture,
   onSelect,
   selected,

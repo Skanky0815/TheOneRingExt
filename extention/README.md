@@ -160,6 +160,12 @@ oder Owlbear-Popover. Die vollständige Erstellung verwendet den echten
 `CreateContextProvider`. Die Fixtures verwenden Waldläufer des Nordens, weil die
 Bardinger-Daten noch unvollständig sind.
 
+Kulturen werden vor Darstellung, Übernahme und Speichern auf vollständige
+Erstellungsdaten geprüft. Unvollständige Kulturen (derzeit Bardinger) erscheinen
+mit einem Hinweis auf die fehlenden Bereiche und sind nicht auswählbar. Die
+Prüfung ersetzt keinen Abgleich der Spielwerte am GRW; fehlende Werte werden
+nicht ergänzt oder durch Nullwerte ersetzt.
+
 Neue Stories verwenden `Meta`/`StoryObj` aus `@storybook/react-vite` und
 `expect`, `fn`, `userEvent`, `within` aus `storybook/test`. Speicher-Tests verwenden
 `*.browser.ts` und echte IndexedDB statt des Storybook-Mocks. Integration mit

@@ -50,6 +50,19 @@ function Controls() {
   return (
     <Stack spacing={1}>
       <Button onClick={prepare}>Testheld vorbereiten</Button>
+      <Button
+        onClick={() =>
+          context.addCulture(
+            { ...culture, skills: { ...culture.skills, heart: [] } },
+            0,
+            features,
+            combat,
+            "strength",
+          )
+        }
+      >
+        Unvollständige Kultur übernehmen
+      </Button>
       <Button onClick={() => chooseCulture("strength")}>Gabe Kraft</Button>
       <Button onClick={() => chooseCulture("heart")}>Gabe Mut</Button>
       <Button onClick={() => chooseCulture("wits")}>Gabe Verstand</Button>
@@ -105,6 +118,24 @@ const read = (element: HTMLElement) =>
   JSON.parse(
     within(element).getByTestId("creation-character").textContent!,
   ) as Character;
+
+export const RejectIncompleteCulture: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Testheld vorbereiten" }),
+    );
+    const before = read(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Unvollständige Kultur übernehmen" }),
+    );
+    await expect(read(canvasElement)).toEqual(before);
+    await expect(obr.notification.show).toHaveBeenCalledWith(
+      "Die ausgewählte Kultur ist noch unvollständig.",
+      "ERROR",
+    );
+  },
+};
 
 export const SourceChanges: Story = {
   play: async ({ canvasElement }) => {

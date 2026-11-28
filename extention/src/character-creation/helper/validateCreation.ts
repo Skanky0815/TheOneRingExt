@@ -2,6 +2,7 @@ import type { Culture } from "../../assets/Cultuers";
 import type { Calling } from "../../assets/Callings";
 import type { Character } from "../../character-sheet/context/CharacterSheetContext";
 import type { CultureChoices } from "./creationSources";
+import { cultureProblems } from "./validateCulture";
 
 export function creationProblems(
   character: Character,
@@ -23,6 +24,7 @@ export function creationProblems(
   if (!character.name.trim()) problems.push("Bitte einen Namen eingeben.");
   if (
     !culture ||
+    cultureProblems(culture).length > 0 ||
     !cultureChoices ||
     !culture.attributeTables[cultureChoices.attributeRow] ||
     (culture.attributeBonus && !cultureChoices.bonusAttribute) ||

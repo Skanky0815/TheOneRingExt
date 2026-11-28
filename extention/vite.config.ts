@@ -39,6 +39,7 @@ export default defineConfig(({ mode }) => {
             throw new Error(
               "Paket- und Manifestversion müssen übereinstimmen. Bitte npm run version ausführen.",
             );
+          manifest.icon = `${base}logo.svg`;
           manifest.action.icon = `${base}icon.svg`;
           manifest.action.popover = `${base}index.html`;
           await writeFile(file, JSON.stringify(manifest, null, 2));

@@ -137,3 +137,48 @@ export const NumericRollBoundaries: Story = {
     }
   },
 };
+
+export const ResourceFieldMapping: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Regressionstest für Issue #6: Schätze, Abenteuerpunkte, Fertigkeitspunkte und Gemeinschaftswert verwenden bewusst unterschiedliche Werte (11/22/33/44). Die Anzeige wird je Beschriftung geprüft.",
+      },
+    },
+  },
+  beforeEach: () =>
+    resetStore([
+      {
+        ...character,
+        sheet: {
+          ...character.sheet,
+          treasure: 11,
+          adventure: 22,
+          skill: 33,
+          fellowship: 44,
+        },
+      },
+    ]),
+  render: () => (
+    <CharacterSheetProvider>
+      <Sheet />
+    </CharacterSheetProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole("heading", { name: character.name });
+    for (const [label, value] of [
+      ["schätze", 11],
+      ["abenteuerpunkte", 22],
+      ["fertigkeitspunkte", 33],
+      ["gemeinschafts wert", 44],
+    ] as const) {
+      await expect(
+        within(
+          canvas.getByText(label, { exact: true }).parentElement!,
+        ).getByRole("spinbutton"),
+      ).toHaveValue(value);
+    }
+  },
+};

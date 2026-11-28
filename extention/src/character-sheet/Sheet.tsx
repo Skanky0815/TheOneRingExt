@@ -64,12 +64,12 @@ export default function Sheet() {
         >
           <ValueInput
             label="abenteuerpunkte"
-            value={character.sheet?.treasure || 0}
+            value={character.sheet?.adventure || 0}
             disabled
           />
           <ValueInput
             label="fertigkeitspunkte"
-            value={character.sheet?.adventure || 0}
+            value={character.sheet?.skill || 0}
             disabled
           />
           <ValueInput

@@ -7,7 +7,7 @@ interface EquipmentBoxProps extends EmptyEquipmentRow {
 }
 
 function EquipmentRow({ name, typeName, equipment }: EquipmentBoxProps) {
-  const value = (equipment as Armor).protection || (equipment as Shield).load;
+  const value = "parry" in equipment ? equipment.parry : equipment.protection;
 
   return (
     <Stack direction="row" spacing={1}>

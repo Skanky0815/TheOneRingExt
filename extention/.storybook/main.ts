@@ -1,0 +1,31 @@
+import type { StorybookConfig } from "@storybook/react-vite";
+import { fileURLToPath } from "node:url";
+
+const config: StorybookConfig = {
+  stories: ["../src/**/*.stories.tsx"],
+  addons: ["@storybook/addon-docs", "@storybook/addon-vitest"],
+  framework: "@storybook/react-vite",
+  core: { disableTelemetry: true },
+  async viteFinal(config) {
+    const { mergeConfig } = await import("vite");
+    return mergeConfig(config, {
+      resolve: {
+        alias: [
+          {
+            find: "@owlbear-rodeo/sdk",
+            replacement: fileURLToPath(
+              new URL("../src/storybook/obr.ts", import.meta.url),
+            ),
+          },
+          {
+            find: /.*\/libs\/client\.ts$/,
+            replacement: fileURLToPath(
+              new URL("../src/storybook/client.ts", import.meta.url),
+            ),
+          },
+        ],
+      },
+    });
+  },
+};
+export default config;

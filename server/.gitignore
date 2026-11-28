@@ -1,0 +1,12 @@
+# Azure Functions lokale Einstellungen (können DB-Connection-Strings enthalten)
+local.settings.json
+
+# Kompiliertes Custom-Handler-Binary
+/server
+server.exe
+
+# Azure Functions Core Tools
+bin/
+obj/
+.python_packages/
+.env

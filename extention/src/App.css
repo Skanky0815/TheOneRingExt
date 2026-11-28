@@ -1,0 +1,10 @@
+:root {
+  --red: #880000;
+  --background: #ece1b8;
+  --text: #2e2424;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text);
+}

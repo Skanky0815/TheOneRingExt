@@ -1,0 +1,9 @@
+.git
+.gitignore
+local.settings.json
+/server
+server.exe
+*.md
+../compose.yml
+.env
+.env.example

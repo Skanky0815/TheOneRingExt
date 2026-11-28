@@ -1,0 +1,409 @@
+import {
+  Autocomplete,
+  Button,
+  Card,
+  CardActionArea,
+  CardContent,
+  CardHeader,
+  CardMedia,
+  Chip,
+  Divider,
+  IconButton,
+  Skeleton,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { Delete as DeleteIcon } from "@mui/icons-material";
+import { StepActions } from "./StepActions.tsx";
+import { useState } from "react";
+import {
+  ALL_ARMORS,
+  ALL_HELM,
+  ALL_SHIELDS,
+  ALL_WEAPONS,
+} from "../../assets/WarGear.ts";
+import { CombatCapabilities } from "../../assets/CombatCapabilities.ts";
+import useCreate from "../hook/useCreate.ts";
+import {
+  type HeartSkills,
+  HeartSkillsList,
+  type StrengthSkills,
+  StrengthSkillsList,
+  type WitsSkills,
+  WitsSkillsList,
+} from "../../assets/Skills.ts";
+import OBR from "@owlbear-rodeo/sdk";
+import type { StandardOfLiving } from "../../assets/Cultuers.ts";
+
+interface EquipmentStepProps {
+  onNext: () => void;
+  onBack: () => void;
+}
+
+const allCombatCapabilities: CombatCapabilities[] = [
+  CombatCapabilities.GRAPPLE,
+  CombatCapabilities.SWORDS,
+  CombatCapabilities.SPEARS,
+  CombatCapabilities.AXES,
+  CombatCapabilities.BOWS,
+];
+
+export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
+  const {
+    character,
+    selectedCulture,
+    addWeapon,
+    addArmor,
+    addShield,
+    addHelm,
+    addItem,
+    removeItem,
+  } = useCreate();
+
+  const [combatCapabilityFilter, setCombatCapabilityFilter] = useState<
+    CombatCapabilities[]
+  >(allCombatCapabilities);
+  const [itemName, setItemName] = useState<string | null>(null);
+  const [itemSkill, setItemSkill] = useState<
+    StrengthSkills | HeartSkills | WitsSkills | null
+  >(null);
+
+  const handleAddItem = () => {
+    if (!itemName || !itemSkill) {
+      OBR.notification.show(
+        "Bitte wähle einen Namen und eine Fähigkeit aus.",
+        "WARNING",
+      );
+      return;
+    }
+
+    addItem({
+      name: itemName,
+      skill: itemSkill,
+    });
+
+    setItemName(null);
+    setItemSkill(null);
+  };
+
+  const weapons = ALL_WEAPONS.slice(1);
+
+  const itemLimit: Record<StandardOfLiving, number> = {
+    Arm: 0,
+    Bescheiden: 1,
+    Gewöhnlich: 2,
+    Wohlhabend: 3,
+    Reich: 4,
+    "Sehr Reich": 4,
+  };
+
+  const itemSkillOptions: {
+    attribute: string;
+    name: StrengthSkills | HeartSkills | WitsSkills;
+  }[] = [
+    ...StrengthSkillsList.map((skill) => ({
+      attribute: "Kraft",
+      name: skill,
+    })),
+    ...HeartSkillsList.map((skill) => ({
+      attribute: "Mut",
+      name: skill,
+    })),
+    ...WitsSkillsList.map((skill) => ({
+      attribute: "Verstand",
+      name: skill,
+    })),
+  ];
+
+  return (
+    <Stack spacing={2}>
+      <Typography variant="h2">Anfängliche Ausrüstung</Typography>
+
+      <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
+        <Typography variant="h3">Waffen</Typography>
+        {allCombatCapabilities.map((capability) => (
+          <Chip
+            size="small"
+            label={capability}
+            color="primary"
+            variant={
+              combatCapabilityFilter.includes(capability)
+                ? "filled"
+                : "outlined"
+            }
+            key={capability}
+            onClick={() =>
+              setCombatCapabilityFilter((prev) =>
+                prev.includes(capability)
+                  ? prev.filter((c) => c !== capability)
+                  : [...prev, capability],
+              )
+            }
+          />
+        ))}
+        <Chip
+          size="small"
+          label="ALLE"
+          color="secondary"
+          variant={combatCapabilityFilter.length === 5 ? "filled" : "outlined"}
+          onClick={() => setCombatCapabilityFilter(allCombatCapabilities)}
+        />
+        <Chip
+          size="small"
+          label="KEINE"
+          color="secondary"
+          variant={combatCapabilityFilter.length === 0 ? "filled" : "outlined"}
+          onClick={() => setCombatCapabilityFilter([])}
+        />
+      </Stack>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+        {weapons
+          .filter((weapon) =>
+            combatCapabilityFilter.includes(weapon.combatCapability),
+          )
+          .map((weapon, index) => (
+            <Card
+              key={`${index}-weapon-card`}
+              sx={{
+                width: 0.24,
+                border:
+                  character?.sheet?.weapons?.filter(
+                    (w) => w.name === weapon.name,
+                  )?.length > 0
+                    ? "#880000 solid 1px"
+                    : "rgba(0,0,0,0) solid 1px",
+              }}
+            >
+              <CardActionArea onClick={() => addWeapon(weapon)}>
+                <CardHeader
+                  title={<Typography variant="h3">{weapon.name}</Typography>}
+                  subheader={weapon.description ? weapon.description : "-"}
+                />
+                <CardMedia image={weapon.image}>
+                  <Skeleton variant="rectangular" width="100%" height={200} />
+                </CardMedia>
+                <CardContent>
+                  <Stack
+                    direction="row"
+                    sx={{ justifyContent: "space-between" }}
+                  >
+                    <Stack spacing={1}>
+                      <Typography variant="caption">Schaden</Typography>
+                      <Typography variant="caption">Verletzung</Typography>
+                      <Typography variant="caption">Belastung</Typography>
+                      <Typography variant="caption">Kampffähigkeit</Typography>
+                    </Stack>
+                    <Stack spacing={1}>
+                      <Typography>{weapon.damage}</Typography>
+                      <Typography>{weapon.injury}</Typography>
+                      <Typography>{weapon.load}</Typography>
+                      <Typography>{weapon.combatCapability}</Typography>
+                    </Stack>
+                  </Stack>
+                </CardContent>
+              </CardActionArea>
+            </Card>
+          ))}
+      </Stack>
+
+      <Divider />
+
+      <Typography variant="h3">Rüstungen</Typography>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+        {ALL_ARMORS.map((armor, index) => (
+          <Card
+            key={`${index}-armor-card`}
+            sx={{
+              width: 0.24,
+              border:
+                character.sheet.armor?.name === armor.name
+                  ? "#880000 solid 1px"
+                  : "rgba(0,0,0,0) solid 1px",
+            }}
+          >
+            <CardActionArea onClick={() => addArmor(armor)}>
+              <CardHeader
+                title={<Typography variant="h3">{armor.name}</Typography>}
+              />
+              <CardMedia image={armor.image}>
+                <Skeleton variant="rectangular" width="100%" height={200} />
+              </CardMedia>
+              <CardContent>
+                <Stack direction="row" sx={{ justifyContent: "space-between" }}>
+                  <Stack spacing={1}>
+                    <Typography variant="caption">Schutz</Typography>
+                    <Typography variant="caption">Belastung</Typography>
+                  </Stack>
+                  <Stack spacing={1}>
+                    <Typography>{armor.protection}</Typography>
+                    <Typography>{armor.load}</Typography>
+                  </Stack>
+                </Stack>
+              </CardContent>
+            </CardActionArea>
+          </Card>
+        ))}
+
+        {ALL_HELM.map((helm, index) => (
+          <Card
+            key={`${index}-helm-card`}
+            sx={{
+              width: 0.24,
+              border:
+                character.sheet.helm?.name === helm.name
+                  ? "#880000 solid 1px"
+                  : "rgba(0,0,0,0) solid 1px",
+            }}
+          >
+            <CardActionArea onClick={() => addHelm(helm)}>
+              <CardHeader
+                title={<Typography variant="h3">{helm.name}</Typography>}
+              />
+              <CardMedia image={helm.image}>
+                <Skeleton variant="rectangular" width="100%" height={200} />
+              </CardMedia>
+              <CardContent>
+                <Stack
+                  direction="row"
+                  divider={<Divider />}
+                  sx={{ justifyContent: "space-between" }}
+                >
+                  <Stack spacing={1}>
+                    <Typography variant="caption">Schutz</Typography>
+                    <Typography variant="caption">Belastung</Typography>
+                  </Stack>
+                  <Stack spacing={1}>
+                    <Typography>{helm.protection}</Typography>
+                    <Typography>{helm.load}</Typography>
+                  </Stack>
+                </Stack>
+              </CardContent>
+            </CardActionArea>
+          </Card>
+        ))}
+      </Stack>
+
+      <Divider />
+
+      <Typography variant="h3">Schilde</Typography>
+      <Stack direction="row" spacing={1}>
+        {ALL_SHIELDS.map((shield, index) => (
+          <Card
+            key={`${index}-shild-card`}
+            sx={{
+              flex: 1,
+              border:
+                character.sheet.shield?.name === shield.name
+                  ? "#880000 solid 1px"
+                  : "rgba(0,0,0,0) solid 1px",
+            }}
+          >
+            <CardActionArea onClick={() => addShield(shield)}>
+              <CardHeader
+                title={<Typography variant="h3">{shield.name}</Typography>}
+              />
+              <CardMedia image={shield.image}>
+                <Skeleton variant="rectangular" width="100%" height={200} />
+              </CardMedia>
+              <CardContent>
+                <Stack
+                  direction="row"
+                  divider={<Divider />}
+                  sx={{ justifyContent: "space-between" }}
+                >
+                  <Stack spacing={1}>
+                    <Typography variant="caption">Paradebonus</Typography>
+                    <Typography variant="caption">Belastung</Typography>
+                  </Stack>
+                  <Stack spacing={1}>
+                    <Typography>{shield.parry}</Typography>
+                    <Typography>{shield.load}</Typography>
+                  </Stack>
+                </Stack>
+              </CardContent>
+            </CardActionArea>
+          </Card>
+        ))}
+      </Stack>
+      <Divider />
+      <Typography variant="h3">Nützliche Gegenstände</Typography>
+      <Table size="small">
+        <TableHead>
+          <TableRow>
+            <TableCell>Gegenstand</TableCell>
+            <TableCell>Fertigkeit</TableCell>
+            <TableCell />
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {character.sheet.items.map((item, index) => (
+            <TableRow key={`${index}-stuff-row`}>
+              <TableCell>{item.name}</TableCell>
+              <TableCell>{item.skill}</TableCell>
+              <TableCell>
+                <IconButton
+                  size="small"
+                  color="primary"
+                  onClick={() => removeItem(item)}
+                >
+                  <DeleteIcon />
+                </IconButton>
+              </TableCell>
+            </TableRow>
+          ))}
+          {itemLimit[selectedCulture!.standardOfLiving] -
+            character.sheet.items.length >
+            0 && (
+            <TableRow>
+              <TableCell>
+                <TextField
+                  label="Gegenstand"
+                  size="small"
+                  fullWidth
+                  required
+                  defaultValue={itemName}
+                  onChange={(e) => setItemName(e.target.value)}
+                />
+              </TableCell>
+              <TableCell>
+                <Autocomplete
+                  disablePortal
+                  options={itemSkillOptions}
+                  size="small"
+                  fullWidth
+                  getOptionLabel={(option) => option.name}
+                  groupBy={(option) => option.attribute}
+                  value={itemSkillOptions.find(
+                    (option) => option.name === itemSkill,
+                  )}
+                  onChange={(_, newValue) => setItemSkill(newValue!.name)}
+                  renderInput={(params) => (
+                    <TextField {...params} label="Fähigkeit" required />
+                  )}
+                />
+              </TableCell>
+              <TableCell>
+                <Button
+                  size="small"
+                  color="primary"
+                  fullWidth
+                  onClick={handleAddItem}
+                >
+                  Hinzufügen
+                </Button>
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+
+      <StepActions onNext={onNext} onBack={onBack} nextDisabled={false} />
+    </Stack>
+  );
+};

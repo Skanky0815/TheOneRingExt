@@ -4,7 +4,8 @@ import type { CurrentStatsOptions, CurrentStats } from "../helper/currentStats";
 import { useEffect } from "react";
 import usePlayerScope from "../../hook/usePlayerScope";
 import { useCharacterChanges } from "../../storage/changes";
-import { isSuccessfulAttributeCheck } from "../helper/attributeCheck.ts";
+import { evaluateRoll, describeRoll } from "../roll/evaluateRoll";
+import { decodeDicePlusTorRoll } from "../../libs/dicePlusTorAdapter";
 import OBR from "@owlbear-rodeo/sdk";
 import { createContext, type ReactNode, useCallback, useMemo, useRef } from "react";
 import {
@@ -93,8 +94,7 @@ export type Character = {
 };
 
 export interface RollOptions {
-  diceNotation?: string;
-  plan?: SkillRollPlan;
+  plan: SkillRollPlan;
   rollTarget?: RollTarget;
   showResults?: boolean;
   label: string;
@@ -152,7 +152,7 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
   }, []);
 
   const attributeCheck = useCallback(async (
-    { diceNotation, plan: selectedPlan, rollTarget = "everyone", showResults = true, label }: RollOptions,
+    { plan: selectedPlan, rollTarget = "everyone", showResults = true, label }: RollOptions,
     targetNumber: number,
   ): Promise<void> => {
     if (pendingRolls.current.size > 0) throw new Error("Es läuft bereits eine Probe. Bitte deren Ergebnis abwarten.");
@@ -162,32 +162,38 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
     let sent = false;
     try {
       if (!OBR.isReady) throw new DicePlusStartError("Owlbear Rodeo ist noch nicht bereit.");
-      let notation = diceNotation;
-      if (selectedPlan) {
-        if (!character || character.id !== selectedPlan.characterId) throw new Error("Der aktive Held hat sich geändert. Bitte die Probe neu öffnen.");
-        const skills = [...character.sheet.skills.strength, ...character.sheet.skills.heart, ...character.sheet.skills.wits];
-        const skill = skills.find(skill => skill.name === selectedPlan.skill.name);
-        if (!skill) throw new Error("Fertigkeit nicht gefunden.");
-        const plan = buildSkillRollPlan(character, skill, selectedPlan.targetNumber, selectedPlan.selection);
-        notation = dicePlusNotation(plan);
-        targetNumber = plan.targetNumber;
-        if (plan.hopeCost) { await changeHope(character.id, -1); charged = true; }
+      if (targetNumber !== selectedPlan.targetNumber) throw new DicePlusStartError("Der Schwellenwert der Probe ist widersprüchlich.");
+      const latest = await fetchCharacterForRoom(roomId);
+      if (!latest || latest.id !== selectedPlan.characterId) throw new DicePlusStartError("Der aktive Held hat sich geändert. Bitte die Probe neu öffnen.");
+      const findSkill = (hero: Character) => [...hero.sheet.skills.strength, ...hero.sheet.skills.heart, ...hero.sheet.skills.wits]
+        .find(skill => skill.name === selectedPlan.skill.name);
+      const skill = findSkill(latest);
+      if (!skill) throw new DicePlusStartError("Fertigkeit nicht gefunden.");
+      let plan = buildSkillRollPlan(latest, skill, targetNumber, selectedPlan.selection);
+      if (controller.signal.aborted) throw new DOMException("Wurf abgebrochen.", "AbortError");
+      if (plan.hopeCost) {
+        const updated = await changeHope(latest.id, -1);
+        charged = true;
+        // Die Transaktion liefert den aktuellen Stand; für diese Probe gilt Hoffnung VOR den Kosten.
+        const beforeCost = { ...updated, sheet: { ...updated.sheet, currentStats: {
+          ...updated.sheet.currentStats, hope: updated.sheet.currentStats.hope + 1,
+        } } };
+        const updatedSkill = findSkill(beforeCost);
+        if (!updatedSkill) throw new DicePlusStartError("Fertigkeit nicht gefunden.");
+        plan = buildSkillRollPlan(beforeCost, updatedSkill, targetNumber, selectedPlan.selection);
       }
-      if (!notation) throw new DicePlusStartError("Kein gültiger Würfelplan vorhanden.");
+      const notation = dicePlusNotation(plan);
       if (controller.signal.aborted) throw new DOMException("Wurf abgebrochen.", "AbortError");
       const request: RollRequest = {
-        rollId: crypto.randomUUID(), playerId: OBR.player.id, playerName: character?.name,
-        rollTarget, diceNotation: `${notation} # ${label}`, showResults,
+        rollId: crypto.randomUUID(), playerId: OBR.player.id, playerName: latest.name,
+        rollTarget, diceNotation: `${notation} # ${label} Rohwurf 11 Auge 12 Gandalf`, showResults: false,
         timestamp: Date.now(), source: ID,
       };
       void OBR.notification.show("Rolling dice...");
       sent = true;
       const response = await requestDicePlusRoll(request, { signal: controller.signal });
-      if (isSuccessfulAttributeCheck(response.result.totalValue, targetNumber)) {
-        void OBR.notification.show("Attribute Check successful", "SUCCESS");
-      } else {
-        void OBR.notification.show("Attribute Check failed", "ERROR");
-      }
+      const outcome = evaluateRoll(plan, decodeDicePlusTorRoll(response, plan));
+      if (showResults) void OBR.notification.show(describeRoll(label, outcome), outcome.successful ? "SUCCESS" : "ERROR");
     } catch (error) {
       if (charged && character) {
         if (!sent || error instanceof DicePlusStartError) {
@@ -199,7 +205,7 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
       }
       throw error;
     } finally { pendingRolls.current.delete(controller); }
-  }, [character]);
+  }, [character, roomId]);
 
   const attackCheck = useCallback((weapon: Weapon): Promise<void> => {
     console.log("attackCheck", weapon);

@@ -21,7 +21,7 @@ describe("Würfelplan", () => {
       successDice: 3,
       hopeCost: 0,
     });
-    expect(dicePlusNotation(plan)).toBe("2d12kh1+3d6");
+    expect(dicePlusNotation(plan)).toBe("2d12+3d6");
     const multiple = {
       ...character,
       sheet: {
@@ -64,8 +64,8 @@ describe("Würfelplan", () => {
   });
   it.each([
     ["normal", 1, "single", "1d12+3d6"],
-    ["favoured", 2, "best", "2d12kh1+3d6"],
-    ["illFavoured", 2, "worst", "2d12kl1+3d6"],
+    ["favoured", 2, "best", "2d12+3d6"],
+    ["illFavoured", 2, "worst", "2d12+3d6"],
     ["both", 1, "single", "1d12+3d6"],
   ] as const)(
     "Modus %s verändert nur Heldenwürfel",
@@ -79,7 +79,7 @@ describe("Würfelplan", () => {
   it("erlaubt situative Würfel ohne Begründung und begrenzt auf null", () => {
     const plan = build({ adjustment: -10 });
     expect(plan.successDice).toBe(0);
-    expect(dicePlusNotation(plan)).toBe("2d12kh1");
+    expect(dicePlusNotation(plan)).toBe("2d12");
     expect(build({ adjustment: 1 }).successDice).toBe(4);
     expect(() => build({ adjustment: 0.5 })).toThrow("ganze Zahlen");
   });
@@ -116,7 +116,7 @@ describe("Würfelplan", () => {
       }),
     ).toThrow("Hoffnung");
   });
-  it("hält Zustände nach Hoffnungseinsatz im Plan fest und verändert den Helden nicht", () => {
+  it("hält Zustände vor Hoffnungseinsatz im Plan fest und verändert den Helden nicht", () => {
     const hero = {
       ...character,
       sheet: {
@@ -132,7 +132,7 @@ describe("Würfelplan", () => {
     expect(
       buildSkillRollPlan(hero, skill, 15, { ...defaults, hope: true })
         .conditions,
-    ).toEqual({ weary: true, miserable: true });
+    ).toEqual({ weary: true, miserable: false });
     expect(hero.sheet.currentStats.hope).toBe(1);
   });
 });

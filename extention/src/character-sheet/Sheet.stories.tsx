@@ -1,3 +1,4 @@
+import { dicePlusResponse } from "../storybook/dicePlus";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CharacterSheetProvider } from "./context/CharacterSheetContext";
@@ -80,7 +81,7 @@ export const NumericRollBoundaries: Story = {
     docs: {
       description: {
         story:
-          "Prüft reguläre numerische Proben mit dem echten Charakterbogen-Kontext und simulierten DicePlus-Antworten: Für Kraft, Mut und Verstand scheitert SW − 1; SW und SW + 1 gelingen. Sonderwürfelsymbole sind hier nicht Teil der Auswertung.",
+          "Prüft reguläre numerische Proben mit dem echten Charakterbogen-Kontext und simulierten DicePlus-Antworten: Für Kraft, Mut und Verstand scheitert SW − 1; SW und SW + 1 gelingen. Die Antworten enthalten vollständige Einzelwürfel ohne Sonderseiten.",
       },
     },
   },
@@ -88,7 +89,19 @@ export const NumericRollBoundaries: Story = {
     resetStore([
       {
         ...character,
-        sheet: { ...character.sheet, strength: 6, heart: 5, wits: 4 },
+        sheet: {
+          ...character.sheet,
+          strength: 6,
+          heart: 5,
+          wits: 4,
+          items: [],
+          skills: Object.fromEntries(
+            Object.entries(character.sheet.skills).map(([key, skills]) => [
+              key,
+              skills.map((skill) => ({ ...skill, value: 2, favorite: false })),
+            ]),
+          ) as typeof character.sheet.skills,
+        },
       },
     ]),
   render: () => (
@@ -113,23 +126,31 @@ export const NumericRollBoundaries: Story = {
       for (const offset of [-1, 0, 1]) {
         const button = canvas.getByRole("button", { name: skill });
         await userEvent.click(button);
-        await userEvent.click(within(canvasElement.ownerDocument.body).getByRole("button", { name: "Würfeln" }));
+        await userEvent.click(
+          within(canvasElement.ownerDocument.body).getByRole("button", {
+            name: "Würfeln",
+          }),
+        );
         const request = obr.broadcast.sendMessage.mock.calls.findLast(
           ([channel]) => channel === DICE_PLUS_CHANNELS.rollRequest,
         )?.[1] as RollRequest;
         await expect(request).toMatchObject({
           diceNotation: expect.stringContaining(`# ${skill}`),
         });
-        await expect(within(canvasElement.ownerDocument.body).getByRole("button", { name: "Würfeln" })).toBeDisabled();
-        await obr.broadcast.sendMessage(rollResultChannel(ID), {
-          rollId: request.rollId,
-          result: { totalValue: targetNumber + offset },
-        });
+        await expect(
+          within(canvasElement.ownerDocument.body).getByRole("button", {
+            name: "Würfeln",
+          }),
+        ).toBeDisabled();
+        await obr.broadcast.sendMessage(
+          rollResultChannel(ID),
+          dicePlusResponse(request.rollId, [targetNumber + offset - 9], [4, 5]),
+        );
         await waitFor(() =>
           expect(obr.notification.show).toHaveBeenLastCalledWith(
-            offset < 0
-              ? "Attribute Check failed"
-              : "Attribute Check successful",
+            expect.stringContaining(
+              `${skill}: ${offset < 0 ? "Fehlschlag" : "Erfolg"} (${targetNumber + offset} / SW ${targetNumber})`,
+            ),
             offset < 0 ? "ERROR" : "SUCCESS",
           ),
         );

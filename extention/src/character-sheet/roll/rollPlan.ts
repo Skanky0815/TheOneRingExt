@@ -124,7 +124,7 @@ export function buildSkillRollPlan(
         character.sheet.currentStats.fatigue,
       ),
       miserable: isMiserable(
-        character.sheet.currentStats.hope - (selection.hope ? 1 : 0),
+        character.sheet.currentStats.hope,
         character.sheet.currentStats.shadow,
       ),
     },
@@ -132,13 +132,10 @@ export function buildSkillRollPlan(
     selection: { ...selection },
   };
 }
-/** Adapter der bestehenden numerischen DicePlus-Auswertung; Sonderseiten folgen in #4. */
+/** Alle Rohwürfel liefern lassen: Die TOR-Rangfolge der Sonderseiten wird lokal ausgewertet. */
 export function dicePlusNotation(plan: SkillRollPlan): string {
-  const feat =
-    plan.mode === "normal"
-      ? "1d12"
-      : plan.mode === "favoured"
-        ? "2d12kh1"
-        : "2d12kl1";
-  return feat + (plan.successDice > 0 ? `+${plan.successDice}d6` : "");
+  return (
+    `${plan.featDice.count}d12` +
+    (plan.successDice > 0 ? `+${plan.successDice}d6` : "")
+  );
 }

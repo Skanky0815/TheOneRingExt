@@ -41,10 +41,26 @@ export interface RollRequest {
   source: string;
 }
 
+/** Dokumentierte DicePlus-Einzelergebnisse; zusätzliche Metadaten werden nicht benötigt. */
+export interface DicePlusDie {
+  value: number;
+  kept: boolean;
+}
+export interface DicePlusGroup {
+  diceType: string;
+  dice: DicePlusDie[];
+  total: number;
+  isNegative?: boolean;
+  isCondensed?: boolean;
+  condensedCount?: number;
+}
+
 /** Ergebnis eines Wurfs, das DicePlus auf `rollResultChannel(id)` zurücksendet. */
 export interface RollResult {
   rollId: string;
   result: {
     totalValue: number;
+    // Optional für alte numerische Aufrufer; für TOR-Proben zwingend erforderlich.
+    groups?: DicePlusGroup[];
   };
 }

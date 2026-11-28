@@ -1,3 +1,4 @@
+import { dicePlusResponse } from "../../storybook/dicePlus";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within, userEvent, waitFor } from "storybook/test";
 import SkillRow from "./SkillRow";
@@ -79,9 +80,7 @@ export const BonusesAndCancellation: Story = {
     await userEvent.click(
       within(canvasElement).getByRole("button", { name: "Athletik" }),
     );
-    await userEvent.click(
-      body.getByRole("radio", { name: "Normal" }),
-    );
+    await userEvent.click(body.getByRole("radio", { name: "Normal" }));
     await expect(body.queryByRole("textbox")).not.toBeInTheDocument();
     await userEvent.click(
       body.getByRole("checkbox", { name: "1 Punkt Hoffnung einsetzen" }),
@@ -275,10 +274,15 @@ export const HopeSpentOnce: Story = {
       (requests.findLast((r) => r.method === "put")?.data as Character).sheet
         .currentStats.hope,
     ).toBe(0);
-    await obr.broadcast.sendMessage(rollResultChannel(ID), {
-      rollId: request.rollId,
-      result: { totalValue: 20 },
-    });
+    const counts = request.diceNotation.match(/^(\d+)d12(?:\+(\d+)d6)?/)!;
+    await obr.broadcast.sendMessage(
+      rollResultChannel(ID),
+      dicePlusResponse(
+        request.rollId,
+        Array(Number(counts[1])).fill(8),
+        Array(Number(counts[2] ?? 0)).fill(5),
+      ),
+    );
     await waitFor(() =>
       expect(body.queryByRole("dialog")).not.toBeInTheDocument(),
     );

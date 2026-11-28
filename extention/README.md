@@ -86,8 +86,9 @@ Die getrennte Speicherung bleibt auch beim Neuladen und im JSON-Backup erhalten.
 Hoffnung entspricht. Schattenmale werden dabei nicht noch einmal addiert. Beide
 abgeleiteten Zustände werden aus den gespeicherten Werten berechnet und nicht als
 zusätzliche, möglicherweise widersprüchliche Checkbox-Werte gespeichert.
-Die Würfelauswertung berücksichtigt diese Zustände noch nicht automatisch;
-die Einbindung in DicePlus ist eine separate Aufgabe.
+Fertigkeitsproben berücksichtigen beide Zustände in der TOR-Auswertung.
+Maßgeblich sind die Zustände vor dem Hoffnungseinsatz für die jeweilige Probe;
+während des Würfelns geänderte Werte wirken erst auf weitere Proben.
 
 ## Prüfung
 
@@ -151,11 +152,58 @@ Der Timeout beträgt 30 Sekunden; Verlassen des Bogens bricht das Warten ab.
 Vertrag und Fehlerkanal beschreibt die
 [DicePlus-Dokumentation](https://extensions.owlbear.rodeo/dice-plus).
 
-Die bestehende **numerische** Auswertung bleibt erhalten. Sonderseiten der
-Heldenwürfel sowie die Auswirkungen von „Erschöpft“ und „Verzweifelt“ werden noch
-nicht ausgewertet; diese Regelauswertung gehört zu #4. Der Dialog ersetzt keine
-Prüfung der Voraussetzungen durch die Spielgruppe. Die tatsächliche Integration
-mit DicePlus muss zusätzlich im Owlbear-Spielraum geprüft werden.
+## TOR-Auswertung und DicePlus-Einzelwürfel (#4)
+
+`src/character-sheet/roll/evaluateRoll.ts` ist eine reine, vom Würfelanbieter
+unabhängige Funktion. Sie erhält den bestätigten Würfelplan und Einzelwürfel
+(Zahlen 1–10 oder benannte Sonderseiten für den Heldenwürfel, W6-Seiten 1–6).
+Die folgenden Regeln wurden im Gespräch anhand des GRW vom Nutzer bestätigt:
+
+- Gandalf führt automatisch zum Erfolg. Das Auge zählt 0; bei Verzweifelt
+  führt das gewählte Auge unabhängig von der Summe zum Fehlschlag.
+- Bei Erschöpft zählen die W6-Ergebnisse 1–3 als 0; eine 6 bleibt ein Erfolgszeichen.
+- Ohne Sonderregel gelingt eine Probe bei Summe größer oder gleich Schwellenwert.
+  Nur gelungene Proben erhalten einen Erfolgsgrad: ohne Zeichen normal,
+  mit einem Zeichen groß, ab zwei Zeichen außergewöhnlich. Die genaue Anzahl
+  der Erfolgszeichen bleibt auch oberhalb von zwei erhalten; Effekte werden
+  nicht automatisch für sie ausgewählt oder verbraucht.
+- Die Reihenfolge des Heldenwürfels lautet Auge < 1 < … < 10 < Gandalf.
+  Bevorzugt wählt den besten, benachteiligt den schlechtesten; nur der gewählte
+  Würfel löst Sonderwirkungen aus.
+- Hoffnungskosten ändern Verzweifelt erst für die **nächste** Probe, nicht
+  rückwirkend für den gerade bestätigten Wurf. Bei Bestätigung werden die
+  aktuellen Speicherdaten gelesen. Die atomare Abbuchung liefert bei
+  Hoffnungseinsatz den Stand für diesen Schnappschuss; spätere Änderungen
+  während des Wartens beeinflussen die laufende Probe nicht.
+
+Der technische Vertrag folgt der
+[DicePlus-Dokumentation, Roll Request/Result Channel](https://extensions.owlbear.rodeo/dice-plus):
+`result.groups[]` enthält `diceType`, `dice[]`, `total`, optional `isNegative`,
+`isCondensed` und `condensedCount`. Jeder Einzelwürfel hat `value` und `kept`.
+DicePlus kann sehr große Antworten aggregieren; solche Ergebnisse eignen sich
+nicht für diese Regelauswertung und werden sichtbar abgewiesen.
+
+`src/libs/dicePlusTorAdapter.ts` prüft Typ, Anzahl, Seitenwerte und Vollständigkeit.
+Es gibt keinen Rückfall auf `totalValue`, wenn Einzelwürfel fehlen. Gewöhnliche
+W12 werden bewusst mit **11 = Auge, 12 = Gandalf** auf TOR-Seiten abgebildet;
+das ist die Konvention unseres Adapters, keine besondere DicePlus-TOR-Funktion.
+Die physischen DicePlus-Würfel zeigen weiterhin Zahlen.
+
+Auch bei bevorzugten/benachteiligten Proben werden **beide W12 ohne kh/kl**
+angefordert: Numerisches Aussortieren würde das Auge als 11 zu hoch bewerten.
+Der Auswerter übernimmt die richtige Auswahl. `showResults: false` unterdrückt
+das ungeeignete numerische DicePlus-Pop-up. Stattdessen erhält der würfelnde
+Spieler eine TOR-Ergebnismitteilung mit Erfolgsgrad, Summe/Schwellenwert,
+Erfolgszeichen und wirksamen Sonderregeln. Der DicePlus-Verlauf enthält weiterhin
+den ausdrücklich als Rohwurf beschrifteten Wurf und dessen numerische Rohsumme.
+Die Erweiterung ändert diesen externen Verlauf nicht und verbreitet die eigene
+Ergebnismitteilung derzeit nicht an andere Spieler.
+
+Die Stories unter `Charakterbogen/Probenauswertung` prüfen den echten Kontext
+mit simulierten vollständigen DicePlus-Antworten. Ein zusätzlicher Test mit
+echtem DicePlus im Owlbear-Spielraum bleibt erforderlich. Angriffe, Sonderfähigkeiten,
+magische Erfolge und automatische Schattenfolgen sind nicht Bestandteil der
+hier ausgewerteten gewöhnlichen Fertigkeitsproben.
 
 ## Builds und Veröffentlichung
 

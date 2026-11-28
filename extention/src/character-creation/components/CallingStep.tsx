@@ -10,7 +10,7 @@ interface CallingProps {
 }
 
 export const CallingStep = ({ onNext, onBack }: CallingProps) => {
-  const { selectedCalling, addCalling } = useCreate();
+  const { selectedCalling, addCalling, callingFavorites } = useCreate();
 
   return (
     <Stack spacing={1}>
@@ -23,6 +23,9 @@ export const CallingStep = ({ onNext, onBack }: CallingProps) => {
             calling={calling}
             selected={selectedCalling?.name === calling.name}
             onSelect={addCalling}
+            initialFavorites={
+              selectedCalling?.name === calling.name ? callingFavorites : []
+            }
           />
         ))}
       </Stack>

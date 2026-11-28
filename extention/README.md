@@ -26,6 +26,53 @@ Die Docs erläutern Eigenschaften und Grenzen; das Viewport-Menü einer Story
 bietet mobile Ansichten. Die vollständige Erstellung lässt sich in **Initial**
 manuell ausprobieren und in **Complete** als Interaktionstest verfolgen.
 
+## Charaktererstellung: Stand von #7
+
+Kulturelle Merkmale, Berufungsmerkmale und Bevorzugungen werden aus getrennten
+Auswahlen zusammengesetzt. Wechsel entfernen die alte Quelle und bewahren
+Überschneidungen; wiederholtes Übernehmen stapelt keine Boni. Die Karten erhalten
+beim Zurückgehen ihre übernommenen Auswahlen zurück, ebenso bleiben Name und
+Gönnerwahl erhalten. Dieselbe Kultur/Kampffähigkeitsbasis bewahrt gekaufte Ränge;
+eine andere Basis setzt die Erfahrungsverteilung zurück und erfordert eine neue
+Verteilung. Die Oberfläche weist darauf hin.
+
+Die vorhandenen Zahlen für Erfahrung, Kosten und Kulturzeilen bleiben gemäß
+Nutzervorgabe die Grundlage. Für die bereits beschriebene Waldläufer-Gabe gibt es
+nun eine ausdrückliche Attributwahl (+1); Ausdauer, Hoffnung und Parade werden aus
+dem resultierenden Attributwert neu berechnet, ohne die gespeicherte Kulturvorlage
+zu verändern. Eine neue Druck-/Auflagen- oder Maximalrangprüfung ist damit nicht
+belegt. Die öffentliche englische
+[Leseprobe, dritte Druckauflage](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/370267-sample.pdf)
+belegt das Inhaltsverzeichnis, enthält aber nicht die benötigten Detailtabellen.
+
+Die sechs Gönner in `src/assets/Patrons.ts` samt Boni und knappen Sonderwirkungen
+sind **vorläufig vom Nutzer zur Umsetzung freigegeben**; er will sie später am
+eigenen GRW im Detail prüfen. Balins Regel ist auch auf der
+[offiziellen Detailseite](https://www.freeleagueunbound.com/the-one-ring/patrons/balin-son-of-fundin/)
+öffentlich einsehbar. Nicht alle übrigen offiziellen Detailseiten waren zugänglich.
+Die deutsche Bezeichnung wird hier zur Anzeige verwendet; der genaue Wortlaut der
+verwendeten deutschen Auflage bleibt offen.
+
+Im Gönnerschritt wird der gemeinsam vereinbarte Gemeinschaftsgrundwert **ohne
+Gönnerbonus** eingegeben; der gewählte Bonus wird einmalig addiert. Dieser Wert
+und der Gönner werden mit dem einzelnen Helden gespeichert. Es gibt keine zentrale
+Gruppenverwaltung oder Synchronisierung und keine automatische Berechnung aus
+anderen Spielerhelden. Situative Gönnerwirkungen werden angezeigt (auch per Tooltip
+im Bogen), aber nicht automatisch ausgeführt oder abgebucht.
+
+Name, vollständige Kultur-/Berufungswahl, genau ausgegebene zehn Erfahrungspunkte,
+eine noch gültige Anfangsbelohnung und Gönner/Gemeinschaft werden vor dem Speichern
+geprüft. Doppelklicks erzeugen keinen zweiten Helden; Schreibfehler bleiben sichtbar
+und können erneut versucht werden. Nach erfolgreichem Schreiben wird selbst bei
+einem Fehler beim Schließen des Popovers keine zweite Kopie angelegt.
+
+**Offen in #7:** allgemeine Vorteile einschließlich deutscher Namen und Effekte.
+Der Nutzer prüft sie noch am GRW. Solange dieser Abgleich fehlt, wird kein
+unbestätigter Vorteilsbonus automatisch angewandt. Die Erstellung ist daher in
+diesem Punkt weiterhin unvollständig und speichert derzeit noch ohne Vorteil.
+#7 ist mit diesem Zwischenstand nicht abgeschlossen. Das Speicher-/JSON-Schema
+bleibt unverändert; nur bereits vorhandene Charakterfelder werden geschrieben.
+
 ## Speicherung und Sicherungen
 
 `src/storage/indexedDb.ts` implementiert die versionierte Datenbank. Schreibende

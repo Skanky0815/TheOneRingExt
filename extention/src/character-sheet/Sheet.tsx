@@ -1,4 +1,6 @@
-import { Alert, Button, Box, Divider, Stack, Typography } from "@mui/material";
+import InfoOutlined from "@mui/icons-material/InfoOutlined";
+import { findPatron } from "../assets/Patrons";
+import { IconButton, Tooltip, Alert, Button, Box, Divider, Stack, Typography } from "@mui/material";
 import ValueInput from "./component/ValueInput.tsx";
 import reactLogo from "../assets/icon.svg";
 import StrengthBox from "./component/StrengthBox.tsx";
@@ -39,6 +41,7 @@ export default function Sheet() {
     );
   }
 
+  const patron = findPatron(character.sheet.patreon);
   return (
     <Stack spacing={2} sx={{ height: "100%", width: "100%" }}>
       <Stack
@@ -90,11 +93,12 @@ export default function Sheet() {
           <img src={reactLogo} width={200} height={200} alt="The Ring Logo" />
         </Box>
         <Stack spacing={2} sx={{ flex: 1 }}>
-          <Text
-            label="Gönner"
-            content={character.sheet.patreon}
-            lablePosition="right"
-          />
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+            <Box sx={{ flex: 1 }}><Text label="Gönner" content={character.sheet.patreon} lablePosition="right" /></Box>
+            {patron && <Tooltip title={`Gemeinschaftsbonus: +${patron.bonus}. ${patron.effect}`}>
+              <IconButton size="small" aria-label="Gönnerwirkung anzeigen"><InfoOutlined fontSize="small" /></IconButton>
+            </Tooltip>}
+          </Stack>
           <Text
             label="Einzigartige Merkmale"
             content={character.sheet?.features.join(", ")}

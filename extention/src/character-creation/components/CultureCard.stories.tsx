@@ -50,6 +50,7 @@ export const Selection: StoryObj<typeof meta> = {
           expect.objectContaining({ value: c.value }),
         ),
       ),
+      "strength",
     );
   },
 };

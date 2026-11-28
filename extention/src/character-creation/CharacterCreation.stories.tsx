@@ -120,11 +120,38 @@ const completeWithWeaponReward = (
     await selectWeaponReward(rewardName);
     await next();
     await canvas.findByRole("heading", { name: "Gönner" });
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Gönner der Gruppe" }),
+    );
+    await userEvent.click(
+      within(canvasElement.ownerDocument.body).getByRole("option", {
+        name: "Bilbo Beutlin",
+      }),
+    );
+    await userEvent.type(
+      canvas.getByRole("spinbutton", { name: "Gemeinschaft ohne Gönnerbonus" }),
+      "4",
+    );
     await next();
     await userEvent.type(
       await canvas.findByRole("textbox", { name: "Name" }),
       "Alaric",
     );
+    await waitFor(() =>
+      expect(canvas.getAllByRole("button", { name: "abbrechen" })).toHaveLength(
+        1,
+      ),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "abbrechen" }));
+    await canvas.findByRole("heading", { name: "Gönner" });
+    await expect(
+      canvas.getByRole("spinbutton", { name: "Gemeinschaft ohne Gönnerbonus" }),
+    ).toHaveValue(4);
+    await next();
+    await expect(
+      await canvas.findByRole("textbox", { name: "Name" }),
+    ).toHaveValue("Alaric");
+
     await next();
     await waitFor(() =>
       expect(requests.find((r) => r.method === "post")?.data).toMatchObject({
@@ -132,6 +159,8 @@ const completeWithWeaponReward = (
         sheet: {
           culture: culture.name,
           calling: calling.name,
+          patreon: "Bilbo Beutlin",
+          fellowship: 6,
           armor: expect.objectContaining({
             name: "Lederwams",
             protection: "1W",
@@ -161,10 +190,15 @@ const completeWithWeaponReward = (
         },
       }),
     );
-    const saved = requests.find(r => r.method === "post")?.data as Character;
+    const saved = requests.find((r) => r.method === "post")?.data as Character;
     await expect(saved.sheet.currentStats).toEqual({
-      endurance: saved.sheet.endurance, hope: saved.sheet.hope,
-      fatigue: 0, shadow: 0, shadowScars: 0, wounded: false, injury: "",
+      endurance: saved.sheet.endurance,
+      hope: saved.sheet.hope,
+      fatigue: 0,
+      shadow: 0,
+      shadowScars: 0,
+      wounded: false,
+      injury: "",
     });
     await waitFor(() =>
       expect(obr.popover.close).toHaveBeenCalledWith("character-create"),
@@ -273,10 +307,31 @@ export const ExperienceBudgetOnReturn: Story = {
     }
     await next();
     await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^Schwert - Schaden/ }),
+    );
     await next();
     await canvas.findByRole("heading", { name: "Anfangsbelohnung" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Scharf (Weapon)" }),
+    );
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Schwert" }),
+    );
     await next();
     await canvas.findByRole("heading", { name: "Gönner" });
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Gönner der Gruppe" }),
+    );
+    await userEvent.click(
+      within(canvasElement.ownerDocument.body).getByRole("option", {
+        name: "Bilbo Beutlin",
+      }),
+    );
+    await userEvent.type(
+      canvas.getByRole("spinbutton", { name: "Gemeinschaft ohne Gönnerbonus" }),
+      "4",
+    );
     await next();
     await userEvent.type(
       await canvas.findByRole("textbox", { name: "Name" }),
@@ -300,5 +355,78 @@ export const ExperienceBudgetOnReturn: Story = {
         },
       }),
     );
+  },
+};
+
+export const CultureCallingSelectionsOnReturn: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const navigate = async (name: string) => {
+      await waitFor(() =>
+        expect(canvas.getAllByRole("button", { name })).toHaveLength(1),
+      );
+      await userEvent.click(canvas.getByRole("button", { name }));
+    };
+    await selectCulture(canvasElement);
+    await navigate("weiter");
+    await canvas.findByRole("heading", { name: "Berufungen" });
+    await selectCalling(canvasElement);
+    await navigate("weiter");
+    await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
+    const skill = Object.values(culture.skills)
+      .flat()
+      .find((skill) => skill.value === 0)!;
+    within(canvas.getByText(skill.name, { exact: true }).parentElement!)
+      .getByRole("radio", { name: "4 Stars" })
+      .focus();
+    await userEvent.keyboard("[Space]");
+    await navigate("weiter");
+    await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
+    await navigate("abbrechen");
+    await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
+    await navigate("abbrechen");
+    await canvas.findByRole("heading", { name: "Berufungen" });
+    const callingCard = within(
+      canvas
+        .getByRole("heading", { name: calling.name, level: 2 })
+        .closest(".MuiCard-root") as HTMLElement,
+    );
+    await expect(
+      callingCard.getByRole("button", { name: new RegExp(calling.name) }),
+    ).toBeEnabled();
+    for (const name of calling.favoriteSkills.skills.slice(
+      0,
+      calling.favoriteSkills.limit,
+    ))
+      await expect(callingCard.getByRole("button", { name })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    await navigate("abbrechen");
+    await canvas.findByRole("heading", { name: "Heldenhafte Kulturen" });
+    const cultureCard = within(
+      canvas
+        .getByRole("heading", { name: culture.name, level: 2 })
+        .closest(".MuiCard-root") as HTMLElement,
+    );
+    await expect(cultureCard.getAllByRole("checkbox")[0]).toBeChecked();
+    await expect(
+      cultureCard.getByRole("radio", { name: "Kraft" }),
+    ).toBeChecked();
+    await userEvent.click(
+      cultureCard.getByRole("button", { name: new RegExp(culture.name) }),
+    );
+    await navigate("weiter");
+    await canvas.findByRole("heading", { name: "Berufungen" });
+    await navigate("weiter");
+    await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
+    await expect(
+      canvas.getByRole("heading", { name: "0 / 10 Punkte übrig" }),
+    ).toBeVisible();
+    await expect(
+      within(
+        canvas.getByText(skill.name, { exact: true }).parentElement!,
+      ).getByRole("radio", { name: "4 Stars" }),
+    ).toBeChecked();
   },
 };

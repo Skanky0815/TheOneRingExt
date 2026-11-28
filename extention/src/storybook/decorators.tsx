@@ -1,3 +1,4 @@
+import applyInitialReward from "../character-creation/helper/applyInitialReward";
 import type { Decorator } from "@storybook/react-vite";
 import { useState, type ComponentProps } from "react";
 import { fn } from "storybook/test";
@@ -56,13 +57,19 @@ export const withPreparedCreation: Decorator = function PreparedCreation(
         ]),
       ),
     },
-    character,
+    character: { ...character, sheet: applyInitialReward(character.sheet, reward) },
     selectedCulture: culture,
+    cultureChoices: null,
+    callingFavorites: calling.favoriteSkills.skills.slice(0, calling.favoriteSkills.limit),
+    patronSelection: { id: "bilbo", base: 4 },
+    setPatron: fn(),
     selectedCalling: calling,
     selectedReward: reward,
     addCulture: fn(),
     addCalling: fn(),
     saveCharacter: fn(),
+    isSaving: false,
+    creationError: null,
     addPersonality: (name) => setCharacter((c) => ({ ...c, name })),
     setSkillValue: (skill, newValue) =>
       setCharacter((c) => ({

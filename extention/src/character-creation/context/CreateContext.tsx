@@ -1,7 +1,21 @@
+import { creationProblems } from "../helper/validateCreation";
+import { findPatron, startingFellowship } from "../../assets/Patrons";
+import {
+  applyCreationSources,
+  sameStartingValues,
+  type CultureChoices,
+} from "../helper/creationSources";
 import { initialCurrentStats } from "../../character-sheet/helper/currentStats";
 import usePlayerScope from "../../hook/usePlayerScope";
-import type { Culture, Skill } from "../../assets/Cultuers.ts";
-import { createContext, type ReactNode, useCallback, useMemo, useState } from "react";
+import type { Attribute, Culture, Skill } from "../../assets/Cultuers.ts";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useMemo,
+  useState,
+  useRef,
+} from "react";
 import type { Calling } from "../../assets/Callings.ts";
 import { useMutation } from "@tanstack/react-query";
 import { createCharacter } from "../../character-sheet/action/character.ts";
@@ -33,11 +47,16 @@ interface CreateContextValue {
     combatCapabilities: Record<string, number>;
   };
   selectedCulture: Culture | null;
+  cultureChoices: CultureChoices | null;
+  callingFavorites: string[];
+  patronSelection: { id: string; base: number } | null;
+  setPatron: (id: string, base: number) => void;
   addCulture: (
     culture: Culture,
     selectedAttributeRow: number,
     selectedFeatures: string[],
     selectedCombatCapabilities: CombatCapability[],
+    bonusAttribute?: keyof Attribute,
   ) => void;
   selectedCalling: Calling | null;
   addCalling: (calling: Calling, selectedFavoriteSkill: string[]) => void;
@@ -48,6 +67,8 @@ interface CreateContextValue {
     newValue: number,
   ) => void;
   saveCharacter: () => void;
+  isSaving: boolean;
+  creationError: string | null;
   character: Character;
   addWeapon: (weapon: Weapon) => void;
   addArmor: (armor: Armor | null) => void;
@@ -63,11 +84,20 @@ const CreateContext = createContext<CreateContextValue | undefined>(undefined);
 
 export function CreateContextProvider({ children }: { children?: ReactNode }) {
   usePlayerScope();
+  const saving = useRef(false);
+  const [hasSaved, setHasSaved] = useState(false);
+  const [creationError, setCreationError] = useState<string | null>(null);
   // Die kulturellen Startwerte überleben das Aus-/Einblenden des Erfahrungsschritts.
   const [experienceBase, setExperienceBase] = useState<
     CreateContextValue["experienceBase"]
   >({ skills: {}, combatCapabilities: {} });
   const [selectedCulture, setSelectedCulture] = useState<Culture | null>(null);
+  const [patronSelection, setPatronSelection] =
+    useState<CreateContextValue["patronSelection"]>(null);
+  const [cultureChoices, setCultureChoices] = useState<CultureChoices | null>(
+    null,
+  );
+  const [callingFavorites, setCallingFavorites] = useState<string[]>([]);
   const [selectedCalling, setSelectedCalling] = useState<Calling | null>(null);
   const [selectedReward, setSelectedReward] = useState<{
     reward: Reward;
@@ -130,37 +160,105 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
 
   const createCharacterMutation = useMutation({
     mutationFn: createCharacter,
-    onSuccess: (created) => {
-      OBR.notification.show("Charakter wurde erstellt", "SUCCESS").then(() => {
-        OBR.broadcast.sendMessage(`${ID}/character-created`, created, {
+    onSuccess: async (created) => {
+      setHasSaved(true);
+      try {
+        await OBR.notification.show("Charakter wurde erstellt", "SUCCESS");
+        await OBR.broadcast.sendMessage(`${ID}/character-created`, created, {
           destination: "LOCAL",
         });
-        OBR.popover.close("character-create");
-      });
+        await OBR.popover.close("character-create");
+      } catch {
+        setCreationError(
+          "Der Charakter wurde gespeichert. Das Erstellungsfenster konnte nicht automatisch geschlossen werden; bitte selbst schließen.",
+        );
+      }
     },
     onError: (error) => {
-      OBR.notification
+      saving.current = false;
+      setCreationError(error.message);
+      void OBR.notification
         .show("Fehler beim Erstellen des Charakters", "ERROR")
-        .then(() => {
-          console.error(error);
-        });
+        .catch(() => {});
     },
   });
 
   // Der Entwurf enthält immer die Grundausrüstung. Die einzige Anfangsbelohnung
   // wird daraus abgeleitet, sodass Wechsel und erneute Auswahl keine Boni stapeln.
-  const rewardedCharacter = useMemo(() => ({
-    ...character,
-    sheet: applyInitialReward(character.sheet, selectedReward),
-  }), [character, selectedReward]);
+  const rewardedCharacter = useMemo(() => {
+    const sheet = applyInitialReward(
+      applyCreationSources(
+        character.sheet,
+        selectedCulture,
+        cultureChoices?.features ?? [],
+        selectedCalling,
+        callingFavorites,
+      ),
+      selectedReward,
+    );
+    return {
+      ...character,
+      sheet: patronSelection
+        ? {
+            ...sheet,
+            patreon: findPatron(patronSelection.id)!.name,
+            fellowship: startingFellowship(
+              patronSelection.base,
+              patronSelection.id,
+            ),
+          }
+        : sheet,
+    };
+  }, [
+    character,
+    selectedReward,
+    selectedCulture,
+    cultureChoices,
+    selectedCalling,
+    callingFavorites,
+    patronSelection,
+  ]);
+
+  const setPatron = useCallback((id: string, base: number) => {
+    startingFellowship(base, id);
+    setPatronSelection({ id, base });
+  }, []);
 
   const saveCharacter = useCallback(() => {
+    if (saving.current) return;
+    const problems = creationProblems(rewardedCharacter, {
+      culture: selectedCulture,
+      cultureChoices,
+      calling: selectedCalling,
+      callingFavorites,
+      hasPatron: Boolean(patronSelection),
+      base: experienceBase,
+    });
+    if (problems.length) {
+      setCreationError(problems.join(" "));
+      return;
+    }
+    saving.current = true;
+    setCreationError(null);
     createCharacterMutation.mutate({
       ...rewardedCharacter,
-      sheet: { ...rewardedCharacter.sheet, currentStats: initialCurrentStats(rewardedCharacter.sheet) },
+      name: rewardedCharacter.name.trim(),
+      sheet: {
+        ...rewardedCharacter.sheet,
+        currentStats: initialCurrentStats(rewardedCharacter.sheet),
+      },
       id: uuidv4(),
     });
-  }, [rewardedCharacter, createCharacterMutation]);
+  }, [
+    rewardedCharacter,
+    createCharacterMutation,
+    selectedCulture,
+    cultureChoices,
+    selectedCalling,
+    callingFavorites,
+    patronSelection,
+    experienceBase,
+  ]);
 
   const addPersonality = useCallback(
     (name: string) => {
@@ -175,8 +273,23 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
       selectedAttributeRow: number,
       selectedFeatures: string[],
       selectedCombatCapabilities: CombatCapability[],
+      bonusAttribute?: keyof Attribute,
     ) => {
-      setExperienceBase({
+      if (
+        !culture.attributeTables[selectedAttributeRow] ||
+        !culture.culturalBlessing.length ||
+        (culture.attributeBonus && !bonusAttribute)
+      ) {
+        void OBR.notification.show(
+          "Die ausgewählte Kultur ist noch unvollständig.",
+          "ERROR",
+        );
+        return;
+      }
+      const attributes = { ...culture.attributeTables[selectedAttributeRow] };
+      if (bonusAttribute)
+        attributes[bonusAttribute] += culture.attributeBonus ?? 0;
+      const newBase = {
         skills: Object.fromEntries(
           [
             ...culture.skills.strength,
@@ -187,42 +300,60 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
         combatCapabilities: Object.fromEntries(
           selectedCombatCapabilities.map(({ name, value }) => [name, value]),
         ),
+      };
+      const preserveExperience =
+        selectedCulture?.name === culture.name &&
+        sameStartingValues(experienceBase, newBase);
+      setExperienceBase(newBase);
+      setCultureChoices({
+        attributeRow: selectedAttributeRow,
+        bonusAttribute,
+        features: [...selectedFeatures],
+        combatCapabilities: selectedCombatCapabilities.map((value) => ({
+          ...value,
+        })),
       });
+
       setCharacter((prev) => ({
         ...prev,
         sheet: {
           ...prev.sheet,
           culture: culture.name,
           blessing: culture.culturalBlessing[0].name,
-          features: Array.from(
-            new Set([...prev.sheet.features, ...selectedFeatures]),
-          ),
-          strength: culture.attributeTables[selectedAttributeRow].strength ?? 0,
+          features: [...selectedFeatures],
+          strength: attributes.strength ?? 0,
           endurance:
-            (culture.derivedStats.endurance ?? 0) +
-            (culture.attributeTables[selectedAttributeRow].strength ?? 0),
-          heart: culture.attributeTables[selectedAttributeRow].heart ?? 0,
-          hope:
-            (culture.derivedStats.hope ?? 0) +
-            (culture.attributeTables[selectedAttributeRow].heart ?? 0),
-          wits: culture.attributeTables[selectedAttributeRow].wits ?? 0,
-          parry:
-            (culture.derivedStats.parry ?? 0) +
-            (culture.attributeTables[selectedAttributeRow].wits ?? 0),
+            (culture.derivedStats.endurance ?? 0) + (attributes.strength ?? 0),
+          heart: attributes.heart ?? 0,
+          hope: (culture.derivedStats.hope ?? 0) + (attributes.heart ?? 0),
+          wits: attributes.wits ?? 0,
+          parry: (culture.derivedStats.parry ?? 0) + (attributes.wits ?? 0),
           skills: {
             strength: culture.skills.strength.map((skill) => ({
               name: skill.name,
-              value: skill.value,
+              value: preserveExperience
+                ? (prev.sheet.skills.strength.find(
+                    (previous) => previous.name === skill.name,
+                  )?.value ?? skill.value)
+                : skill.value,
               favorite: skill.favorite ?? false,
             })),
             heart: culture.skills.heart.map((skill) => ({
               name: skill.name,
-              value: skill.value,
+              value: preserveExperience
+                ? (prev.sheet.skills.heart.find(
+                    (previous) => previous.name === skill.name,
+                  )?.value ?? skill.value)
+                : skill.value,
               favorite: skill.favorite ?? false,
             })),
             wits: culture.skills.wits.map((skill) => ({
               name: skill.name,
-              value: skill.value,
+              value: preserveExperience
+                ? (prev.sheet.skills.wits.find(
+                    (previous) => previous.name === skill.name,
+                  )?.value ?? skill.value)
+                : skill.value,
               favorite: skill.favorite ?? false,
             })),
           },
@@ -232,44 +363,27 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
                 (c) => c.name === capability.name,
               );
 
-              return { ...capability, value: selected?.value ?? 0 };
+              return {
+                ...capability,
+                value: preserveExperience
+                  ? capability.value
+                  : (selected?.value ?? 0),
+              };
             },
           ),
         },
       }));
       setSelectedCulture(culture);
     },
-    [setCharacter, setSelectedCulture],
+    [setCharacter, setSelectedCulture, selectedCulture, experienceBase],
   );
 
   const addCalling = useCallback(
     (calling: Calling, selectedFavoriteSkill: string[]) => {
-      const markFavorites = (skills: Skill[]) =>
-        skills.map((skill) => ({
-          ...skill,
-          favorite:
-            skill.favorite || selectedFavoriteSkill.includes(skill.name),
-        }));
-
-      setCharacter((prev) => ({
-        ...prev,
-        sheet: {
-          ...prev.sheet,
-          calling: calling.name,
-          features: Array.from(
-            new Set([...prev.sheet.features, calling.distinctiveFeature.name]),
-          ),
-          shadowPath: calling.shadowPath.name,
-          skills: {
-            strength: markFavorites(prev.sheet.skills.strength),
-            heart: markFavorites(prev.sheet.skills.heart),
-            wits: markFavorites(prev.sheet.skills.wits),
-          },
-        },
-      }));
       setSelectedCalling(calling);
+      setCallingFavorites([...selectedFavoriteSkill]);
     },
-    [setCharacter, setSelectedCalling],
+    [],
   );
 
   const setSkillValue = useCallback(
@@ -371,10 +485,16 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
       value={{
         experienceBase,
         selectedCulture,
+        cultureChoices,
+        callingFavorites,
+        patronSelection,
+        setPatron,
         addCulture,
         selectedCalling,
         addCalling,
         saveCharacter,
+        isSaving: createCharacterMutation.isPending || hasSaved,
+        creationError,
         addPersonality,
         setSkillValue,
         setCombatCapabilities,

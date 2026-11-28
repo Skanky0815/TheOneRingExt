@@ -11,6 +11,7 @@ export async function selectCulture(canvasElement: HTMLElement) {
   const select = card.getByRole("button", { name: new RegExp(culture.name) });
   await expect(select).toBeDisabled();
   await userEvent.click(card.getAllByRole("checkbox")[0]);
+  if (culture.attributeBonus) await userEvent.click(card.getByRole("radio", { name: "Kraft" }));
   await userEvent.click(card.getByRole("tab", { name: "Kampffähigkeiten" }));
   const used = new Set<string>();
   for (const row of card.getAllByRole("row")) {

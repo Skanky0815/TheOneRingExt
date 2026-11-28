@@ -23,13 +23,13 @@ Charakterbogen mit einer Anbindung an DicePlus für Würfelproben.
   Erschöpft und Verzweifelt werden automatisch angezeigt.
 - **DicePlus:** Würfeldialog und Auswertung von Fertigkeitsproben mit Gandalf,
   Auge, Erfolgszeichen sowie Erschöpft und Verzweifelt.
-- **Storybook:** 38 Story-Dateien mit Komponentenbeschreibungen, Zuständen,
+- **Storybook:** 39 Story-Dateien mit Komponentenbeschreibungen, Zuständen,
   Interaktionstests und vollständigem Erstellungsablauf.
 - **Lokale Speicherung:** IndexedDB pro Owlbear-Spieler mit JSON-Export und -Import.
 - **Veröffentlichung:** Statische Erweiterung für GitHub Pages, Release per Versionstag.
 
 Das Projekt ist noch in Entwicklung: Kulturdaten sind teilweise unvollständig,
-Gönner und Vorteile noch nicht vollständig umgesetzt. Angriffsauswertung,
+Gönner sind mit vorläufig freigegebenen Boni auswählbar; allgemeine Vorteile fehlen noch. Angriffsauswertung,
 automatische Rast/Heilung und Notizen sind ebenfalls noch offen.
 Geplant sind außerdem weitergehende Bearbeitungsmöglichkeiten für Helden,
 zusätzliche Tooltips, ein Kampagnen-Notizbuch und eine Gegnerdatenbank.

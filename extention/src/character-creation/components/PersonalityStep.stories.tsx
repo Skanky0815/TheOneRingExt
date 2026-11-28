@@ -8,7 +8,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Erfasst derzeit den Namen des Helden und übergibt jede Eingabe an den Erstellungskontext. Weitere Persönlichkeitsangaben und eine Prüfung auf einen leeren Namen sind noch nicht umgesetzt.",
+          "Erfasst derzeit den Namen des Helden und übergibt jede Eingabe an den Erstellungskontext. Der Name bleibt beim Zurückgehen erhalten. Ein leerer Name ist nicht zulässig; Speicherfehler werden im Schritt angezeigt.",
       },
     },
   },
@@ -31,6 +31,7 @@ export const Default: StoryObj<typeof meta> = {
     await expect(
       canvas.getByRole("heading", { name: "Persönlichkeit" }),
     ).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
     await userEvent.type(
       canvas.getByRole("textbox", { name: "Name" }),
       "Alaric",

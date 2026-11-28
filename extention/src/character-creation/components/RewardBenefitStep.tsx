@@ -65,10 +65,23 @@ export const RewardBenefitStep = ({
         </Box>
         <Box sx={{ flex: 1 }}>
           <Typography variant="h3">Vorteil</Typography>
+          <Typography>
+            Die Auswahl der allgemeinen Vorteile und ihre Effekte werden nach
+            dem laufenden Regelabgleich ergänzt.
+          </Typography>
         </Box>
       </Stack>
 
-      <StepActions onNext={onNext} onBack={onBack} nextDisabled={false} />
+      {!character.sheet.rewards.length && (
+        <Alert severity="info">
+          Wähle eine Anfangsbelohnung und ein dazu passendes Ausrüstungsteil.
+        </Alert>
+      )}
+      <StepActions
+        onNext={onNext}
+        onBack={onBack}
+        nextDisabled={character.sheet.rewards.length !== 1}
+      />
     </Stack>
   );
 };
@@ -141,22 +154,29 @@ const RewardEquipmentSelection = ({
     }
 
     if (equipmentType === "Weapon") {
-      sheet.weapons.slice(1).filter((weapon, index, weapons) =>
-        weapons.findIndex(candidate => candidate.name === weapon.name) === index,
-      ).forEach((weapon) => {
-        options.push(
-          <Button
-            key={`${weapon.name}-reward-selection-button`}
-            color="primary"
-            variant={
-              selectedEquipment?.name === weapon.name ? "contained" : "outlined"
-            }
-            onClick={() => onSelect(weapon)}
-          >
-            {weapon.name}
-          </Button>,
-        );
-      });
+      sheet.weapons
+        .slice(1)
+        .filter(
+          (weapon, index, weapons) =>
+            weapons.findIndex((candidate) => candidate.name === weapon.name) ===
+            index,
+        )
+        .forEach((weapon) => {
+          options.push(
+            <Button
+              key={`${weapon.name}-reward-selection-button`}
+              color="primary"
+              variant={
+                selectedEquipment?.name === weapon.name
+                  ? "contained"
+                  : "outlined"
+              }
+              onClick={() => onSelect(weapon)}
+            >
+              {weapon.name}
+            </Button>,
+          );
+        });
     }
   });
 

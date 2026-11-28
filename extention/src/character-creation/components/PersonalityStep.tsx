@@ -1,4 +1,4 @@
-import { Stack, TextField, Typography } from "@mui/material";
+import { Alert, Stack, TextField, Typography } from "@mui/material";
 import { StepActions } from "./StepActions.tsx";
 import useCreate from "../hook/useCreate.ts";
 
@@ -8,7 +8,7 @@ interface PersonalityStepProps {
 }
 
 export const PersonalityStep = ({ onNext, onBack }: PersonalityStepProps) => {
-  const { addPersonality } = useCreate();
+  const { addPersonality, character, isSaving, creationError } = useCreate();
 
   return (
     <Stack spacing={2}>
@@ -16,10 +16,17 @@ export const PersonalityStep = ({ onNext, onBack }: PersonalityStepProps) => {
 
       <TextField
         label="Name"
+        value={character.name}
+        disabled={isSaving}
         onChange={(e) => addPersonality(e.target.value)}
       />
 
-      <StepActions onNext={onNext} onBack={onBack} nextDisabled={false} />
+      {creationError && <Alert severity="error">{creationError}</Alert>}
+      <StepActions
+        onNext={onNext}
+        onBack={onBack}
+        nextDisabled={isSaving || !character.name.trim()}
+      />
     </Stack>
   );
 };

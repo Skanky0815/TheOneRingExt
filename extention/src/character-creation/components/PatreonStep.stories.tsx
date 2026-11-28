@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { PatreonStep } from "./PatreonStep";
 import { withCreation } from "../../storybook/decorators";
 const meta = {
@@ -8,7 +8,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Vorgesehener Schritt für die Wahl eines Gönners. Aktuell enthält er nur die Überschrift und die Navigation; Auswahl und Speicherung eines Gönners sind noch nicht umgesetzt.",
+          "Wählt einen offiziellen Gönner und übernimmt den Gemeinschaftsgrundwert der Gruppe. Der Gönnerbonus wird einmalig addiert, situative Sonderwirkungen angezeigt. Die Regelangaben sind vorläufig freigegeben; ein Detailabgleich ist noch offen.",
       },
     },
   },
@@ -26,8 +26,26 @@ const meta = {
 } satisfies Meta<typeof PatreonStep>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Gönner" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
+    await userEvent.click(
+      canvas.getByRole("combobox", { name: "Gönner der Gruppe" }),
+    );
+    await userEvent.click(
+      within(canvasElement.ownerDocument.body).getByRole("option", {
+        name: "Gandalf der Graue",
+      }),
+    );
+    await userEvent.type(
+      canvas.getByRole("spinbutton", { name: "Gemeinschaft ohne Gönnerbonus" }),
+      "4",
+    );
+    await expect(
+      canvas.getByText("Gönnerbonus: +2 · Gemeinschaft gesamt: 6"),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+    await expect(args.onNext).toHaveBeenCalledTimes(1);
   },
 };

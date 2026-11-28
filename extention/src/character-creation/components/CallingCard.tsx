@@ -19,18 +19,19 @@ import {
 interface CallingCardProps {
   calling: Calling;
   selected: boolean;
+  initialFavorites?: string[];
   onSelect: (calling: Calling, selectedFavoriteSkill: string[]) => void;
 }
 
 export const CallingCard = ({
   calling,
   selected,
+  initialFavorites = [],
   onSelect,
 }: CallingCardProps) => {
   const [tab, setTab] = useState(0);
-  const [selectedFavoriteSkill, setSelectedFavoriteSkill] = useState<string[]>(
-    [],
-  );
+  const [selectedFavoriteSkill, setSelectedFavoriteSkill] =
+    useState<string[]>(initialFavorites);
 
   const handleFavoriteSkillSelection = (feature: string) => {
     setSelectedFavoriteSkill((prev) => {
@@ -103,6 +104,7 @@ export const CallingCard = ({
                 <Chip
                   key={`${item}-favorite`}
                   label={item}
+                  aria-pressed={selectedFavoriteSkill.includes(item)}
                   size="small"
                   variant={
                     selectedFavoriteSkill.includes(item) ? "filled" : "outlined"

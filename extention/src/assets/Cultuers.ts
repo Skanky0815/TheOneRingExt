@@ -61,6 +61,8 @@ export type Culture = {
   description: string;
   image: string;
   culturalBlessing: CulturalBlessing[];
+  /** Bereits beschriebene Gabe: Bonus auf ein frei gewähltes Attribut. */
+  attributeBonus?: number;
   standardOfLiving: StandardOfLiving;
   attributeTables: Attribute[];
   derivedStats: DerivedStats;
@@ -131,6 +133,7 @@ const Bardings: Culture = {
 
 const RangersOfTheNorth: Culture = {
   name: "Waldläufer des Nordens",
+  attributeBonus: 1,
   description:
     "Die Waldläufer des Nordens sind ein geheimnisvolles Volk, dessen Zahl im Verlauf von tausend Jahren stark abgenommen hat. Vermummt wandern sie inmitten der Ruinen ihres früheren Königreichs von Arnor und sie streifen unermüdlich über dessen viele Wege und Straßen.\n" +
     "Wahrend sich die Jahre dahinzogen, blieb die Aufgabe der Waldläufer immer die gleiche: die Bewohner von Eriador vor Sorge und Furcht bewahren. Sie arbeiten im Geheimen, bleiben unter sich und nennen selten ihre Namen gegenüber jenen, die sie retten oder deren Gehöfte sie des Nachts bewachen, wenn böse Dinge aus dunklen Orten hervorkriechen.",

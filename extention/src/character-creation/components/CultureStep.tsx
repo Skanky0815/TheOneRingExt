@@ -10,18 +10,28 @@ interface CultureStepProps {
 }
 
 export default function CultureStep({ onNext, onBack }: CultureStepProps) {
-  const { selectedCulture, addCulture } = useCreate();
+  const { selectedCulture, addCulture, cultureChoices } = useCreate();
 
   return (
     <Stack spacing={2}>
       <Typography variant="h3">Heldenhafte Kulturen</Typography>
 
+      {selectedCulture && (
+        <Typography>
+          Bei einer anderen Kultur oder anderen kulturellen Kampffähigkeiten
+          musst du deine Erfahrungspunkte neu verteilen. Gleiche Auswahlen
+          behalten deine Steigerungen.
+        </Typography>
+      )}
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
         {Cultures.map((culture) => (
           <CultureCard
             key={`${culture.name}-culture`}
             culture={culture}
             onSelect={addCulture}
+            initialChoices={
+              culture.name === selectedCulture?.name ? cultureChoices : null
+            }
             selected={culture.name === selectedCulture?.name}
           />
         ))}

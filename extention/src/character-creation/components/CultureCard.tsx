@@ -1,5 +1,11 @@
+import type { CultureChoices } from "../helper/creationSources";
 import {
   Card,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  Radio,
+  RadioGroup,
   CardActionArea,
   CardContent,
   CardMedia,
@@ -19,7 +25,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import type { Culture } from "../../assets/Cultuers.ts";
+import type { Attribute, Culture } from "../../assets/Cultuers.ts";
 import { Fragment, useState } from "react";
 import OBR from "@owlbear-rodeo/sdk";
 import { ID } from "../../App.tsx";
@@ -44,21 +50,33 @@ type CultureCardProps = {
     selectedAttributeRow: number,
     selectedFeatures: string[],
     selectedCombatCapabilities: CombatCapability[],
+    bonusAttribute?: keyof Attribute,
   ) => void;
   selected: boolean;
+  initialChoices?: CultureChoices | null;
 };
 
-export function CultureCard({ culture, onSelect, selected }: CultureCardProps) {
+export function CultureCard({
+  culture,
+  onSelect,
+  selected,
+  initialChoices,
+}: CultureCardProps) {
   const [tab, setTab] = useState(0);
+  const [bonusAttribute, setBonusAttribute] = useState<
+    keyof Attribute | undefined
+  >(initialChoices?.bonusAttribute);
   const [selectedAttributeRow, setSelectedAttributeRow] = useState<
     number | undefined
-  >(undefined);
+  >(initialChoices?.attributeRow);
   const [selectedAttributeRowLoading, setSelectedAttributeRowLoading] =
     useState(false);
-  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>(
+    () => initialChoices?.features ?? [],
+  );
   const [selectedCombatCapabilities, setSelectedCombatCapabilities] = useState<
     CombatCapability[]
-  >([]);
+  >(() => initialChoices?.combatCapabilities ?? []);
 
   const handleFeatureSelection = (feature: string) => {
     setSelectedFeatures((prev) => {
@@ -162,6 +180,14 @@ export function CultureCard({ culture, onSelect, selected }: CultureCardProps) {
   ];
 
   const requirements: CardRequirement[] = [
+    ...(culture.attributeBonus
+      ? [
+          {
+            label: "Attribut für die kulturelle Gabe wählen",
+            met: Boolean(bonusAttribute),
+          },
+        ]
+      : []),
     {
       label: "Attributreihe wählen",
       met: selectedAttributeRow !== undefined,
@@ -199,6 +225,7 @@ export function CultureCard({ culture, onSelect, selected }: CultureCardProps) {
             selectedAttributeRow!,
             selectedFeatures,
             selectedCombatCapabilities,
+            bonusAttribute,
           )
         }
       >
@@ -225,47 +252,80 @@ export function CultureCard({ culture, onSelect, selected }: CultureCardProps) {
           <Tab label="Einzigartige Merkmale" />
         </Tabs>
         {tab === 0 && (
-          <TableContainer>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell align="center">
-                    <Tooltip title="Eine Attributereihe auswürfeln">
-                      <IconButton
-                        onClick={handleRandomSkill}
-                        color="primary"
-                        loading={selectedAttributeRowLoading}
-                      >
-                        <DiceIcon />
-                      </IconButton>
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell align="center">Kraft</TableCell>
-                  <TableCell align="center">Mut</TableCell>
-                  <TableCell align="center">Verstand</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {culture.attributeTables.map((table, index) => (
-                  <TableRow key={`${index}-attributes`}>
+          <Stack spacing={1}>
+            <TableContainer>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
                     <TableCell align="center">
-                      <Checkbox
-                        size="small"
-                        sx={{
-                          p: 0,
-                        }}
-                        checked={selectedAttributeRow === index}
-                        onChange={() => setSelectedAttributeRow(index)}
-                      />
+                      <Tooltip title="Eine Attributereihe auswürfeln">
+                        <IconButton
+                          onClick={handleRandomSkill}
+                          color="primary"
+                          loading={selectedAttributeRowLoading}
+                        >
+                          <DiceIcon />
+                        </IconButton>
+                      </Tooltip>
                     </TableCell>
-                    <TableCell align="center">{table.strength}</TableCell>
-                    <TableCell align="center">{table.heart}</TableCell>
-                    <TableCell align="center">{table.wits}</TableCell>
+                    <TableCell align="center">Kraft</TableCell>
+                    <TableCell align="center">Mut</TableCell>
+                    <TableCell align="center">Verstand</TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                </TableHead>
+                <TableBody>
+                  {culture.attributeTables.map((table, index) => (
+                    <TableRow key={`${index}-attributes`}>
+                      <TableCell align="center">
+                        <Checkbox
+                          size="small"
+                          sx={{
+                            p: 0,
+                          }}
+                          checked={selectedAttributeRow === index}
+                          onChange={() => setSelectedAttributeRow(index)}
+                        />
+                      </TableCell>
+                      <TableCell align="center">{table.strength}</TableCell>
+                      <TableCell align="center">{table.heart}</TableCell>
+                      <TableCell align="center">{table.wits}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+            {culture.attributeBonus && (
+              <FormControl>
+                <FormLabel id="cultural-attribute-bonus">
+                  Kulturelle Gabe: +{culture.attributeBonus} auf
+                </FormLabel>
+                <RadioGroup
+                  row
+                  aria-labelledby="cultural-attribute-bonus"
+                  value={bonusAttribute ?? ""}
+                  onChange={(event) =>
+                    setBonusAttribute(event.target.value as keyof Attribute)
+                  }
+                >
+                  <FormControlLabel
+                    value="strength"
+                    control={<Radio size="small" />}
+                    label="Kraft"
+                  />
+                  <FormControlLabel
+                    value="heart"
+                    control={<Radio size="small" />}
+                    label="Mut"
+                  />
+                  <FormControlLabel
+                    value="wits"
+                    control={<Radio size="small" />}
+                    label="Verstand"
+                  />
+                </RadioGroup>
+              </FormControl>
+            )}
+          </Stack>
         )}
         {tab === 1 && (
           <TableContainer>
@@ -463,6 +523,7 @@ export function CultureCard({ culture, onSelect, selected }: CultureCardProps) {
                 >
                   <Chip
                     label={item.name}
+                    aria-pressed={selectedFeatures.includes(item.name)}
                     size="small"
                     color="primary"
                     variant={

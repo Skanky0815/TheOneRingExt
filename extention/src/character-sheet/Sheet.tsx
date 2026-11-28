@@ -19,6 +19,7 @@ import { Text } from "./component/Text.tsx";
 import { StrengthSkillsBox } from "./component/StrengthSkillsBox.tsx";
 import { WitsSkillsBox } from "./component/WitsSkillsBox.tsx";
 import { HeartSkillsBox } from "./component/HeartSkillsBox.tsx";
+import { CharacterDetailField } from "./component/CharacterDetailField";
 
 export default function Sheet() {
   const { character, isLoading, error, retry } = useCharacterSheet();
@@ -84,9 +85,9 @@ export default function Sheet() {
       </Stack>
       <Stack direction="row" spacing={2}>
         <Stack spacing={2} sx={{ flex: 1 }}>
-          <Text label="Heldenhafte Kultur" content={character.sheet?.culture} />
+          <CharacterDetailField kind="culture" value={character.sheet.culture} />
           <Text label="Kulturelle Gabe" content={character.sheet?.blessing} />
-          <Text label="Berufung" content={character.sheet?.calling} />
+          <CharacterDetailField kind="calling" value={character.sheet.calling} />
           <Text label="Schattenpfad" content={character.sheet?.shadowPath} />
         </Stack>
         <Box sx={{ flex: 1, textAlign: "center" }}>
@@ -94,7 +95,7 @@ export default function Sheet() {
         </Box>
         <Stack spacing={2} sx={{ flex: 1 }}>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-            <Box sx={{ flex: 1 }}><Text label="Gönner" content={character.sheet.patreon} lablePosition="right" /></Box>
+            <CharacterDetailField kind="patron" value={character.sheet.patreon} labelPosition="right" />
             {patron && <Tooltip title={`Gemeinschaftsbonus: +${patron.bonus}. ${patron.effect}`}>
               <IconButton size="small" aria-label="Gönnerwirkung anzeigen"><InfoOutlined fontSize="small" /></IconButton>
             </Tooltip>}

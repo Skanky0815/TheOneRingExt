@@ -13,6 +13,12 @@ import {
 } from "../libs/dicePlus";
 import Sheet from "./Sheet";
 import { withSheet } from "../storybook/decorators";
+import {
+  setMetadataValue,
+  attributeCheck,
+  attackCheck,
+} from "../storybook/decorators";
+import { findSheetDetail } from "./helper/sheetDetails";
 const meta = {
   title: "Abläufe/Charakterbogen",
   parameters: {
@@ -39,6 +45,44 @@ export const Populated: Story = {
     await expect(
       within(canvasElement).getByRole("heading", { name: "Alaric" }),
     ).toBeVisible();
+  },
+};
+export const CultureAndPatronDetails: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const mutationsBefore = [setMetadataValue, attributeCheck, attackCheck].map(
+      (mock) => mock.mock.calls.length,
+    );
+    for (const [kind, label, value] of [
+      ["culture", "Heldenhafte Kultur", character.sheet.culture],
+      ["patron", "Gönner", character.sheet.patreon],
+      ["calling", "Berufung", character.sheet.calling],
+    ] as const) {
+      const trigger = canvas.getByRole("button", {
+        name: `${label}: ${value} – Details anzeigen`,
+      });
+      await userEvent.click(trigger);
+      const dialog = await body.findByRole("dialog");
+      await waitFor(() => expect(dialog).toBeVisible());
+      const detail = findSheetDetail(kind, value)!;
+      await expect(dialog).toHaveAccessibleName(detail.name);
+      await expect(
+        within(dialog).getByText(detail.description.replace(/\s+/g, " ")),
+      ).toBeVisible();
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Schließen" }),
+      );
+      await waitFor(() =>
+        expect(body.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      await expect(trigger).toHaveFocus();
+    }
+    await expect(
+      [setMetadataValue, attributeCheck, attackCheck].map(
+        (mock) => mock.mock.calls.length,
+      ),
+    ).toEqual(mutationsBefore);
   },
 };
 export const Loading: Story = {

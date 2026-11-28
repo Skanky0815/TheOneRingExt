@@ -91,6 +91,16 @@ Gruppenverwaltung oder Synchronisierung und keine automatische Berechnung aus
 anderen Spielerhelden. Situative Gönnerwirkungen werden angezeigt (auch per Tooltip
 im Bogen), aber nicht automatisch ausgeführt oder abgebucht.
 
+Im Charakterbogen öffnen die unterstrichenen Angaben für heldenhafte Kultur,
+Berufung und Gönner einen Dialog mit der vollständigen hinterlegten Beschreibung und
+Illustration. Die Namen lassen sich per Tastatur aktivieren; Schließen per
+Schaltfläche oder Escape gibt den Fokus zurück. Ältere Gönnernamen (etwa „Bilbo“)
+werden über die vorhandenen Aliasnamen aufgelöst, Groß-/Kleinschreibung und
+zusätzliche Leerzeichen toleriert. Unbekannte Einträge und fehlende Bilder
+erhalten einen Hinweis. Die Ansicht ist rein informativ und speichert nichts.
+Die Erweiterungsvorschauen sind ebenfalls nachschlagbar, ohne ihre noch offenen
+Erstellungsregeln freizuschalten.
+
 Zusätzlich zeigt die Auswahl fünf **vorläufige, nicht auswählbare Vorschauen**
 aus `assets/PreparedPatrons.ts`: Celeborn und Galadriel als gemeinsamen Eintrag
 aus *Realms of the Three Rings* sowie Fróra (Tochter Dwalins), Mjolin von Harmelt,

@@ -1,10 +1,12 @@
+import { buildSkillRollPlan, dicePlusNotation, type SkillRollPlan } from "../roll/rollPlan";
+import { requestDicePlusRoll, DicePlusStartError } from "../../libs/dicePlusClient";
 import type { CurrentStatsOptions, CurrentStats } from "../helper/currentStats";
 import { useEffect } from "react";
 import usePlayerScope from "../../hook/usePlayerScope";
 import { useCharacterChanges } from "../../storage/changes";
 import { isSuccessfulAttributeCheck } from "../helper/attributeCheck.ts";
 import OBR from "@owlbear-rodeo/sdk";
-import { createContext, type ReactNode, useCallback, useMemo } from "react";
+import { createContext, type ReactNode, useCallback, useMemo, useRef } from "react";
 import {
   type Armor,
   type Helm,
@@ -12,13 +14,10 @@ import {
   type Weapon as WeaponGear,
 } from "../../assets/WarGear.ts";
 import { type Override, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchCharacterForRoom, updateCharacter, updateCurrentStats } from "../action/character.ts";
+import { fetchCharacterForRoom, updateCharacter, updateCurrentStats, changeHope } from "../action/character.ts";
 import { ID } from "../../App.tsx";
 import {
-  DICE_PLUS_CHANNELS,
   type RollRequest,
-  type RollResult,
-  rollResultChannel,
   type RollTarget,
 } from "../../libs/dicePlus.ts";
 import { CombatCapabilities } from "../../assets/CombatCapabilities.ts";
@@ -94,7 +93,8 @@ export type Character = {
 };
 
 export interface RollOptions {
-  diceNotation: string;
+  diceNotation?: string;
+  plan?: SkillRollPlan;
   rollTarget?: RollTarget;
   showResults?: boolean;
   label: string;
@@ -145,62 +145,61 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
     await queryClient.invalidateQueries({ queryKey: ["character", playerId, roomId] });
   }, [character, queryClient, playerId, roomId]);
 
-  const attributeCheck = useCallback(
-    (
-      {
-        diceNotation,
-        rollTarget = "everyone",
-        showResults = true,
-        label,
-      }: RollOptions,
-      targetNumber: number,
-    ): Promise<void> => {
-      return new Promise((resolve) => {
-        const rollId = `roll_${Date.now()}_${Math.random()
-          .toString(36)
-          .substring(2, 9)}`;
+  const pendingRolls = useRef(new Set<AbortController>());
+  useEffect(() => () => {
+    for (const pending of pendingRolls.current) pending.abort();
+    pendingRolls.current.clear();
+  }, []);
 
-        const request: RollRequest = {
-          rollId,
-          playerId: OBR.player.id,
-          playerName: character?.name,
-          rollTarget,
-          diceNotation: `${diceNotation} # ${label}`,
-          showResults,
-          timestamp: Date.now(),
-          source: ID,
-        };
-
-        OBR.notification.show("Rolling dice...");
-
-        const unsubscribe = OBR.broadcast.onMessage(
-          rollResultChannel(ID),
-          (message) => {
-            const response = message.data as RollResult;
-            if (response.rollId === rollId) {
-              if (
-                isSuccessfulAttributeCheck(
-                  response.result.totalValue,
-                  targetNumber,
-                )
-              ) {
-                OBR.notification.show("Attribute Check successful", "SUCCESS");
-              } else {
-                OBR.notification.show("Attribute Check failed", "ERROR");
-              }
-              unsubscribe();
-              resolve();
-            }
-          },
-        );
-
-        OBR.broadcast.sendMessage(DICE_PLUS_CHANNELS.rollRequest, request, {
-          destination: "ALL",
-        });
-      });
-    },
-    [character?.name],
-  );
+  const attributeCheck = useCallback(async (
+    { diceNotation, plan: selectedPlan, rollTarget = "everyone", showResults = true, label }: RollOptions,
+    targetNumber: number,
+  ): Promise<void> => {
+    if (pendingRolls.current.size > 0) throw new Error("Es läuft bereits eine Probe. Bitte deren Ergebnis abwarten.");
+    const controller = new AbortController();
+    pendingRolls.current.add(controller);
+    let charged = false;
+    let sent = false;
+    try {
+      if (!OBR.isReady) throw new DicePlusStartError("Owlbear Rodeo ist noch nicht bereit.");
+      let notation = diceNotation;
+      if (selectedPlan) {
+        if (!character || character.id !== selectedPlan.characterId) throw new Error("Der aktive Held hat sich geändert. Bitte die Probe neu öffnen.");
+        const skills = [...character.sheet.skills.strength, ...character.sheet.skills.heart, ...character.sheet.skills.wits];
+        const skill = skills.find(skill => skill.name === selectedPlan.skill.name);
+        if (!skill) throw new Error("Fertigkeit nicht gefunden.");
+        const plan = buildSkillRollPlan(character, skill, selectedPlan.targetNumber, selectedPlan.selection);
+        notation = dicePlusNotation(plan);
+        targetNumber = plan.targetNumber;
+        if (plan.hopeCost) { await changeHope(character.id, -1); charged = true; }
+      }
+      if (!notation) throw new DicePlusStartError("Kein gültiger Würfelplan vorhanden.");
+      if (controller.signal.aborted) throw new DOMException("Wurf abgebrochen.", "AbortError");
+      const request: RollRequest = {
+        rollId: crypto.randomUUID(), playerId: OBR.player.id, playerName: character?.name,
+        rollTarget, diceNotation: `${notation} # ${label}`, showResults,
+        timestamp: Date.now(), source: ID,
+      };
+      void OBR.notification.show("Rolling dice...");
+      sent = true;
+      const response = await requestDicePlusRoll(request, { signal: controller.signal });
+      if (isSuccessfulAttributeCheck(response.result.totalValue, targetNumber)) {
+        void OBR.notification.show("Attribute Check successful", "SUCCESS");
+      } else {
+        void OBR.notification.show("Attribute Check failed", "ERROR");
+      }
+    } catch (error) {
+      if (charged && character) {
+        if (!sent || error instanceof DicePlusStartError) {
+          try { await changeHope(character.id, 1); }
+          catch { throw new Error("Wurfstart fehlgeschlagen. Die Hoffnung konnte nicht zurückgebucht werden; bitte den Wert im Bogen prüfen."); }
+        } else {
+          throw new Error(`${error instanceof Error ? error.message : "Der Wurf ist fehlgeschlagen."} Der Hoffnungspunkt bleibt verbraucht, da der Wurf bereits gestartet sein kann. Vor einem neuen Wurf bitte das Ergebnis prüfen.`, { cause: error });
+        }
+      }
+      throw error;
+    } finally { pendingRolls.current.delete(controller); }
+  }, [character]);
 
   const attackCheck = useCallback((weapon: Weapon): Promise<void> => {
     console.log("attackCheck", weapon);

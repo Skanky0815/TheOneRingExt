@@ -51,6 +51,13 @@ const store: CharacterStore = {
       currentStats: applyCurrentStatsPatch(normalized.sheet.currentStats, patch, options),
     } });
   },
+  async changeHope(playerId, id, delta) {
+    const previous = characters.find(c => c.id === id);
+    if (!previous) throw new Error("Charakter nicht gefunden.");
+    const current = validateCharacter(previous).sheet.currentStats;
+    if (delta === -1 && current.hope < 1) throw new Error("Für diesen Wurf fehlt ein Punkt Hoffnung.");
+    return store.updateCurrentStats(playerId, id, { hope: Math.min(previous.sheet.hope, current.hope + delta) });
+  },
   async remove(_playerId, id, roomId) {
     if (characters.find((c) => c.id === id)?.roomId === roomId)
       throw new Error("Du kannst nicht deinen aktiven Charakter löschen.");

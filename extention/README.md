@@ -117,6 +117,46 @@ Neue Stories verwenden `Meta`/`StoryObj` aus `@storybook/react-vite` und
 `*.browser.ts` und echte IndexedDB statt des Storybook-Mocks. Integration mit
 Owlbear Rodeo und DicePlus muss zusätzlich im Spielraum geprüft werden.
 
+## Fertigkeitsproben und Würfeldialog (#10)
+
+Ein Klick auf eine Fertigkeit öffnet die Vorschau. Erst „Würfeln“ bestätigt die
+Auswahl und startet DicePlus; Abbrechen verbraucht keine Hoffnung. Bevorzugte
+Fertigkeiten und passende Gegenstände werden vorbelegt und können angepasst
+werden. Die Regeln wurden mit dem Nutzer anhand des Grundregelwerks der
+2. Edition ohne Hausregeln abgeglichen:
+
+- Bevorzugt: zwei Heldenwürfel, besseres Ergebnis; benachteiligt: schlechteres.
+  Beides zusammen hebt sich auf. Die Auswahl ist ohne Begründung änderbar.
+- Höchstens ein passender Gegenstandsbonus: +1W6.
+- Einmalig 1 eigene Hoffnung für +1W6; inspiriert stattdessen +2W6.
+  Der Stern neben Hoffnung schaltet Inspiration für diese Probe ein oder aus.
+  Sein Tooltip zeigt Merkmale und Volk aus dem Heldenbogen als Hinweise.
+  Ob ein Merkmal oder Volksbonus zutrifft, entscheidet der Spieler.
+- Ein zugesagter Helfer mit mindestens einem Punkt in der Fertigkeit: +1W6.
+  Der Helfer zahlt 1 eigene Hoffnung manuell in seinem Bogen. Die lokalen
+  Bibliotheken erlauben keine Prüfung oder Abbuchung bei anderen Spielern.
+- Weitere situative Zusatz-/Abzugswürfel sind frei einstellbar. Die Zahl der
+  Erfolgswürfel sinkt höchstens auf 0. Bereits gewählte Boni nicht doppelt zählen.
+
+`src/character-sheet/roll/rollPlan.ts` erzeugt den Anbieter-unabhängigen Plan mit
+Quellen, Kosten, Schwellenwert und Zuständen. Eigene Hoffnung wird vor dem Versand
+atomar vom aktuellen Speicherstand abgezogen; Doppelklicks starten keine zweite
+Probe. Nachweisliche Startfehler buchen sie zurück. Nach Versand bleibt sie bei
+Timeout oder unklarem Fehler verbraucht, da der Wurf bereits erfolgt sein kann.
+Der Dialog weist darauf hin; vor erneutem Würfeln das Ergebnis prüfen.
+
+`src/libs/dicePlusClient.ts` abonniert Ergebnis- und Fehlerkanal vor dem Versand,
+ordnet Antworten über `rollId` zu und entfernt Listener/Timer nach Abschluss.
+Der Timeout beträgt 30 Sekunden; Verlassen des Bogens bricht das Warten ab.
+Vertrag und Fehlerkanal beschreibt die
+[DicePlus-Dokumentation](https://extensions.owlbear.rodeo/dice-plus).
+
+Die bestehende **numerische** Auswertung bleibt erhalten. Sonderseiten der
+Heldenwürfel sowie die Auswirkungen von „Erschöpft“ und „Verzweifelt“ werden noch
+nicht ausgewertet; diese Regelauswertung gehört zu #4. Der Dialog ersetzt keine
+Prüfung der Voraussetzungen durch die Spielgruppe. Die tatsächliche Integration
+mit DicePlus muss zusätzlich im Owlbear-Spielraum geprüft werden.
+
 ## Builds und Veröffentlichung
 
 `npm run build` erzeugt `dist/` für Hosting im Root. `npm run build:pages`

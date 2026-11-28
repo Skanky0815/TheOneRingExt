@@ -113,13 +113,14 @@ export const NumericRollBoundaries: Story = {
       for (const offset of [-1, 0, 1]) {
         const button = canvas.getByRole("button", { name: skill });
         await userEvent.click(button);
+        await userEvent.click(within(canvasElement.ownerDocument.body).getByRole("button", { name: "Würfeln" }));
         const request = obr.broadcast.sendMessage.mock.calls.findLast(
           ([channel]) => channel === DICE_PLUS_CHANNELS.rollRequest,
         )?.[1] as RollRequest;
         await expect(request).toMatchObject({
           diceNotation: expect.stringContaining(`# ${skill}`),
         });
-        await expect(button).toBeDisabled();
+        await expect(within(canvasElement.ownerDocument.body).getByRole("button", { name: "Würfeln" })).toBeDisabled();
         await obr.broadcast.sendMessage(rollResultChannel(ID), {
           rollId: request.rollId,
           result: { totalValue: targetNumber + offset },
@@ -132,7 +133,7 @@ export const NumericRollBoundaries: Story = {
             offset < 0 ? "ERROR" : "SUCCESS",
           ),
         );
-        await waitFor(() => expect(button).toBeEnabled());
+        await canvas.findByRole("button", { name: skill });
       }
     }
   },

@@ -217,4 +217,21 @@ describe("echte IndexedDB", () => {
       (await createIndexedDbStore(name).list("a"))[0].sheet.currentStats,
     ).toMatchObject({ shadow: 1, shadowScars: 1 });
   });
+  it("gibt den letzten Hoffnungspunkt bei konkurrierenden Proben nur einmal aus", async () => {
+    const { name, store } = fresh();
+    await store.create("a", { ...character, sheet: { ...character.sheet,
+      currentStats: { ...character.sheet.currentStats, hope: 1, fatigue: 2 },
+    } });
+    const results = await Promise.allSettled([
+      store.changeHope("a", character.id, -1),
+      createIndexedDbStore(name).changeHope("a", character.id, -1),
+    ]);
+    expect(results.filter(result => result.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter(result => result.status === "rejected")).toHaveLength(1);
+    expect((await store.list("a"))[0].sheet.currentStats).toMatchObject({ hope: 0, fatigue: 2 });
+    await store.changeHope("a", character.id, 1);
+    expect((await store.list("a"))[0].sheet.currentStats.hope).toBe(1);
+    await expect(store.changeHope("b", character.id, -1)).rejects.toThrow();
+  });
+
 });

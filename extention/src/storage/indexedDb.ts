@@ -20,6 +20,7 @@ export interface CharacterStore {
     patch: Partial<CurrentStats>,
     options?: CurrentStatsOptions,
   ): Promise<Character>;
+  changeHope(playerId: string, id: string, delta: -1 | 1): Promise<Character>;
   remove(playerId: string, id: string, roomId: string): Promise<void>;
   select(playerId: string, id: string, roomId: string): Promise<void>;
   importCopies(playerId: string, characters: Character[]): Promise<number>;
@@ -191,6 +192,16 @@ export function createIndexedDbStore(
           ),
         },
       }));
+    },
+    async changeHope(playerId, id, delta) {
+      if (delta !== -1 && delta !== 1) throw new Error("Ungültige Hoffnungskosten.");
+      return change(playerId, id, previous => {
+        const current = previous.sheet.currentStats;
+        if (delta === -1 && current.hope < 1) throw new Error("Für diesen Wurf fehlt ein Punkt Hoffnung.");
+        return { ...previous, sheet: { ...previous.sheet, currentStats: {
+          ...current, hope: Math.min(previous.sheet.hope, current.hope + delta),
+        } } };
+      });
     },
     async remove(playerId, id, roomId) {
       checkPlayer(playerId);

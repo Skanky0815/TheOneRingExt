@@ -84,6 +84,13 @@ interface ValueInputProps {
   disabled?: boolean;
   onAction?: (value: number) => void;
   onValueChange?: (value: number) => void;
+  /** Rohtext für Formulare: leere oder ungültige Eingaben nicht vorschnell umwandeln. */
+  inputValue?: string;
+  onInputValueChange?: (value: string) => void;
+  inputLabel?: string;
+  error?: boolean;
+  min?: number;
+  max?: number;
 }
 
 export default function ValueInput({
@@ -94,6 +101,12 @@ export default function ValueInput({
   onAction,
   onValueChange,
   labelPosition = "bottom",
+  inputValue,
+  onInputValueChange,
+  inputLabel,
+  error = false,
+  min,
+  max,
 }: ValueInputProps) {
   const { container, diamond, inputWidth, fontSize, inputFontSize, offset } =
     sizeConfig[size];
@@ -114,7 +127,8 @@ export default function ValueInput({
           position: "absolute",
           width: diamond,
           height: diamond,
-          border: "1px solid #880000",
+          border: "1px solid",
+          borderColor: error ? "error.main" : "#880000",
           transform: "rotate(45deg)",
           pointerEvents: "none",
         }}
@@ -122,10 +136,18 @@ export default function ValueInput({
       <TextField
         type="number"
         variant="standard"
-        value={value}
+        value={inputValue ?? value}
         disabled={disabled}
-        onChange={(e) => onValueChange?.(parseInt(e.target.value))}
-        slotProps={{ input: { disableUnderline: true } }}
+        error={error}
+        onChange={(e) =>
+          onInputValueChange
+            ? onInputValueChange(e.target.value)
+            : onValueChange?.(parseInt(e.target.value))
+        }
+        slotProps={{
+          input: { disableUnderline: true },
+          htmlInput: { "aria-label": inputLabel ?? label, min, max, step: 1 },
+        }}
         sx={{
           width: inputWidth,
           "& .MuiInputLabel-root": { display: "none" },

@@ -1,3 +1,4 @@
+import ValueInput from "./ValueInput";
 import {
   Alert,
   Box,
@@ -7,6 +8,7 @@ import {
   Stack,
   TextField,
   Typography,
+  Tooltip,
 } from "@mui/material";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -40,11 +42,13 @@ function StatsForm({
   stats,
   maximumEndurance,
   maximumHope,
+  load,
   onSave,
 }: {
   stats: CurrentStats;
   maximumEndurance: number;
   maximumHope: number;
+  load: number;
   onSave: (
     patch: Partial<CurrentStats>,
     options?: CurrentStatsOptions,
@@ -108,6 +112,27 @@ function StatsForm({
     }
     mutation.mutate(patch);
   };
+  const field = (
+    key: NumericField,
+    label?: string,
+    labelPosition: "top" | "bottom" = "bottom",
+  ) => (
+    <ValueInput
+      value={stats[key]}
+      inputValue={draft[key]}
+      inputLabel={labels[key]}
+      size={key === "endurance" || key === "hope" ? "large" : "normal"}
+      label={label}
+      labelPosition={labelPosition}
+      min={0}
+      max={maximum(key)}
+      disabled={mutation.isPending}
+      error={invalid(key)}
+      onInputValueChange={(value) =>
+        setDraft((previous) => ({ ...previous, [key]: value }))
+      }
+    />
+  );
   return (
     <Box
       component="form"
@@ -123,39 +148,61 @@ function StatsForm({
             {inputError || mutation.error?.message}
           </Alert>
         )}
-        <Stack direction="row" useFlexGap sx={{ flexWrap: "wrap", gap: 2 }}>
-          {numericFields.map((key) => (
-            <TextField
-              key={key}
-              label={labels[key]}
-              type="number"
-              size="small"
-              value={draft[key]}
-              disabled={mutation.isPending}
-              error={invalid(key)}
-              onChange={(event) =>
-                setDraft((previous) => ({
-                  ...previous,
-                  [key]: event.target.value,
-                }))
-              }
-              slotProps={{ htmlInput: { min: 0, max: maximum(key), step: 1 } }}
-              helperText={
-                invalid(key)
-                  ? `Ganze Zahl ab 0${maximum(key) !== undefined ? ` bis ${maximum(key)}` : ""} eingeben.`
-                  : maximum(key) !== undefined
-                    ? `Maximum: ${maximum(key)}`
-                    : " "
-              }
-              sx={{ width: 160 }}
-            />
-          ))}
+        <Stack
+          direction="row"
+          useFlexGap
+          sx={{ flexWrap: "wrap", justifyContent: "center", gap: 2, pt: 1 }}
+        >
+          <Box sx={{ flex: "1 1 135px", textAlign: "center" }}>
+            <Typography variant="h4">Aktuelle Ausdauer</Typography>
+            <Typography variant="body2">Maximum: {maximumEndurance}</Typography>
+            <Stack
+              direction="row"
+              spacing={-2}
+              sx={{ justifyContent: "center", mt: 3, mb: 3 }}
+            >
+              <Stack>
+                <ValueInput
+                  label="Belastung"
+                  inputLabel="Belastung durch Ausrüstung"
+                  value={load}
+                  labelPosition="top"
+                  disabled
+                />
+                {field("fatigue", "Erschöpfung")}
+              </Stack>
+              {field("endurance")}
+            </Stack>
+            <Typography variant="body2">
+              Gesamtbelastung: {load + stats.fatigue}
+            </Typography>
+          </Box>
+          <Box sx={{ flex: "1 1 135px", textAlign: "center" }}>
+            <Typography variant="h4">Aktuelle Hoffnung</Typography>
+            <Typography variant="body2">Maximum: {maximumHope}</Typography>
+            <Stack
+              direction="row"
+              spacing={-2}
+              sx={{ justifyContent: "center", mt: 3, mb: 3 }}
+            >
+              {field("hope")}
+              <Stack>
+                {field("shadow", "Schatten", "top")}
+                <Tooltip title="Schattenmale sind im Gesamt-Schatten enthalten. Sie bleiben bei normalem Schattenabbau erhalten und können nur beim Julfest geheilt werden. Beim Heilen auch den Gesamt-Schatten senken.">
+                  <Box tabIndex={0} sx={{ display: "flex" }}>
+                    {field("shadowScars", "Schattenmale")}
+                  </Box>
+                </Tooltip>
+              </Stack>
+            </Stack>
+          </Box>
         </Stack>
-        <Typography variant="body2">
-          Schattenmale sind im Gesamt-Schatten enthalten. Sie bleiben beim
-          Senken des Schattens erhalten und können nur beim Julfest geheilt
-          werden. Beim Heilen auch den Gesamt-Schatten entsprechend senken.
-        </Typography>
+        {numericFields.filter(invalid).map((key) => (
+          <Typography key={key} variant="body2" color="error">
+            {labels[key]}: Ganze Zahl ab 0
+            {maximum(key) !== undefined ? ` bis ${maximum(key)}` : ""} eingeben.
+          </Typography>
+        ))}
         {stats.shadowScars > 0 && (
           <FormControlLabel
             label="Schattenmale beim Julfest heilen"
@@ -168,36 +215,81 @@ function StatsForm({
             }
           />
         )}
-        <FormControlLabel
-          label="Verwundet"
-          control={
-            <Checkbox
-              checked={draft.wounded}
+        <Typography variant="h4" sx={{ textAlign: "center" }}>
+          Zustände
+        </Typography>
+        <Stack
+          direction="row"
+          useFlexGap
+          sx={{ flexWrap: "wrap", gap: 2, alignItems: "center" }}
+        >
+          <Stack
+            sx={{
+              "& .MuiFormControlLabel-root": { m: 0 },
+              "& .MuiCheckbox-root": { p: 0.5, mr: 0.5 },
+            }}
+          >
+            <FormControlLabel
+              label="Erschöpft"
+              control={
+                <Checkbox
+                  disabled
+                  checked={isWeary(stats.endurance, load, stats.fatigue)}
+                  checkedIcon={<FilledBox />}
+                  icon={<EmptyBox />}
+                />
+              }
+            />
+            <FormControlLabel
+              label="Verzweifelt"
+              control={
+                <Checkbox
+                  disabled
+                  checked={isMiserable(stats.hope, stats.shadow)}
+                  checkedIcon={<FilledBox />}
+                  icon={<EmptyBox />}
+                />
+              }
+            />
+            <FormControlLabel
+              label="Verwundet"
+              control={
+                <Checkbox
+                  checked={draft.wounded}
+                  disabled={mutation.isPending}
+                  checkedIcon={<FilledBox />}
+                  icon={<EmptyBox />}
+                  onChange={(event) =>
+                    setDraft((previous) => ({
+                      ...previous,
+                      wounded: event.target.checked,
+                    }))
+                  }
+                />
+              }
+            />
+          </Stack>
+          <Box sx={{ flex: "1 1 140px", minWidth: 0 }}>
+            <TextField
+              label="Verletzung"
+              value={draft.injury}
               disabled={mutation.isPending}
-              checkedIcon={<FilledBox />}
-              icon={<EmptyBox />}
+              size="small"
+              fullWidth
+              variant="standard"
               onChange={(event) =>
                 setDraft((previous) => ({
                   ...previous,
-                  wounded: event.target.checked,
+                  injury: event.target.value,
                 }))
               }
             />
-          }
-        />
-        <TextField
-          label="Verletzung"
-          value={draft.injury}
-          disabled={mutation.isPending}
-          size="small"
-          fullWidth
-          onChange={(event) =>
-            setDraft((previous) => ({
-              ...previous,
-              injury: event.target.value,
-            }))
-          }
-        />
+          </Box>
+        </Stack>
+        <Typography variant="body2">
+          Erschöpft und Verzweifelt werden automatisch aus den gespeicherten
+          Werten berechnet.
+        </Typography>
         <Button
           type="submit"
           variant="outlined"
@@ -218,38 +310,7 @@ export default function CurrentStatsBox() {
   const stats = character.sheet.currentStats;
   const load = equipmentLoad(character.sheet);
   return (
-    <Stack spacing={2}>
-      <Typography variant="h4">Aktuelle Werte und Zustände</Typography>
-      <Typography variant="body2">
-        Belastung (Ausrüstung): {load} · Gesamtbelastung mit Erschöpfung:{" "}
-        {load + stats.fatigue}
-      </Typography>
-      <FormControlLabel
-        label="Erschöpft"
-        control={
-          <Checkbox
-            disabled
-            checked={isWeary(stats.endurance, load, stats.fatigue)}
-            checkedIcon={<FilledBox />}
-            icon={<EmptyBox />}
-          />
-        }
-      />
-      <FormControlLabel
-        label="Verzweifelt"
-        control={
-          <Checkbox
-            disabled
-            checked={isMiserable(stats.hope, stats.shadow)}
-            checkedIcon={<FilledBox />}
-            icon={<EmptyBox />}
-          />
-        }
-      />
-      <Typography variant="body2">
-        Erschöpft und Verzweifelt werden aus den gespeicherten Werten berechnet.
-        Verwundung und Verletzung werden von Hand gepflegt.
-      </Typography>
+    <Stack spacing={2} sx={{ width: "100%", maxWidth: 440, mx: "auto" }}>
       {message && (
         <Alert severity="success" onClose={() => setMessage(null)}>
           {message}
@@ -260,6 +321,7 @@ export default function CurrentStatsBox() {
         stats={stats}
         maximumEndurance={character.sheet.endurance}
         maximumHope={character.sheet.hope}
+        load={load}
         onSave={async (patch, options) => {
           setMessage(null);
           await saveCurrentStats(patch, options);

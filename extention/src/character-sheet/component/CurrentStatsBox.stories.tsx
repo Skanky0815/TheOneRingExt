@@ -18,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Bearbeitet aktuelle Ausdauer und Hoffnung, Erschöpfung, Schatten, Schattenmale sowie Verwundung und Verletzung. Änderungen werden mit dem Speichern-Button übernommen. Die Ausrüstungsbelastung zählt Griffvarianten einer Waffe nur einmal. Erschöpft wird aus Ausdauer und Gesamtbelastung berechnet; Verzweifelt aus aktueller Hoffnung und dem Gesamt-Schatten. Schattenmale werden separat als darin enthaltener Anteil erfasst und können nur beim Julfest gesenkt werden. Maximalwerte bleiben getrennt von den aktuellen Ressourcen.",
+          "Bearbeitet aktuelle Ausdauer und Hoffnung, Erschöpfung, Schatten, Schattenmale sowie Verwundung und Verletzung. Aktuelle Ressourcen stehen in großen Rauten, Belastung, Erschöpfung, Schatten und Schattenmale in kleinen Rauten wie im übrigen Charakterbogen. Änderungen werden mit dem Speichern-Button übernommen. Die Ausrüstungsbelastung zählt Griffvarianten einer Waffe nur einmal. Erschöpft wird aus Ausdauer und Gesamtbelastung berechnet; Verzweifelt aus aktueller Hoffnung und dem Gesamt-Schatten. Schattenmale werden separat als darin enthaltener Anteil erfasst und können nur beim Julfest gesenkt werden. Maximalwerte bleiben getrennt von den aktuellen Ressourcen.",
       },
     },
   },
@@ -166,6 +166,15 @@ export const InvalidAndFailedSave: Story = {
     await expect(
       canvas.getByText("Bitte die markierten Werte korrigieren."),
     ).toBeVisible();
+    await expect(requests.some((request) => request.method === "put")).toBe(
+      false,
+    );
+    await userEvent.clear(input);
+    await userEvent.type(input, "2.5");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Aktuelle Werte speichern" }),
+    );
+    await expect(input).toHaveValue(2.5);
     await expect(requests.some((request) => request.method === "put")).toBe(
       false,
     );

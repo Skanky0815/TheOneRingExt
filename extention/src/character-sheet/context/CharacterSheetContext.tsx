@@ -1,11 +1,13 @@
-import { buildSkillRollPlan, dicePlusNotation, type SkillRollPlan } from "../roll/rollPlan";
-import { requestDicePlusRoll, DicePlusStartError } from "../../libs/dicePlusClient";
+import { buildSkillRollPlan, type SkillRollPlan } from "../roll/rollPlan";
+import { RollStartError } from "../../libs/rollErrors";
+import { ROLL_PROVIDERS, type DiceProviderId, type DiceProvider } from "../roll/rollProviders";
+import { useRollPresentation } from "../roll/useRollPresentation";
+import { MAX_SUCCESS_DICE } from "../roll/nativeDice";
 import type { CurrentStatsOptions, CurrentStats } from "../helper/currentStats";
 import { useEffect } from "react";
 import usePlayerScope from "../../hook/usePlayerScope";
 import { useCharacterChanges } from "../../storage/changes";
 import { evaluateRoll, describeRoll } from "../roll/evaluateRoll";
-import { decodeDicePlusTorRoll } from "../../libs/dicePlusTorAdapter";
 import OBR from "@owlbear-rodeo/sdk";
 import { createContext, type ReactNode, useCallback, useMemo, useRef } from "react";
 import {
@@ -16,9 +18,7 @@ import {
 } from "../../assets/WarGear.ts";
 import { type Override, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchCharacterForRoom, updateCharacter, updateCurrentStats, changeHope } from "../action/character.ts";
-import { ID } from "../../App.tsx";
 import {
-  type RollRequest,
   type RollTarget,
 } from "../../libs/dicePlus.ts";
 import { CombatCapabilities } from "../../assets/CombatCapabilities.ts";
@@ -95,12 +95,14 @@ export type Character = {
 
 export interface RollOptions {
   plan: SkillRollPlan;
+  provider?: DiceProviderId;
   rollTarget?: RollTarget;
   showResults?: boolean;
   label: string;
 }
 
 interface CharacterSheetContextValue {
+  defaultDiceProvider?: DiceProviderId;
   character: Character | undefined;
   isLoading: boolean;
   error?: Error | null;
@@ -115,7 +117,12 @@ const CharacterSheetContext = createContext<
   CharacterSheetContextValue | undefined
 >(undefined);
 
-export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
+export function CharacterSheetProvider({ children, defaultDiceProvider = "native", providers = ROLL_PROVIDERS }: {
+  children?: ReactNode;
+  defaultDiceProvider?: DiceProviderId;
+  providers?: Record<DiceProviderId, DiceProvider>;
+}) {
+  const presentRoll = useRollPresentation();
   const queryClient = useQueryClient();
   const { playerId, roomId } = usePlayerScope();
   useCharacterChanges();
@@ -152,7 +159,7 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
   }, []);
 
   const attributeCheck = useCallback(async (
-    { plan: selectedPlan, rollTarget = "everyone", showResults = true, label }: RollOptions,
+    { plan: selectedPlan, provider = defaultDiceProvider, rollTarget = "everyone", showResults = true, label }: RollOptions,
     targetNumber: number,
   ): Promise<void> => {
     if (pendingRolls.current.size > 0) throw new Error("Es läuft bereits eine Probe. Bitte deren Ergebnis abwarten.");
@@ -161,15 +168,17 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
     let charged = false;
     let sent = false;
     try {
-      if (!OBR.isReady) throw new DicePlusStartError("Owlbear Rodeo ist noch nicht bereit.");
-      if (targetNumber !== selectedPlan.targetNumber) throw new DicePlusStartError("Der Schwellenwert der Probe ist widersprüchlich.");
+      if (!OBR.isReady) throw new RollStartError("Owlbear Rodeo ist noch nicht bereit.");
+      if (targetNumber !== selectedPlan.targetNumber) throw new RollStartError("Der Schwellenwert der Probe ist widersprüchlich.");
+      if (!["native", "dicePlus"].includes(provider) || !providers[provider]) throw new RollStartError("Würfelanbieter nicht verfügbar.");
       const latest = await fetchCharacterForRoom(roomId);
-      if (!latest || latest.id !== selectedPlan.characterId) throw new DicePlusStartError("Der aktive Held hat sich geändert. Bitte die Probe neu öffnen.");
+      if (!latest || latest.id !== selectedPlan.characterId) throw new RollStartError("Der aktive Held hat sich geändert. Bitte die Probe neu öffnen.");
       const findSkill = (hero: Character) => [...hero.sheet.skills.strength, ...hero.sheet.skills.heart, ...hero.sheet.skills.wits]
         .find(skill => skill.name === selectedPlan.skill.name);
       const skill = findSkill(latest);
-      if (!skill) throw new DicePlusStartError("Fertigkeit nicht gefunden.");
+      if (!skill) throw new RollStartError("Fertigkeit nicht gefunden.");
       let plan = buildSkillRollPlan(latest, skill, targetNumber, selectedPlan.selection);
+      if (plan.successDice > MAX_SUCCESS_DICE) throw new RollStartError(`Die Würfelanzeige unterstützt bis zu ${MAX_SUCCESS_DICE} Erfolgswürfel pro Probe.`);
       if (controller.signal.aborted) throw new DOMException("Wurf abgebrochen.", "AbortError");
       if (plan.hopeCost) {
         const updated = await changeHope(latest.id, -1);
@@ -179,24 +188,29 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
           ...updated.sheet.currentStats, hope: updated.sheet.currentStats.hope + 1,
         } } };
         const updatedSkill = findSkill(beforeCost);
-        if (!updatedSkill) throw new DicePlusStartError("Fertigkeit nicht gefunden.");
+        if (!updatedSkill) throw new RollStartError("Fertigkeit nicht gefunden.");
         plan = buildSkillRollPlan(beforeCost, updatedSkill, targetNumber, selectedPlan.selection);
       }
-      const notation = dicePlusNotation(plan);
       if (controller.signal.aborted) throw new DOMException("Wurf abgebrochen.", "AbortError");
-      const request: RollRequest = {
+      const metadata = {
         rollId: crypto.randomUUID(), playerId: OBR.player.id, playerName: latest.name,
-        rollTarget, diceNotation: `${notation} # ${label} Rohwurf 11 Auge 12 Gandalf`, showResults: false,
-        timestamp: Date.now(), source: ID,
+        roomId, label: label || skill.name, visibility: rollTarget, timestamp: Date.now(),
       };
+      metadata.playerName = metadata.playerName.slice(0, 200);
+      metadata.label = metadata.label.slice(0, 200);
       void OBR.notification.show("Rolling dice...");
       sent = true;
-      const response = await requestDicePlusRoll(request, { signal: controller.signal });
-      const outcome = evaluateRoll(plan, decodeDicePlusTorRoll(response, plan));
-      if (showResults) void OBR.notification.show(describeRoll(label, outcome), outcome.successful ? "SUCCESS" : "ERROR");
+      const dice = await providers[provider](plan, metadata, { signal: controller.signal });
+      const outcome = evaluateRoll(plan, dice);
+      if (showResults) {
+        presentRoll({ ...metadata, version: 1, provider, dice, plan: {
+          featDice: { ...plan.featDice }, successDice: plan.successDice, targetNumber: plan.targetNumber, conditions: { ...plan.conditions },
+        } });
+        void OBR.notification.show(describeRoll(label, outcome), outcome.successful ? "SUCCESS" : "ERROR");
+      }
     } catch (error) {
       if (charged && character) {
-        if (!sent || error instanceof DicePlusStartError) {
+        if (!sent || error instanceof RollStartError) {
           try { await changeHope(character.id, 1); }
           catch { throw new Error("Wurfstart fehlgeschlagen. Die Hoffnung konnte nicht zurückgebucht werden; bitte den Wert im Bogen prüfen."); }
         } else {
@@ -205,7 +219,7 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
       }
       throw error;
     } finally { pendingRolls.current.delete(controller); }
-  }, [character, roomId]);
+  }, [character, roomId, defaultDiceProvider, providers, presentRoll]);
 
   const attackCheck = useCallback((weapon: Weapon): Promise<void> => {
     console.log("attackCheck", weapon);
@@ -214,6 +228,7 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
 
   const value = useMemo<CharacterSheetContextValue>(
     () => ({
+      defaultDiceProvider,
       character: character ?? undefined,
       error,
       retry: () => { void refetch(); },
@@ -223,7 +238,7 @@ export function CharacterSheetProvider({ children }: { children?: ReactNode }) {
       attributeCheck,
       attackCheck,
     }),
-    [character, isLoading, error, refetch, setMetadataValue, saveCurrentStats, attributeCheck, attackCheck],
+    [character, isLoading, error, refetch, setMetadataValue, saveCurrentStats, attributeCheck, attackCheck, defaultDiceProvider],
   );
 
   return (

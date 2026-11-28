@@ -83,13 +83,13 @@ const completeWithWeaponReward = (
     await next();
     await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
     await userEvent.click(
-      canvas.getByRole("button", { name: /^Schwert - Schaden/ }),
+      canvas.getByRole("button", { name: "Schwert auswählen" }),
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: /^Langschwert Kann/ }),
+      canvas.getByRole("button", { name: "Langschwert auswählen" }),
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: /^Lederwams Schutz/ }),
+      canvas.getByRole("button", { name: "Lederwams auswählen" }),
     );
     await next();
     await canvas.findByRole("heading", { name: "Anfangsbelohnung" });
@@ -121,12 +121,7 @@ const completeWithWeaponReward = (
     await next();
     await canvas.findByRole("heading", { name: "Gönner" });
     await userEvent.click(
-      canvas.getByRole("combobox", { name: "Gönner der Gruppe" }),
-    );
-    await userEvent.click(
-      within(canvasElement.ownerDocument.body).getByRole("option", {
-        name: "Bilbo Beutlin",
-      }),
+      canvas.getByRole("button", { name: "Bilbo Beutlin" }),
     );
     await userEvent.type(
       canvas.getByRole("spinbutton", { name: "Gemeinschaft ohne Gönnerbonus" }),
@@ -144,6 +139,9 @@ const completeWithWeaponReward = (
     );
     await userEvent.click(canvas.getByRole("button", { name: "abbrechen" }));
     await canvas.findByRole("heading", { name: "Gönner" });
+    await expect(
+      canvas.getByRole("button", { name: "Bilbo Beutlin" }),
+    ).toHaveAttribute("aria-pressed", "true");
     await expect(
       canvas.getByRole("spinbutton", { name: "Gemeinschaft ohne Gönnerbonus" }),
     ).toHaveValue(4);
@@ -308,7 +306,7 @@ export const ExperienceBudgetOnReturn: Story = {
     await next();
     await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
     await userEvent.click(
-      canvas.getByRole("button", { name: /^Schwert - Schaden/ }),
+      canvas.getByRole("button", { name: "Schwert auswählen" }),
     );
     await next();
     await canvas.findByRole("heading", { name: "Anfangsbelohnung" });
@@ -321,12 +319,7 @@ export const ExperienceBudgetOnReturn: Story = {
     await next();
     await canvas.findByRole("heading", { name: "Gönner" });
     await userEvent.click(
-      canvas.getByRole("combobox", { name: "Gönner der Gruppe" }),
-    );
-    await userEvent.click(
-      within(canvasElement.ownerDocument.body).getByRole("option", {
-        name: "Bilbo Beutlin",
-      }),
+      canvas.getByRole("button", { name: "Bilbo Beutlin" }),
     );
     await userEvent.type(
       canvas.getByRole("spinbutton", { name: "Gemeinschaft ohne Gönnerbonus" }),

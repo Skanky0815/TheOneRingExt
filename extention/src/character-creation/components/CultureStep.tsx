@@ -1,3 +1,4 @@
+import { SelectionIllustration } from "./SelectionIllustration";
 import { Stack, Typography } from "@mui/material";
 import { Cultures } from "../../assets/Cultuers.ts";
 import { CultureCard } from "./CultureCard.tsx";
@@ -43,6 +44,14 @@ export default function CultureStep({ onNext, onBack }: CultureStepProps) {
             key={culture.name}
             name={culture.name}
             description={culture.description}
+            illustration={
+              <SelectionIllustration
+                src={culture.image}
+                alt={culture.name}
+                fit="cover"
+              />
+            }
+            sourceBook={culture.sourceBook}
           />
         ))}
       </Stack>

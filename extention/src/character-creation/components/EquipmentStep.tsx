@@ -1,3 +1,4 @@
+import { SelectionIllustration } from "./SelectionIllustration";
 import {
   Autocomplete,
   Button,
@@ -5,11 +6,9 @@ import {
   CardActionArea,
   CardContent,
   CardHeader,
-  CardMedia,
   Chip,
   Divider,
   IconButton,
-  Skeleton,
   Stack,
   Table,
   TableBody,
@@ -171,7 +170,9 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
             <Card
               key={`${index}-weapon-card`}
               sx={{
-                width: 0.24,
+                flex: "1 1 240px",
+                minWidth: 0,
+                maxWidth: "100%",
                 border:
                   character?.sheet?.weapons?.filter(
                     (w) => w.name === weapon.name,
@@ -180,14 +181,15 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
                     : "rgba(0,0,0,0) solid 1px",
               }}
             >
-              <CardActionArea onClick={() => addWeapon(weapon)}>
+              <CardActionArea
+                aria-label={`${weapon.name} auswählen`}
+                onClick={() => addWeapon(weapon)}
+              >
                 <CardHeader
                   title={<Typography variant="h3">{weapon.name}</Typography>}
                   subheader={weapon.description ? weapon.description : "-"}
                 />
-                <CardMedia image={weapon.image}>
-                  <Skeleton variant="rectangular" width="100%" height={200} />
-                </CardMedia>
+                <SelectionIllustration src={weapon.image} alt={weapon.name} />
                 <CardContent>
                   <Stack
                     direction="row"
@@ -220,20 +222,23 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
           <Card
             key={`${index}-armor-card`}
             sx={{
-              width: 0.24,
+              flex: "1 1 240px",
+              minWidth: 0,
+              maxWidth: "100%",
               border:
                 character.sheet.armor?.name === armor.name
                   ? "#880000 solid 1px"
                   : "rgba(0,0,0,0) solid 1px",
             }}
           >
-            <CardActionArea onClick={() => addArmor(armor)}>
+            <CardActionArea
+              aria-label={`${armor.name} auswählen`}
+              onClick={() => addArmor(armor)}
+            >
               <CardHeader
                 title={<Typography variant="h3">{armor.name}</Typography>}
               />
-              <CardMedia image={armor.image}>
-                <Skeleton variant="rectangular" width="100%" height={200} />
-              </CardMedia>
+              <SelectionIllustration src={armor.image} alt={armor.name} />
               <CardContent>
                 <Stack direction="row" sx={{ justifyContent: "space-between" }}>
                   <Stack spacing={1}>
@@ -254,20 +259,23 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
           <Card
             key={`${index}-helm-card`}
             sx={{
-              width: 0.24,
+              flex: "1 1 240px",
+              minWidth: 0,
+              maxWidth: "100%",
               border:
                 character.sheet.helm?.name === helm.name
                   ? "#880000 solid 1px"
                   : "rgba(0,0,0,0) solid 1px",
             }}
           >
-            <CardActionArea onClick={() => addHelm(helm)}>
+            <CardActionArea
+              aria-label={`${helm.name} auswählen`}
+              onClick={() => addHelm(helm)}
+            >
               <CardHeader
                 title={<Typography variant="h3">{helm.name}</Typography>}
               />
-              <CardMedia image={helm.image}>
-                <Skeleton variant="rectangular" width="100%" height={200} />
-              </CardMedia>
+              <SelectionIllustration src={helm.image} alt={helm.name} />
               <CardContent>
                 <Stack
                   direction="row"
@@ -292,25 +300,28 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
       <Divider />
 
       <Typography variant="h3">Schilde</Typography>
-      <Stack direction="row" spacing={1}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
         {ALL_SHIELDS.map((shield, index) => (
           <Card
             key={`${index}-shild-card`}
             sx={{
-              flex: 1,
+              flex: "1 1 240px",
+              minWidth: 0,
+              maxWidth: "100%",
               border:
                 character.sheet.shield?.name === shield.name
                   ? "#880000 solid 1px"
                   : "rgba(0,0,0,0) solid 1px",
             }}
           >
-            <CardActionArea onClick={() => addShield(shield)}>
+            <CardActionArea
+              aria-label={`${shield.name} auswählen`}
+              onClick={() => addShield(shield)}
+            >
               <CardHeader
                 title={<Typography variant="h3">{shield.name}</Typography>}
               />
-              <CardMedia image={shield.image}>
-                <Skeleton variant="rectangular" width="100%" height={200} />
-              </CardMedia>
+              <SelectionIllustration src={shield.image} alt={shield.name} />
               <CardContent>
                 <Stack
                   direction="row"

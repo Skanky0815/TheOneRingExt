@@ -105,7 +105,7 @@ export const NumericRollBoundaries: Story = {
       },
     ]),
   render: () => (
-    <CharacterSheetProvider>
+    <CharacterSheetProvider defaultDiceProvider="dicePlus">
       <Sheet />
     </CharacterSheetProvider>
   ),
@@ -183,7 +183,7 @@ export const ResourceFieldMapping: Story = {
       },
     ]),
   render: () => (
-    <CharacterSheetProvider>
+    <CharacterSheetProvider defaultDiceProvider="dicePlus">
       <Sheet />
     </CharacterSheetProvider>
   ),

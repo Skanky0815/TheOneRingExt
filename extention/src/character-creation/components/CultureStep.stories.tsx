@@ -33,18 +33,24 @@ export const Default: StoryObj<typeof meta> = {
       canvas.getByRole("heading", { name: "Heldenhafte Kulturen" }),
     ).toBeVisible();
     await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
-    await expect(canvas.getAllByText("Noch nicht verfügbar")).toHaveLength(5);
+    await expect(canvas.getAllByText("Noch nicht verfügbar")).toHaveLength(11);
     for (const culture of PREPARED_CULTURES) {
       const heading = canvas.getByRole("heading", {
         name: culture.name,
       });
       await expect(heading).toBeVisible();
+      await expect(
+        canvas.getByRole("img", { name: culture.name }),
+      ).toBeVisible();
       await expect(canvas.getByText(culture.description)).toBeVisible();
       // Die Vorschau darf weder die Übernahme noch auswählbare Regeldaten anbieten.
       const card = within(heading.closest(".MuiCard-root") as HTMLElement);
       await expect(card.queryByRole("button")).not.toBeInTheDocument();
       await expect(card.queryByRole("tab")).not.toBeInTheDocument();
       await expect(card.getByRole("alert")).toHaveTextContent("Spielwerte");
+      if (culture.sourceBook) {
+        await expect(card.getByText(culture.sourceBook)).toBeVisible();
+      }
     }
   },
 };

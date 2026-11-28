@@ -1,0 +1,271 @@
+[
+  {
+    "id": "Buckler",
+    "subject": "a small round fist buckler, dark wood faced with a round iron boss",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a small round fist buckler, dark wood faced with a round iron boss. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-9a3a5068-aa40-41fe-9c6d-a54f6bff1810.png",
+    "asset": "illustrations/Buckler.webp"
+  },
+  {
+    "id": "Shield",
+    "subject": "a medium round wooden shield with iron rim and central boss",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a medium round wooden shield with iron rim and central boss. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-7a43eb93-cfe3-488b-b96a-5489f725a5bc.png",
+    "asset": "illustrations/Shield.webp"
+  },
+  {
+    "id": "GreatShield",
+    "subject": "a large elongated kite shield, dark wood and iron edging, visibly larger than a round shield",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a large elongated kite shield, dark wood and iron edging, visibly larger than a round shield. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-b05f09a8-8466-4db0-818c-1ec0f5bbd0ee.png",
+    "asset": "illustrations/GreatShield.webp"
+  },
+  {
+    "id": "CoatOfMail",
+    "subject": "a long knee-length chainmail coat with long sleeves, empty garment displayed naturally, no person",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a long knee-length chainmail coat with long sleeves, empty garment displayed naturally, no person. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-8772ce33-1406-48c8-98ee-89dd228c5a8e.png",
+    "asset": "illustrations/CoatOfMail.webp"
+  },
+  {
+    "id": "MailShirt",
+    "subject": "a waist-length chainmail shirt with short sleeves, empty garment displayed naturally, no person",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a waist-length chainmail shirt with short sleeves, empty garment displayed naturally, no person. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-b4b6c8ec-c71b-4936-9181-e92b577c386d.png",
+    "asset": "illustrations/MailShirt.webp"
+  },
+  {
+    "id": "LeatherCorslet",
+    "subject": "a sturdy sleeveless brown leather torso corslet extending to the hips, no metal plates, no person",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a sturdy sleeveless brown leather torso corslet extending to the hips, no metal plates, no person. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-042da1f5-35ea-4edd-8f93-a052bf19b813.png",
+    "asset": "illustrations/LeatherCorslet.webp"
+  },
+  {
+    "id": "LeatherShirt",
+    "subject": "a supple short-sleeved brown leather shirt, no metal plates, no person",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a supple short-sleeved brown leather shirt, no metal plates, no person. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-39d5a2fd-6357-4e94-8b4d-22cedf942cbb.png",
+    "asset": "illustrations/LeatherShirt.webp"
+  },
+  {
+    "id": "Bow",
+    "subject": "a compact simple wooden self bow with taut bowstring, complete object",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a compact simple wooden self bow with taut bowstring, complete object. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-4b8996a0-a43b-41d0-90b8-c34f8fe46f72.png",
+    "asset": "illustrations/Bow.webp"
+  },
+  {
+    "id": "GreatBow",
+    "subject": "a tall powerful wooden longbow with taut bowstring, long elegant limbs, complete object",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a tall powerful wooden longbow with taut bowstring, long elegant limbs, complete object. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-6035b944-3776-4def-97b0-3f6d986e055c.png",
+    "asset": "illustrations/GreatBow.webp"
+  },
+  {
+    "id": "Axe",
+    "subject": "a compact one-handed battle axe, single iron blade and short wooden shaft",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a compact one-handed battle axe, single iron blade and short wooden shaft. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-63d822e3-753b-4848-8ff3-6276d4cef6ae.png",
+    "asset": "illustrations/Axe.webp"
+  },
+  {
+    "id": "GreatAxe",
+    "subject": "a heavy two-handed battle axe with a broad single iron head and long wooden shaft",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a heavy two-handed battle axe with a broad single iron head and long wooden shaft. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-e715245f-4f43-450d-991d-ae960265be0f.png",
+    "asset": "illustrations/GreatAxe.webp"
+  },
+  {
+    "id": "LongHaftedAxe",
+    "subject": "a slender long-hafted axe, narrow single iron blade and long straight wooden haft",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a slender long-hafted axe, narrow single iron blade and long straight wooden haft. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-fb3d6f7b-4da7-4575-b1cd-c0d07845c06c.png",
+    "asset": "illustrations/LongHaftedAxe.webp"
+  },
+  {
+    "id": "Mattock",
+    "subject": "a sturdy two-handed mattock with a transverse digging blade and opposing pick on a wooden haft",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a sturdy two-handed mattock with a transverse digging blade and opposing pick on a wooden haft. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-3f673211-5d3b-4c58-b79e-7e8c3048e752.png",
+    "asset": "illustrations/Mattock.webp"
+  },
+  {
+    "id": "Dagger",
+    "subject": "a short straight double-edged iron dagger, simple crossguard and worn leather grip",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a short straight double-edged iron dagger, simple crossguard and worn leather grip. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-76a0ccb5-0004-4452-8e81-7d4ad38a7db9.png",
+    "asset": "illustrations/Dagger.webp"
+  },
+  {
+    "id": "Cudgel",
+    "subject": "a short simple rough wooden cudgel, no spikes or metal",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a short simple rough wooden cudgel, no spikes or metal. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-14426155-5536-4496-b08d-331500c14ba3.png",
+    "asset": "illustrations/Cudgel.webp"
+  },
+  {
+    "id": "Club",
+    "subject": "a heavy wooden club with a thick bulbous striking end, no spikes or metal",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a heavy wooden club with a thick bulbous striking end, no spikes or metal. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-89f6cc8a-9752-471a-ad17-87155c8b7d9f.png",
+    "asset": "illustrations/Club.webp"
+  },
+  {
+    "id": "ShortSword",
+    "subject": "a short broad double-edged iron sword with simple crossguard and short grip",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a short broad double-edged iron sword with simple crossguard and short grip. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-9edc7183-8138-4ab1-a51c-9ab43f499702.png",
+    "asset": "illustrations/ShortSword.webp"
+  },
+  {
+    "id": "Sword",
+    "subject": "a one-handed straight double-edged iron arming sword, simple crossguard and leather grip",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a one-handed straight double-edged iron arming sword, simple crossguard and leather grip. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-bbd73042-183a-4fe0-98de-df56a3a87a88.png",
+    "asset": "illustrations/Sword.webp"
+  },
+  {
+    "id": "LongSword",
+    "subject": "a long straight double-edged sword with extended hand-and-a-half grip and simple crossguard",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a long straight double-edged sword with extended hand-and-a-half grip and simple crossguard. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-6d27017d-b6c3-4658-8b86-b939bd66a558.png",
+    "asset": "illustrations/LongSword.webp"
+  },
+  {
+    "id": "ShortSpear",
+    "subject": "a short throwing spear with slender wooden shaft and small leaf-shaped iron point",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a short throwing spear with slender wooden shaft and small leaf-shaped iron point. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-3a51bd7c-b720-413d-9658-8838d69ba90b.png",
+    "asset": "illustrations/ShortSpear.webp"
+  },
+  {
+    "id": "Spear",
+    "subject": "a standard full-length spear with wooden shaft and leaf-shaped iron point",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a standard full-length spear with wooden shaft and leaf-shaped iron point. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-f0aed255-d659-4f92-91a4-6099f27d8668.png",
+    "asset": "illustrations/Spear.webp"
+  },
+  {
+    "id": "GreatSpear",
+    "subject": "an exceptionally long two-handed war spear with a large iron leaf-shaped point and long wooden shaft",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: an exceptionally long two-handed war spear with a large iron leaf-shaped point and long wooden shaft. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-4ea84278-6636-48ff-9a59-3b039c08a312.png",
+    "asset": "illustrations/GreatSpear.webp"
+  },
+  {
+    "id": "Helm",
+    "subject": "a plain rounded iron helmet with nasal guard and leather lining, no horns, no face or person",
+    "prompt": "Use case: illustration-story. Asset type: equipment selection card illustration for a Tolkien tabletop companion. Create one original hand-painted watercolor and fine ink fantasy storybook illustration. Match the supplied reference ONLY for medium, paper texture, subdued earthy pigments, soft natural light and delicate ink detail; do not depict its person or landscape. Subject: a plain rounded iron helmet with nasal guard and leather lining, no horns, no face or person. Composition: single complete object, comfortably centered with clear margins on textured ivory paper, diagonal for long weapons, 3:2 landscape. Restrained grey steel, warm worn leather and natural wood, legible silhouette at small card size. No lettering, border, labels, logos, watermark, hands, extra weapons or copied official artwork.",
+    "source": "exec-6ae247db-381d-4aec-a6d9-64e1d77ed107.png",
+    "asset": "illustrations/Helm.webp"
+  },
+  {
+    "id": "rangers-of-the-north",
+    "subject": "two watchful Dúnedain rangers in worn grey-green travelling cloaks, a woman and a man standing on a forest ridge with distant ancient northern ruins, quiet courage, waist-up pair",
+    "prompt": "Use case: illustration-story. Asset type: Tolkien tabletop companion selection card. Primary request: two watchful Dúnedain rangers in worn grey-green travelling cloaks, a woman and a man standing on a forest ridge with distant ancient northern ruins, quiet courage, waist-up pair. Match the reference image's original hand-painted watercolor and fine ink storybook medium, textured ivory paper, muted earthy pigments, soft natural light, delicate detail and quiet atmosphere. Landscape 3:2 composition with generous clear margins, readable in small cards. Original interpretation of the setting, no resemblance to film actors, no copied official art, no text, labels, border, logo or watermark. Reference image is for style only; do not reproduce Gandalf.",
+    "source": "exec-40ccda85-da5e-4199-b5f3-19cb632ff9cc.png",
+    "asset": "illustrations/rangers-of-the-north.webp"
+  },
+  {
+    "id": "bardings",
+    "subject": "two human travellers from Dale in warm russet and blue wool clothing, a woman and a man, with a stone market street and distant mountain behind them, waist-up pair",
+    "prompt": "Use case: illustration-story. Asset type: Tolkien tabletop companion selection card. Primary request: two human travellers from Dale in warm russet and blue wool clothing, a woman and a man, with a stone market street and distant mountain behind them, waist-up pair. Match the reference image's original hand-painted watercolor and fine ink storybook medium, textured ivory paper, muted earthy pigments, soft natural light, delicate detail and quiet atmosphere. Landscape 3:2 composition with generous clear margins, readable in small cards. Original interpretation of the setting, no resemblance to film actors, no copied official art, no text, labels, border, logo or watermark. Reference image is for style only; do not reproduce Gandalf.",
+    "source": "exec-6b763bd4-fdc7-4b82-81aa-e0a58bf186df.png",
+    "asset": "illustrations/bardings.webp"
+  },
+  {
+    "id": "captain",
+    "subject": "a calm human woman expedition leader in a weathered green travelling cloak, addressing two attentive companions on an old road, leadership by trust rather than fear, waist-up central figure",
+    "prompt": "Use case: illustration-story. Asset type: Tolkien tabletop companion selection card. Primary request: a calm human woman expedition leader in a weathered green travelling cloak, addressing two attentive companions on an old road, leadership by trust rather than fear, waist-up central figure. Match the reference image's original hand-painted watercolor and fine ink storybook medium, textured ivory paper, muted earthy pigments, soft natural light, delicate detail and quiet atmosphere. Landscape 3:2 composition with generous clear margins, readable in small cards. Original interpretation of the setting, no resemblance to film actors, no copied official art, no text, labels, border, logo or watermark. Reference image is for style only; do not reproduce Gandalf.",
+    "source": "exec-16f1ea52-e681-4bb4-b112-0833f90dd1f8.png",
+    "asset": "illustrations/captain.webp"
+  },
+  {
+    "id": "messenger",
+    "subject": "a determined human man travelling messenger in a grey-brown cloak carrying a closed leather message satchel, pausing on a stone bridge with a winding road behind him, waist-up figure",
+    "prompt": "Use case: illustration-story. Asset type: Tolkien tabletop companion selection card. Primary request: a determined human man travelling messenger in a grey-brown cloak carrying a closed leather message satchel, pausing on a stone bridge with a winding road behind him, waist-up figure. Match the reference image's original hand-painted watercolor and fine ink storybook medium, textured ivory paper, muted earthy pigments, soft natural light, delicate detail and quiet atmosphere. Landscape 3:2 composition with generous clear margins, readable in small cards. Original interpretation of the setting, no resemblance to film actors, no copied official art, no text, labels, border, logo or watermark. Reference image is for style only; do not reproduce Gandalf.",
+    "source": "exec-3eaee802-32df-4789-b418-0630be72f88f.png",
+    "asset": "illustrations/messenger.webp"
+  },
+  {
+    "id": "durins-folk",
+    "name": "Zwerge aus Durins Volk",
+    "subject": "two original dwarf travellers with sturdy builds, braided beards and practical grey-green cloaks, a woman and a man, one holding a small craft hammer, mountain halls and distant peaks behind them",
+    "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two original dwarf travellers with sturdy builds, braided beards and practical grey-green cloaks, a woman and a man, one holding a small craft hammer, mountain halls and distant peaks behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
+    "source": "exec-45b0a97b-caa0-42a4-a5f2-16b194e99961.png",
+    "asset": "illustrations/durins-folk.webp"
+  },
+  {
+    "id": "elves-lindon",
+    "name": "Elben aus Lindon",
+    "subject": "two original immortal elf travellers, a woman and a man, elegant simple blue-grey cloaks, peaceful silver coastal haven and autumn trees behind them",
+    "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two original immortal elf travellers, a woman and a man, elegant simple blue-grey cloaks, peaceful silver coastal haven and autumn trees behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
+    "source": "exec-d1fe1e57-8f1d-467a-919b-89a6605cf2fc.png",
+    "asset": "illustrations/elves-lindon.webp"
+  },
+  {
+    "id": "hobbits-shire",
+    "name": "Hobbits aus dem Auenland",
+    "subject": "two small-statured original adult hobbit travellers, a woman and a man with curly brown hair, earth-coloured waistcoats and a walking staff, green rolling hills and a round cottage door behind them",
+    "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two small-statured original adult hobbit travellers, a woman and a man with curly brown hair, earth-coloured waistcoats and a walking staff, green rolling hills and a round cottage door behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
+    "source": "exec-5acf3bd8-1464-43d5-9316-089c541e3e0c.png",
+    "asset": "illustrations/hobbits-shire.webp"
+  },
+  {
+    "id": "bree-folk",
+    "name": "Menschen aus Bree",
+    "subject": "two original ordinary human travellers, a woman and a man in practical brown wool clothing, friendly weathered faces, a rustic inn and small village lane behind them",
+    "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two original ordinary human travellers, a woman and a man in practical brown wool clothing, friendly weathered faces, a rustic inn and small village lane behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
+    "source": "exec-a7945748-c444-4a08-8873-8b1ef648f647.png",
+    "asset": "illustrations/bree-folk.webp"
+  },
+  {
+    "id": "beornings",
+    "name": "Beorninger",
+    "subject": "two original strong human homesteaders, a woman and a man in simple russet wool and leather travelling clothes, a honey basket, distant beehives and an Anduin valley farm behind them",
+    "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two original strong human homesteaders, a woman and a man in simple russet wool and leather travelling clothes, a honey basket, distant beehives and an Anduin valley farm behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
+    "source": "exec-6dee359a-5fb1-49a0-976b-8d1e9f248509.png",
+    "asset": "illustrations/beornings.webp"
+  },
+  {
+    "id": "elves-mirkwood",
+    "name": "Elben des Düsterwalds",
+    "subject": "two original woodland elves, a woman and a man in muted dark green travelling cloaks, quiet alert expressions, old forest with mossy trunks and a distant woodland path behind them",
+    "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two original woodland elves, a woman and a man in muted dark green travelling cloaks, quiet alert expressions, old forest with mossy trunks and a distant woodland path behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
+    "source": "exec-0ade02c7-0a79-4b54-aff4-1b9e87d72df2.png",
+    "asset": "illustrations/elves-mirkwood.webp"
+  },
+  {
+    "id": "woodmen-wilderland",
+    "name": "Waldmenschen Wilderlands",
+    "subject": "two original human forest dwellers, a woman and a man in practical weathered green-brown wool clothes, a carved walking staff and leather pack, timber homesteads at the edge of a deep forest behind them",
+    "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two original human forest dwellers, a woman and a man in practical weathered green-brown wool clothes, a carved walking staff and leather pack, timber homesteads at the edge of a deep forest behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
+    "source": "exec-a8ba1a55-700e-4428-8651-23b3df8725f4.png",
+    "asset": "illustrations/woodmen-wilderland.webp"
+  },
+  {
+    "id": "high-elves-rivendell",
+    "name": "Hochelben aus Bruchtal",
+    "subject": "two original high elf travellers, a woman and a man in flowing but practical silver and muted blue travelling clothes, wise calm faces, terraced valley refuge, a narrow stone bridge and waterfall behind them",
+    "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two original high elf travellers, a woman and a man in flowing but practical silver and muted blue travelling clothes, wise calm faces, terraced valley refuge, a narrow stone bridge and waterfall behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
+    "source": "exec-e036990f-4306-4d66-986b-236ad1711752.png",
+    "asset": "illustrations/high-elves-rivendell.webp"
+  },
+  {
+    "id": "elves-lorien",
+    "name": "Elben aus Lórien",
+    "subject": "two original elf travellers, a woman and a man in soft grey and pale green cloaks, gentle resolute faces, golden-leaved forest with distant wooden platforms among tall trees behind them",
+    "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two original elf travellers, a woman and a man in soft grey and pale green cloaks, gentle resolute faces, golden-leaved forest with distant wooden platforms among tall trees behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
+    "source": "exec-3ec8cfe4-ba99-428b-82f1-b61f00444d66.png",
+    "asset": "illustrations/elves-lorien.webp"
+  },
+  {
+    "id": "dwarves-nogrod-belegost",
+    "name": "Zwerge aus Nogrod und Belegost",
+    "subject": "two original dwarf artisan travellers, a woman and a man with braided hair, warm brown travelling coats and restrained bronze clasps, a rolled drawing and small leather tool satchel, weathered Blue Mountains stone halls behind them",
+    "prompt": "Use case: illustration-story. Asset type: culture selection card for a Tolkien tabletop companion. Subject: two original dwarf artisan travellers, a woman and a man with braided hair, warm brown travelling coats and restrained bronze clasps, a rolled drawing and small leather tool satchel, weathered Blue Mountains stone halls behind them. Style: original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied style reference, textured ivory paper, subdued earthy pigments, soft natural daylight, delicate detailed rendering legible at small sizes. Composition: landscape 3:2 waist-up pair with both faces fully visible and clear margins; quiet courage and grounded travelling atmosphere. The image is an artistic interpretation, not an official depiction. Reference image is for style only: do not reproduce Gandalf. No resemblance to film actors, no copied official art, no text, border, labels, logo or watermark.",
+    "source": "exec-025854f0-90c5-47dd-b5b9-f555f7a52f14.png",
+    "asset": "illustrations/dwarves-nogrod-belegost.webp"
+  }
+]

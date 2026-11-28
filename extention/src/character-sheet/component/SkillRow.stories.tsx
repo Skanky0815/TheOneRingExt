@@ -249,7 +249,7 @@ const requestAfterClick = async () => {
 export const HopeSpentOnce: Story = {
   beforeEach: seedOneHope,
   render: () => (
-    <CharacterSheetProvider>
+    <CharacterSheetProvider defaultDiceProvider="dicePlus">
       <PersistedSkill />
     </CharacterSheetProvider>
   ),
@@ -297,7 +297,7 @@ export const HopeSpentOnce: Story = {
 export const StartFailureRefundsHope: Story = {
   beforeEach: seedOneHope,
   render: () => (
-    <CharacterSheetProvider>
+    <CharacterSheetProvider defaultDiceProvider="dicePlus">
       <PersistedSkill />
     </CharacterSheetProvider>
   ),
@@ -329,7 +329,7 @@ export const StartFailureRefundsHope: Story = {
 export const UncertainFailureKeepsHopeSpent: Story = {
   beforeEach: seedOneHope,
   render: () => (
-    <CharacterSheetProvider>
+    <CharacterSheetProvider defaultDiceProvider="dicePlus">
       <PersistedSkill />
     </CharacterSheetProvider>
   ),

@@ -32,7 +32,7 @@ const meta = {
   title: "Charakterbogen/Probenauswertung",
   component: Probe,
   render: () => (
-    <CharacterSheetProvider>
+    <CharacterSheetProvider defaultDiceProvider="dicePlus">
       <Probe />
     </CharacterSheetProvider>
   ),

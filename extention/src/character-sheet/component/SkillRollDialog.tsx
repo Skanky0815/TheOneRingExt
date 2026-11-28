@@ -23,6 +23,8 @@ import {
 } from "@mui/material";
 import { useRef, useState } from "react";
 import type { Character, Skill } from "../context/CharacterSheetContext";
+import type { DiceProviderId } from "../roll/rollProviders";
+import type { RollTarget } from "../../libs/dicePlus";
 import {
   buildSkillRollPlan,
   defaultRollSelection,
@@ -36,13 +38,17 @@ export default function SkillRollDialog({
   targetNumber,
   onClose,
   onRoll,
+  initialProvider = "native",
 }: {
   character: Character;
   skill: Skill;
   targetNumber: number;
   onClose: () => void;
-  onRoll: (plan: SkillRollPlan) => Promise<void>;
+  onRoll: (plan: SkillRollPlan, provider: DiceProviderId, visibility: RollTarget) => Promise<void>;
+  initialProvider?: DiceProviderId;
 }) {
+  const [provider, setProvider] = useState(initialProvider);
+  const [visibility, setVisibility] = useState<RollTarget>("everyone");
   const [selection, setSelection] = useState(() =>
     defaultRollSelection(skill, character),
   );
@@ -74,7 +80,7 @@ export default function SkillRollDialog({
     setPending(true);
     setFailure(null);
     try {
-      await onRoll(plan);
+      await onRoll(plan, provider, visibility);
       onClose();
     } catch (error) {
       setFailure(
@@ -150,6 +156,16 @@ export default function SkillRollDialog({
       </DialogTitle>
       <DialogContent dividers>
         <Stack spacing={2}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+            <TextField select label="Würfelanbieter" value={provider} disabled={pending} size="small" slotProps={{ select: { native: true } }} onChange={(event) => setProvider(event.target.value as DiceProviderId)}>
+              <option value="native">Eigene 3D-Würfel</option>
+              <option value="dicePlus">DicePlus</option>
+            </TextField>
+            <TextField select label="Sichtbarkeit" value={visibility} disabled={pending} size="small" slotProps={{ select: { native: true } }} onChange={(event) => setVisibility(event.target.value as RollTarget)}>
+              <option value="everyone">Alle im Raum</option>
+              <option value="self">Nur ich</option>
+            </TextField>
+          </Stack>
           <FormControl disabled={pending}>
             <FormLabel id="roll-mode-label">Würfelmodus</FormLabel>
             <RadioGroup

@@ -3,6 +3,8 @@ import { Callings } from "../../assets/Callings.ts";
 import { CallingCard } from "./CallingCard.tsx";
 import useCreate from "../hook/useCreate.ts";
 import { StepActions } from "./StepActions.tsx";
+import { PREPARED_CALLINGS } from "../../assets/PreparedCallings";
+import { PreparedCallingCard } from "./PreparedCallingCard";
 
 interface CallingProps {
   onNext: () => void;
@@ -27,6 +29,9 @@ export const CallingStep = ({ onNext, onBack }: CallingProps) => {
               selectedCalling?.name === calling.name ? callingFavorites : []
             }
           />
+        ))}
+        {PREPARED_CALLINGS.map((calling) => (
+          <PreparedCallingCard key={calling.name} calling={calling} />
         ))}
       </Stack>
 

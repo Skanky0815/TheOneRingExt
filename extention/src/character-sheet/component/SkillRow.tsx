@@ -11,7 +11,7 @@ interface SkillRowProps {
 }
 
 export default function SkillRow({ skill, tn }: SkillRowProps) {
-  const { attributeCheck, character } = useCharacterSheet();
+  const { attributeCheck, character, defaultDiceProvider } = useCharacterSheet();
   const [open, setOpen] = useState(false);
 
   return (
@@ -22,9 +22,10 @@ export default function SkillRow({ skill, tn }: SkillRowProps) {
           character={character}
           skill={skill}
           targetNumber={tn}
+          initialProvider={defaultDiceProvider}
           onClose={() => setOpen(false)}
-          onRoll={(plan) =>
-            attributeCheck({ plan, label: skill.name }, plan.targetNumber)
+          onRoll={(plan, provider, rollTarget) =>
+            attributeCheck({ plan, provider, rollTarget, label: skill.name }, plan.targetNumber)
           }
         />
       )}

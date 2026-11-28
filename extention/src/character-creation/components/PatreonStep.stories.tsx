@@ -31,12 +31,7 @@ export const Default: StoryObj<typeof meta> = {
     await expect(canvas.getByRole("heading", { name: "Gönner" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
     await userEvent.click(
-      canvas.getByRole("combobox", { name: "Gönner der Gruppe" }),
-    );
-    await userEvent.click(
-      within(canvasElement.ownerDocument.body).getByRole("option", {
-        name: "Gandalf der Graue",
-      }),
+      canvas.getByRole("button", { name: "Gandalf der Graue" }),
     );
     await userEvent.type(
       canvas.getByRole("spinbutton", { name: "Gemeinschaft ohne Gönnerbonus" }),

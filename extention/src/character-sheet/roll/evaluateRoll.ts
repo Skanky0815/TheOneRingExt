@@ -2,6 +2,10 @@ import type { SkillRollPlan } from "./rollPlan";
 
 export type FeatFace = number | "eye" | "gandalf";
 export type TorDice = { featDice: FeatFace[]; successDice: number[] };
+export type EvaluationPlan = Pick<
+  SkillRollPlan,
+  "featDice" | "successDice" | "targetNumber" | "conditions"
+>;
 export type RollOutcome = {
   successful: boolean;
   degree: "failure" | "success" | "great" | "extraordinary";
@@ -16,7 +20,7 @@ export type RollOutcome = {
 };
 
 /** Reine TOR-Auswertung; Anbieter liefern Zahlen 1–10 oder ausdrücklich benannte Sonderseiten. */
-export function evaluateRoll(plan: SkillRollPlan, dice: TorDice): RollOutcome {
+export function evaluateRoll(plan: EvaluationPlan, dice: TorDice): RollOutcome {
   if (
     dice.featDice.length !== plan.featDice.count ||
     dice.successDice.length !== plan.successDice

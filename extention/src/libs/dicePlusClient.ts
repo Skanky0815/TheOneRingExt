@@ -1,4 +1,5 @@
 import OBR from "@owlbear-rodeo/sdk";
+import { RollStartError } from "./rollErrors";
 import {
   DICE_PLUS_CHANNELS,
   rollResultChannel,
@@ -9,7 +10,7 @@ import {
 export const DICE_PLUS_TIMEOUT_MS = 30_000;
 
 /** Die Anfrage konnte nachweislich nicht gestartet werden. */
-export class DicePlusStartError extends Error {}
+export class DicePlusStartError extends RollStartError {}
 
 /** Transport für #10; die Regelauswertung bleibt vom Würfelanbieter getrennt. */
 export async function requestDicePlusRoll(

@@ -76,6 +76,14 @@ eigenen GRW im Detail prüfen. Balins Regel ist auch auf der
 Die deutsche Bezeichnung wird hier zur Anzeige verwendet; der genaue Wortlaut der
 verwendeten deutschen Auflage bleibt offen.
 
+Die Gönnerauswahl verwendet responsive Karten mit Illustrationen, eigenen
+Hintergrundtexten und getrennten Regelhinweisen. Bilder und Texte stehen zentral
+in `assets/Patrons.ts`; Bilder werden nicht in Charakterdaten oder Sicherungen
+kopiert. Die sechs Illustrationen wurden mit Imagegen erstellt und als WebP
+optimiert. Herkunft, Motivprompts und Textgrundlage sind in
+`src/assets/img/patrons/PROVENANCE.md` dokumentiert. Fehlende oder nicht ladbare
+Bilder erhalten eine Ersatzdarstellung; alle Karten sind per Tastatur auswählbar.
+
 Im Gönnerschritt wird der gemeinsam vereinbarte Gemeinschaftsgrundwert **ohne
 Gönnerbonus** eingegeben; der gewählte Bonus wird einmalig addiert. Dieser Wert
 und der Gönner werden mit dem einzelnen Helden gespeichert. Es gibt keine zentrale
@@ -176,6 +184,40 @@ Die deutschen Einführungstexte sind eigene Kurzfassungen. Quellen:
   kurze Hintergrundcharakterisierung. Dieser Artikel beschreibt die 5e-Adaption;
   daraus werden ausschließlich Hintergrundmotive, keine Regeln übernommen.
 
+Zusätzlich sind sechs Kulturen aus Erweiterungen als Vorschau vorbereitet:
+Beorninger, Elben des Düsterwalds und Waldmenschen Wilderlands aus
+*Peoples of Wilderland*, Hochelben aus Bruchtal und Elben aus Lórien aus
+*Realms of the Three Rings* sowie Zwerge aus Nogrod und Belegost aus
+*Moria – Through the Doors of Durin*. Die Buchzuordnung steht auf den Karten.
+Auch hier fehlen die bestätigten Erstellungswerte; es werden keine Regeln oder
+Seitenzahlen aus anderen Auflagen übernommen.
+
+Weitere Quellen für die eigenen Einführungstexte:
+
+- [Peoples of Wilderland, Verlagsübersicht](https://www.freeleagueunbound.com/shop/the-one-ring/peoples-of-wilderland/)
+  und [offizielle Beorninger-Leseprobe, S. 2–3](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/396292-sample.pdf).
+- [Realms of the Three Rings, Verlagsübersicht](https://freeleaguepublishing.com/shop/the-one-ring/realms-of-the-three-rings/).
+- [Moria, Verlagsübersicht](https://freeleaguepublishing.com/shop/the-one-ring/moria-through-the-doors-of-durin/)
+  für den Abenteuerhintergrund. Die Kulturzuordnung „Zwerge aus Nogrod und
+  Belegost“ wurde vom Nutzer am eigenen Buch bestätigt; Regelwerte bleiben offen.
+
+## Vorbereitete Berufungen
+
+Zusätzlich zu Befehlshaber und Bote zeigt die Erstellung Vorschaukarten für
+Streiter (Champion, S. 44), Gelehrter (Scholar, S. 45), Schatzsucher
+(Treasure Hunter, S. 45) und Hüter (Warden, S. 46). Die eigenen Einführungstexte
+mit Fragen für die Charakteridee liegen in `src/assets/PreparedCallings.ts`.
+Die Karten sind noch nicht auswählbar. Bevorzugte Fertigkeiten, zusätzliches
+einzigartiges Merkmal und Schattenpfad müssen vor der Freischaltung am
+2e-Grundregelwerk abgeglichen werden.
+
+Die [offizielle Leseprobe](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/370267-sample.pdf)
+belegt die englischen Namen und Seiten, enthält aber die Berufungsabschnitte
+nicht. Die deutschen Bezeichnungen sind in der
+[Ringbote-Rezension zur 2. Edition](https://www.ringbote.de/rezensionen/der-eine-ring-2e-grundregelwerk)
+aufgeführt. Die neuen Kurztexte sind eigene Zusammenfassungen und Anregungen,
+keine übernommenen Regelbuchtexte; es werden keine 1e-/5e-Regeln eingetragen.
+
 ## Prüfung
 
 ```sh
@@ -213,7 +255,7 @@ Owlbear Rodeo und DicePlus muss zusätzlich im Spielraum geprüft werden.
 ## Fertigkeitsproben und Würfeldialog (#10)
 
 Ein Klick auf eine Fertigkeit öffnet die Vorschau. Erst „Würfeln“ bestätigt die
-Auswahl und startet DicePlus; Abbrechen verbraucht keine Hoffnung. Bevorzugte
+Auswahl und startet den gewählten Würfelanbieter; Abbrechen verbraucht keine Hoffnung. Bevorzugte
 Fertigkeiten und passende Gegenstände werden vorbelegt und können angepasst
 werden. Die Regeln wurden mit dem Nutzer anhand des Grundregelwerks der
 2. Edition ohne Hausregeln abgeglichen:
@@ -288,8 +330,8 @@ das ungeeignete numerische DicePlus-Pop-up. Stattdessen erhält der würfelnde
 Spieler eine TOR-Ergebnismitteilung mit Erfolgsgrad, Summe/Schwellenwert,
 Erfolgszeichen und wirksamen Sonderregeln. Der DicePlus-Verlauf enthält weiterhin
 den ausdrücklich als Rohwurf beschrifteten Wurf und dessen numerische Rohsumme.
-Die Erweiterung ändert diesen externen Verlauf nicht und verbreitet die eigene
-Ergebnismitteilung derzeit nicht an andere Spieler.
+Die Erweiterung ändert diesen externen Verlauf nicht. Die eigene öffentliche
+TOR-Ergebnisanzeige wird unabhängig davon im Raum geteilt (siehe #9).
 
 Die Stories unter `Charakterbogen/Probenauswertung` prüfen den echten Kontext
 mit simulierten vollständigen DicePlus-Antworten. Ein zusätzlicher Test mit
@@ -313,3 +355,50 @@ GitHub Pages. Die vollständige Anleitung steht in der
 
 Der PR-Workflow prüft Lint, Unit-, IndexedDB- und Storybook-Tests, den Pages-Build
 mit Pfadprüfung sowie den Storybook-Build. Er veröffentlicht nichts.
+
+## Eigene Würfel (#9)
+
+Standard sind eigene Würfel ohne zusätzliche Erweiterung oder Backend. DicePlus
+bleibt im Probendialog wählbar. Auch die zufällige Attributreihe bei der
+Charaktererstellung nutzt einen eigenen W6. `crypto.getRandomValues` mit Rejection
+Sampling erzeugt jede Seite genau einmal; dieselben Werte werden ausgewertet und
+angezeigt. Fehlende sichere Zufallszahlen führen zu einem sichtbaren Startfehler.
+
+Die animierte Ansicht projiziert Würfelkörper (W6 und W12) auf Canvas. Die
+Drehbewegung stellt das bereits ermittelte Ergebnis dar; sie ist keine physikalische
+Simulation. Heldenwürfel zeigen Auge/Gandalf, Erfolgswürfel das Erfolgszeichen.
+Verworfene Würfel und erschöpfte Ergebnisse bleiben nachvollziehbar. Textwerte
+funktionieren auch ohne Canvas; Animationen lassen sich abschalten und beachten
+„Bewegung reduzieren“. Timer, Animationen und Raum-Abonnements werden aufgeräumt.
+
+Öffentliche Würfe übertragen einen versionierten Schnappschuss aus Würfelplan und
+Einzelwerten über Owlbear Broadcast an andere Clients im Raum. Empfänger validieren
+Raum, Version, Würfelzahl und Seitenwerte und würfeln oder buchen keine Kosten
+erneut. Die letzten 200 IDs werden zur Duplikaterkennung gehalten. Private Würfe
+bleiben lokal. Eine technische Obergrenze von 100 Erfolgswürfeln verhindert
+übermäßige Pakete und Darstellung; das ist keine Spielregel. Broadcastfehler lassen
+den gültigen lokalen Wurf bestehen und zeigen eine Warnung. Es gibt keinen
+persistenten Verlauf und keine kryptografische Betrugssicherung. Die APIs und
+Grenzen folgen der [Owlbear-Broadcast-Dokumentation](https://docs.owlbear.rodeo/extensions/apis/broadcast/).
+
+Automatisierte Chromium-Tests prüfen Darstellung, Weiterleitung, Duplikate,
+private Würfe, Fehler, reduzierte Bewegung und Textfallback mit isolierten Mocks.
+Ein echter Test mit zwei Spielern in Owlbear und dem optionalen DicePlus steht
+noch aus. Angriffe und Schutzwürfe sind weiterhin gesondert zu implementieren.
+
+## Illustrationen (#21)
+
+Die Auswahlkarten verwenden 37 neue Aquarell-/Tuscheillustrationen im Stil der
+Gönnerbilder: 23 Ausrüstungsteile, zwölf Kulturen und zwei Berufungen. Optimierte
+WebP-Dateien liegen unter `src/assets/img/illustrations/`; Herkunft, Inventar und
+Prompts stehen dort in `PROVENANCE.md` bzw. `../illustration-manifest.json`.
+`REVIEW.html` zeigt die vollständige neue Serie. Die 24 ersetzten PNG-Dateien
+sind entfernt; die Anwendung und Storybook verwenden die neuen WebP-Dateien.
+
+Ausrüstungsbilder werden vollständig eingepasst, Personenmotive füllen die
+Bildfläche. Alle haben Alternativtexte, verzögertes Laden und eine sichtbare
+Ersatzdarstellung bei fehlendem/defektem Bild. Berufungsbilder sind reine
+Darstellungsdaten; Charaktere und JSON-Sicherungen behalten ihr Format. Die
+Bardinger werden durch das neue Bild nicht freigeschaltet. Logo, Icons und
+nutzerseitige Porträts bleiben separate Aufgaben. Storybook enthält unter
+`Charaktererstellung/Illustrationen` die gesamte Serie und Fehlerfälle.

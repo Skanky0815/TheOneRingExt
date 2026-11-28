@@ -1,3 +1,4 @@
+import { Box } from "@mui/material";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, within } from "storybook/test";
 import { EquipmentStep } from "./EquipmentStep";
@@ -31,5 +32,26 @@ export const Default: StoryObj<typeof meta> = {
     await expect(
       canvas.getByRole("heading", { name: "Anfängliche Ausrüstung" }),
     ).toBeVisible();
+  },
+};
+
+export const Narrow: StoryObj<typeof meta> = {
+  render: (args) => (
+    <Box sx={{ width: 320, maxWidth: "100%" }}>
+      <EquipmentStep {...args} />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Schwert auswählen" }),
+    ).toBeVisible();
+    const images = canvas.getAllByRole("img");
+    for (const image of images) {
+      await expect(image.getBoundingClientRect().width).toBeLessThanOrEqual(
+        320,
+      );
+      await expect(image.getBoundingClientRect().width).toBeGreaterThan(200);
+    }
   },
 };

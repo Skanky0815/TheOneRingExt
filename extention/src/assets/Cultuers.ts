@@ -1,4 +1,5 @@
-import RangeOfTheNorthImage from "../assets/rangers-of-the-north.png";
+import BardingsImage from "./img/illustrations/bardings.webp";
+import RangeOfTheNorthImage from "./img/illustrations/rangers-of-the-north.webp";
 import { CombatCapabilities } from "./CombatCapabilities.ts";
 import type { HeartSkills, StrengthSkills, WitsSkills } from "./Skills.ts";
 import {
@@ -79,7 +80,7 @@ const Bardings: Culture = {
   name: "Bardinger",
   description:
     "Die Bardinger sind Nordmenschen edler Herkunft, die weit im Osten aus dem Wilderland stammen. Nachdem der Drache Smaug erschlagen worden war, bauten sie ihre Stadt Thal aus der Asche wieder auf und erzielten neuerlichen Reichtum durch den Handel mit den benachbarten Königreichen der Elben und Zwerge. Jedes Jahr erreichen Kaufleute der Bardinger neue weit entfernte Länder, da sie über ihre Grenzen hinausblicken, um ihre Handelswege und ihren Einfluss zu erweitern. Gelegentlich folgen Krieger in ihrem Fahrwasser in der Hoffnung, ihr Geschick im Angesicht würdiger Widersacher zu beweisen, beflügelt durch ihren König, der den Drachen tötete.",
-  image: "",
+  image: BardingsImage,
   culturalBlessing: [],
   standardOfLiving: "Wohlhabend",
   attributeTables: [

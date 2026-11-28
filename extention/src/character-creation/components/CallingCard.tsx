@@ -1,3 +1,5 @@
+import { SelectionIllustration } from "./SelectionIllustration";
+import { CALLING_ILLUSTRATIONS } from "../../assets/illustrations";
 import {
   Card,
   CardActionArea,
@@ -60,6 +62,7 @@ export const CallingCard = ({
     <Card
       sx={{
         width: 400,
+        maxWidth: "100%",
         position: "relative",
         border: selected ? "#880000 solid 1px" : "rgba(0,0,0,0) solid 1px",
       }}
@@ -70,6 +73,11 @@ export const CallingCard = ({
         sx={{ opacity: isComplete ? 1 : 0.6 }}
         onClick={() => onSelect(calling, selectedFavoriteSkill)}
       >
+        <SelectionIllustration
+          src={CALLING_ILLUSTRATIONS[calling.name]}
+          alt={calling.name}
+          fit="cover"
+        />
         <CardContent>
           <Typography variant="h2" sx={{ marginBottom: 1 }}>
             {calling.name}

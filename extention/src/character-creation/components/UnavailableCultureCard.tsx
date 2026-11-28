@@ -6,11 +6,13 @@ export function UnavailableCultureCard({
   description,
   illustration,
   problems,
+  sourceBook,
 }: {
   name: string;
   description: string;
   illustration?: ReactNode;
   problems?: string[];
+  sourceBook?: string;
 }) {
   return (
     <Card sx={{ maxWidth: 400 }}>
@@ -20,6 +22,11 @@ export function UnavailableCultureCard({
           {name}
         </Typography>
         <Chip label="Noch nicht verfügbar" size="small" sx={{ mb: 1 }} />
+        {sourceBook && (
+          <Typography variant="body2" sx={{ mb: 1 }}>
+            {sourceBook}
+          </Typography>
+        )}
         <Typography sx={{ mb: 2 }}>{description}</Typography>
         <Alert severity="info">
           {problems

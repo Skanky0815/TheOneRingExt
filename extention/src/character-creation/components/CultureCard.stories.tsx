@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { Cultures, type Culture } from "../../assets/Cultuers";
 import { CultureCard } from "./CultureCard";
 import { culture } from "../../storybook/fixtures";
@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Kulturkarte mit Beschreibung und Reitern für Attribute, abgeleitete Werte, Fertigkeiten, Kampffähigkeiten und Merkmale. Die Karte lässt sich erst übernehmen, wenn ihre Auswahlbedingungen erfüllt sind. Die Story verwendet die hinterlegten Waldläufer-Daten; der Würfelknopf benötigt eine DicePlus-Antwort und wird hier nicht simuliert.",
+          "Kulturkarte mit Beschreibung und Reitern für Attribute, abgeleitete Werte, Fertigkeiten, Kampffähigkeiten und Merkmale. Die Karte lässt sich erst übernehmen, wenn ihre Auswahlbedingungen erfüllt sind. Die Story verwendet die hinterlegten Waldläufer-Daten; der Würfelknopf wählt die Attributreihe mit einem eigenen W6 ohne DicePlus.",
       },
     },
   },
@@ -84,5 +84,19 @@ export const MissingSections: StoryObj<typeof meta> = {
       "Abgeleitete Werte",
     );
     await expect(canvas.queryByRole("tab")).not.toBeInTheDocument();
+  },
+};
+
+export const NativeAttributeRoll: StoryObj<typeof meta> = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Attributreihe auswürfeln" }),
+    );
+    const selected = canvas
+      .getAllByRole("checkbox")
+      .filter((input) => (input as HTMLInputElement).checked);
+    await expect(selected).toHaveLength(1);
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
 };

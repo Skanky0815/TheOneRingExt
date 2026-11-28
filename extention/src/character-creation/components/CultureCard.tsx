@@ -1,7 +1,9 @@
-import { UnavailableCultureCard } from "./UnavailableCultureCard";
+import { SelectionIllustration } from "./SelectionIllustration";
 import type { CultureChoices } from "../helper/creationSources";
 import { cultureProblems } from "../helper/validateCulture";
+import { UnavailableCultureCard } from "./UnavailableCultureCard";
 import {
+  Alert,
   Card,
   FormControl,
   FormControlLabel,
@@ -10,7 +12,6 @@ import {
   RadioGroup,
   CardActionArea,
   CardContent,
-  CardMedia,
   Checkbox,
   Chip,
   Divider,
@@ -29,15 +30,8 @@ import {
 } from "@mui/material";
 import type { Attribute, Culture } from "../../assets/Cultuers.ts";
 import { Fragment, useState } from "react";
-import OBR from "@owlbear-rodeo/sdk";
-import { ID } from "../../App.tsx";
 import { Casino as DiceIcon } from "@mui/icons-material";
-import {
-  DICE_PLUS_CHANNELS,
-  rollResultChannel,
-  type RollRequest,
-  type RollResult,
-} from "../../libs/dicePlus.ts";
+import { randomFace } from "../../character-sheet/roll/nativeDice";
 import { CombatCapabilities } from "../../assets/CombatCapabilities.ts";
 import type { CombatCapability } from "../../character-sheet/context/CharacterSheetContext.tsx";
 import {
@@ -65,6 +59,9 @@ export function CultureCard(props: CultureCardProps) {
       <UnavailableCultureCard
         name={props.culture.name}
         description={props.culture.description}
+        illustration={
+          <SelectionIllustration src={props.culture.image} alt={props.culture.name} fit="cover" />
+        }
         problems={problems}
       />
     );
@@ -85,8 +82,7 @@ function AvailableCultureCard({
   const [selectedAttributeRow, setSelectedAttributeRow] = useState<
     number | undefined
   >(initialChoices?.attributeRow);
-  const [selectedAttributeRowLoading, setSelectedAttributeRowLoading] =
-    useState(false);
+  const [rollError, setRollError] = useState<string | null>(null);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(
     () => initialChoices?.features ?? [],
   );
@@ -109,44 +105,14 @@ function AvailableCultureCard({
   };
 
   const handleRandomSkill = () => {
-    setSelectedAttributeRowLoading(true);
-    const rollId = `roll_${Date.now()}_${Math.random()
-      .toString(36)
-      .substring(2, 9)}`;
-
-    const request: RollRequest = {
-      rollId,
-      playerId: OBR.player.id,
-      playerName: "Charaktererstellung",
-      rollTarget: "self",
-      diceNotation: "1d6",
-      showResults: true,
-      timestamp: Date.now(),
-      source: ID,
-    };
-
-    OBR.broadcast
-      .sendMessage(DICE_PLUS_CHANNELS.rollRequest, request, {
-        destination: "LOCAL",
-      })
-      .then(() => {
-        const unsubscribe = OBR.broadcast.onMessage(
-          rollResultChannel(ID),
-          (message) => {
-            const data = message.data as RollResult;
-
-            if (data.rollId === rollId) {
-              const skillIndex = data.result.totalValue - 1;
-
-              setSelectedAttributeRow(
-                skillIndex < 0 ? 0 : skillIndex > 5 ? 5 : skillIndex,
-              );
-              setSelectedAttributeRowLoading(false);
-              unsubscribe();
-            }
-          },
-        );
-      });
+    try {
+      setSelectedAttributeRow(randomFace(6) - 1);
+      setRollError(null);
+    } catch {
+      setRollError(
+        "Die Attributreihe konnte nicht ausgewürfelt werden. Bitte erneut versuchen oder manuell auswählen.",
+      );
+    }
   };
 
   const handleCombatProficiencySelection = (
@@ -245,7 +211,11 @@ function AvailableCultureCard({
           )
         }
       >
-        <CardMedia sx={{ height: 200 }} image={culture.image} />
+        <SelectionIllustration
+          src={culture.image}
+          alt={culture.name}
+          fit="cover"
+        />
         <CardContent>
           <Typography variant="h2" sx={{ marginBottom: 1 }}>
             {culture.name}
@@ -269,6 +239,7 @@ function AvailableCultureCard({
         </Tabs>
         {tab === 0 && (
           <Stack spacing={1}>
+            {rollError && <Alert severity="error">{rollError}</Alert>}
             <TableContainer>
               <Table size="small">
                 <TableHead>
@@ -278,7 +249,7 @@ function AvailableCultureCard({
                         <IconButton
                           onClick={handleRandomSkill}
                           color="primary"
-                          loading={selectedAttributeRowLoading}
+                          aria-label="Attributreihe auswürfeln"
                         >
                           <DiceIcon />
                         </IconButton>

@@ -1,8 +1,9 @@
-import { Alert, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Stack, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { StepActions } from "./StepActions.tsx";
 import useCreate from "../hook/useCreate";
 import { findPatron, PATRONS, startingFellowship } from "../../assets/Patrons";
+import PatronCard from "./PatronCard";
 
 interface PatreonStepProps {
   onNext: () => void;
@@ -31,18 +32,25 @@ export const PatreonStep = ({ onNext, onBack }: PatreonStepProps) => {
         Übernimm den gemeinsam gewählten Gönner und Gemeinschaftsgrundwert
         deiner Gruppe. Die Auswahl wird lokal in diesem Helden gespeichert.
       </Typography>
-      <TextField
-        select
-        label="Gönner der Gruppe"
-        value={id}
-        onChange={(event) => setId(event.target.value)}
+      <Box
+        role="group"
+        aria-label="Gönner der Gruppe"
+        sx={{
+          display: "grid",
+          gridTemplateColumns:
+            "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+          gap: 2,
+        }}
       >
         {PATRONS.map((option) => (
-          <MenuItem key={option.id} value={option.id}>
-            {option.name}
-          </MenuItem>
+          <PatronCard
+            key={option.id}
+            patron={option}
+            selected={option.id === id}
+            onSelect={setId}
+          />
         ))}
-      </TextField>
+      </Box>
       <TextField
         label="Gemeinschaft ohne Gönnerbonus"
         type="number"

@@ -40,6 +40,21 @@ export const withPreparedCreation: Decorator = function PreparedCreation(
   const [reward, setReward] =
     useState<NonNullable<CreationState>["selectedReward"]>(null);
   const value: CreationState = {
+    experienceBase: {
+      skills: Object.fromEntries(
+        [
+          ...example.sheet.skills.strength,
+          ...example.sheet.skills.heart,
+          ...example.sheet.skills.wits,
+        ].map(({ name, value }) => [name, value]),
+      ),
+      combatCapabilities: Object.fromEntries(
+        example.sheet.combatCapabilities.map(({ name, value }) => [
+          name,
+          value,
+        ]),
+      ),
+    },
     character,
     selectedCulture: culture,
     selectedCalling: calling,

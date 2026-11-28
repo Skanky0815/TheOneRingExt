@@ -31,7 +31,8 @@ export const PreviousExperienceStep = ({
   onNext,
   onBack,
 }: PreviousExperienceStepProps) => {
-  const { character, setSkillValue, setCombatCapabilities } = useCreate();
+  const { character, experienceBase, setSkillValue, setCombatCapabilities } =
+    useCreate();
   const [combatCapabilityTooltip, setCombatCapabilityTooltip] = useState<
     string | undefined
   >();
@@ -42,19 +43,9 @@ export const PreviousExperienceStep = ({
     ...character.sheet.skills.wits,
   ];
 
-  // Start-/Basiswerte (z. B. aus der Kultur) einmalig festhalten – diese Punkte
-  // dürfen nicht ausgegeben/zurückgenommen werden.
-  const [baseValues] = useState<Record<string, number>>(() =>
-    Object.fromEntries(allSkills.map(({ name, value }) => [name, value])),
-  );
-  const [baseCombatCapabilities] = useState<Record<string, number>>(() =>
-    Object.fromEntries(
-      character.sheet.combatCapabilities.map(({ name, value }) => [
-        name,
-        value,
-      ]),
-    ),
-  );
+  // Gegen die ursprüngliche Kulturwahl rechnen, auch nach erneuter Navigation.
+  const baseValues = experienceBase.skills;
+  const baseCombatCapabilities = experienceBase.combatCapabilities;
 
   // Arbeitswerte dieses Schritts. Sie werden erst beim Klick auf "Weiter"
   // in den Charakter übernommen.
@@ -138,6 +129,7 @@ export const PreviousExperienceStep = ({
   };
 
   const handleNext = () => {
+    if (points !== 0) return;
     // Erst jetzt die ausgewählten Werte im Charakter speichern.
     allSkills.forEach((skill) => {
       if (draftValues[skill.name] !== skill.value) {
@@ -223,17 +215,16 @@ export const PreviousExperienceStep = ({
           <Box sx={{ width: 0.32, marginTop: 2 }}>
             {character.sheet.combatCapabilities.map((combatCapability) => {
               const handleMouseEnter = (hoverValue: number) => {
-                if (hoverValue <= combatCapability.value) {
+                const current =
+                  draftCombatCapabilities[combatCapability.name] ?? 0;
+                if (hoverValue <= current) {
                   setCombatCapabilityTooltip(undefined);
                   return;
                 }
 
-                const cost = combatCapabilityCost(
-                  combatCapability.value,
-                  hoverValue,
-                );
+                const cost = combatCapabilityCost(current, hoverValue);
                 setCombatCapabilityTooltip(
-                  `Kosten für die Steigerung von ${combatCapability.value} auf ${hoverValue}: ${cost} Punkte`,
+                  `Kosten für die Steigerung von ${current} auf ${hoverValue}: ${cost} Punkte`,
                 );
               };
 
@@ -262,7 +253,9 @@ export const PreviousExperienceStep = ({
                         value={
                           draftCombatCapabilities[combatCapability.name] ?? 0
                         }
-                        baseValue={combatCapability.value}
+                        baseValue={
+                          baseCombatCapabilities[combatCapability.name] ?? 0
+                        }
                         onChange={(value) =>
                           handleCombatCapabilityChange(combatCapability, value)
                         }
@@ -280,7 +273,7 @@ export const PreviousExperienceStep = ({
       <StepActions
         onNext={handleNext}
         onBack={onBack}
-        nextDisabled={points > 0}
+        nextDisabled={points !== 0}
       />
     </Stack>
   );

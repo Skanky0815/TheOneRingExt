@@ -25,6 +25,10 @@ import type { Reward } from "../../assets/Rewards.ts";
 import updateWeapon from "../helper/updateWeapon.ts";
 
 interface CreateContextValue {
+  experienceBase: {
+    skills: Record<string, number>;
+    combatCapabilities: Record<string, number>;
+  };
   selectedCulture: Culture | null;
   addCulture: (
     culture: Culture,
@@ -55,6 +59,10 @@ interface CreateContextValue {
 const CreateContext = createContext<CreateContextValue | undefined>(undefined);
 
 export function CreateContextProvider({ children }: { children?: ReactNode }) {
+  // Die kulturellen Startwerte überleben das Aus-/Einblenden des Erfahrungsschritts.
+  const [experienceBase, setExperienceBase] = useState<
+    CreateContextValue["experienceBase"]
+  >({ skills: {}, combatCapabilities: {} });
   const [selectedCulture, setSelectedCulture] = useState<Culture | null>(null);
   const [selectedCalling, setSelectedCalling] = useState<Calling | null>(null);
   const [selectedReward, setSelectedReward] = useState<{
@@ -156,6 +164,18 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
       selectedFeatures: string[],
       selectedCombatCapabilities: CombatCapability[],
     ) => {
+      setExperienceBase({
+        skills: Object.fromEntries(
+          [
+            ...culture.skills.strength,
+            ...culture.skills.heart,
+            ...culture.skills.wits,
+          ].map(({ name, value }) => [name, value]),
+        ),
+        combatCapabilities: Object.fromEntries(
+          selectedCombatCapabilities.map(({ name, value }) => [name, value]),
+        ),
+      });
       setCharacter((prev) => ({
         ...prev,
         sheet: {
@@ -200,9 +220,7 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
                 (c) => c.name === capability.name,
               );
 
-              return selected
-                ? { ...capability, value: selected.value }
-                : capability;
+              return { ...capability, value: selected?.value ?? 0 };
             },
           ),
         },
@@ -486,6 +504,7 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
   return (
     <CreateContext.Provider
       value={{
+        experienceBase,
         selectedCulture,
         addCulture,
         selectedCalling,

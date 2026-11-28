@@ -8,7 +8,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Verteilt die im aktuellen Erstellungsablauf vorgesehenen Erfahrungspunkte auf Fertigkeiten und Kampffähigkeiten. Basiswerte bleiben gesperrt, die verbleibenden Punkte werden angezeigt. Änderungen werden erst mit „weiter“ in den Erstellungskontext übernommen. Die Story startet mit vorbereiteten Charakterdaten.",
+          "Verteilt die im aktuellen Erstellungsablauf vorgesehenen Erfahrungspunkte auf Fertigkeiten und Kampffähigkeiten. Basiswerte bleiben gesperrt, die verbleibenden Punkte werden angezeigt. Änderungen werden erst mit „weiter“ in den Erstellungskontext übernommen. Nach dem Zurückgehen gelten weiterhin die ursprünglichen kulturellen Basiswerte; bereits ausgegebene Punkte werden nicht erneut gewährt. Die Story startet mit vorbereiteten Charakterdaten.",
       },
     },
   },

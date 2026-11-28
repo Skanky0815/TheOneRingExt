@@ -101,3 +101,130 @@ export const Complete: Story = {
     );
   },
 };
+
+export const ExperienceBudgetOnReturn: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Regressionstest für Issue #2: Verteilt zehn Punkte auf Fertigkeiten und Kampffähigkeiten, geht zweimal von der Ausrüstung zurück und prüft das unveränderte Budget. Erworbene Punkte bleiben rücknehmbar; Steigerungen ohne Budget werden abgewiesen.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const next = async () => {
+      await waitFor(() =>
+        expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(
+          1,
+        ),
+      );
+      await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+    };
+    const rating = (name: string, value: number) =>
+      within(canvas.getByText(name, { exact: true }).parentElement!).getByRole(
+        "radio",
+        {
+          name:
+            value === 0 ? "Empty" : `${value} Star${value === 1 ? "" : "s"}`,
+        },
+      );
+    const chooseRating = async (name: string, value: number) => {
+      rating(name, value).focus();
+      await userEvent.keyboard("[Space]");
+    };
+    const expectPoints = async (points: number) => {
+      await expect(
+        canvas.getByRole("heading", { name: `${points} / 10 Punkte übrig` }),
+      ).toBeVisible();
+    };
+    await selectCulture(canvasElement);
+    await next();
+    await canvas.findByRole("heading", { name: "Berufungen" });
+    await selectCalling(canvasElement);
+    await next();
+    await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
+    await waitFor(() =>
+      expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(1),
+    );
+    const skills = [
+      ...culture.skills.strength,
+      ...culture.skills.heart,
+      ...culture.skills.wits,
+    ]
+      .filter((skill) => skill.value === 0)
+      .slice(0, 3);
+    const combat = "Bögen";
+    await chooseRating(skills[0].name, 3); // 6 Punkte
+    await chooseRating(skills[1].name, 1); // 1 Punkt
+    await chooseRating(skills[2].name, 1); // 1 Punkt
+    await chooseRating(combat, 1); // 2 Punkte
+    await expectPoints(0);
+    for (let visit = 0; visit < 2; visit++) {
+      await next();
+      await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
+      await waitFor(() =>
+        expect(
+          canvas.getAllByRole("button", { name: "abbrechen" }),
+        ).toHaveLength(1),
+      );
+      await userEvent.click(canvas.getByRole("button", { name: "abbrechen" }));
+      await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
+      await waitFor(() =>
+        expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(
+          1,
+        ),
+      );
+      await expectPoints(0);
+      await expect(rating(skills[0].name, 3)).toBeChecked();
+      await expect(rating(combat, 1)).toBeChecked();
+      // Ohne Budget dürfen weder Fertigkeiten noch Kampffähigkeiten steigen.
+      await chooseRating(skills[0].name, 4);
+      await expect(rating(skills[0].name, 3)).toBeChecked();
+      await chooseRating(combat, 2);
+      await expect(rating(combat, 1)).toBeChecked();
+      await expectPoints(0);
+      // Erworbene Punkte bleiben rücknehmbar und können neu verteilt werden.
+      await chooseRating(skills[0].name, 2);
+      await expectPoints(3);
+      await expect(
+        canvas.getByRole("button", { name: "weiter" }),
+      ).toBeDisabled();
+      await chooseRating(skills[0].name, 3);
+      await expectPoints(0);
+      await chooseRating(combat, 0);
+      await expectPoints(2);
+      await chooseRating(combat, 1);
+      await expectPoints(0);
+    }
+    await next();
+    await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
+    await next();
+    await canvas.findByRole("heading", { name: "Anfangsbelohnung" });
+    await next();
+    await canvas.findByRole("heading", { name: "Gönner" });
+    await next();
+    await userEvent.type(
+      await canvas.findByRole("textbox", { name: "Name" }),
+      "Alaric",
+    );
+    await next();
+    await waitFor(() =>
+      expect(
+        requests.find((request) => request.method === "post")?.data,
+      ).toMatchObject({
+        sheet: {
+          skills: {
+            strength: expect.arrayContaining([
+              expect.objectContaining({ name: skills[0].name, value: 3 }),
+              expect.objectContaining({ name: skills[1].name, value: 1 }),
+            ]),
+          },
+          combatCapabilities: expect.arrayContaining([
+            { name: combat, value: 1 },
+          ]),
+        },
+      }),
+    );
+  },
+};

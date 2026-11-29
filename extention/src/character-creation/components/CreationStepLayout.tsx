@@ -94,10 +94,7 @@ export function CreationStepLayout({
       <Box
         sx={{
           flexShrink: 0,
-          borderTop: 1,
-          borderColor: "divider",
           py: 1,
-          bgcolor: "background.paper",
         }}
       >
         {actions}

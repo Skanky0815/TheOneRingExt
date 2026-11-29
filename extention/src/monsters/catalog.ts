@@ -4,10 +4,12 @@ import guardAmbience from "../assets/img/monsters/orc-guard-ambience.webp";
 import chiefAmbience from "../assets/img/monsters/orc-chieftain-ambience.webp";
 import bodyguardAmbience from "../assets/img/monsters/great-orc-bodyguard-ambience.webp";
 import greatChiefAmbience from "../assets/img/monsters/great-orc-chieftain-ambience.webp";
+import { TROLLS } from "./trolls";
 
 export interface Monster {
   id: string;
   name: string;
+  type: string;
   description: string;
   token: string;
   ambience: string;
@@ -72,6 +74,7 @@ const token = (id: string) =>
 export const GOBLIN_ARCHER: Monster = {
   id: "goblin-archer",
   name: "Bilwiss-Bogenschütze",
+  type: "Ork",
   description:
     "Ein schmaler Bilwiss beobachtet den Weg aus sicherer Deckung. Seine wachen Augen finden auch im Halbdunkel ein Ziel, während er mit ruhiger Hand den nächsten Pfeil vorbereitet.",
   token: token("goblin-archer"),
@@ -105,6 +108,7 @@ export const GOBLIN_ARCHER: Monster = {
 export const ORC_SOLDIER: Monster = {
   id: "orc-soldier",
   name: "Ork-Soldat",
+  type: "Ork",
   description:
     "Ein streitsüchtiger Orkkrieger mit grober Ausrüstung und gebogener Klinge. Unter einem gefürchteten Anführer wird aus seinem ungeordneten Haufen eine gefährliche Kampftruppe.",
   token: token("orc-soldier"),
@@ -130,6 +134,7 @@ export const ORC_SOLDIER: Monster = {
 export const ORC_GUARD: Monster = {
   id: "orc-guard",
   name: "Ork-Wächter",
+  type: "Ork",
   description:
     "Ein schwer gerüsteter Ork hält den Zugang besetzt. Hinter seinem kräftigen Schild wartet er auf den ersten unvorsichtigen Schritt eines Eindringlings.",
   token: token("orc-guard"),
@@ -156,6 +161,7 @@ export const ORC_GUARD: Monster = {
 export const ORC_CHIEFTAIN: Monster = {
   id: "orc-chieftain",
   name: "Ork-Häuptling",
+  type: "Ork",
   description:
     "Narben und erbeutete Rüstung zeichnen diesen erfahrenen Anführer aus. Ein drohender Blick genügt, um seine streitenden Gefolgsleute wieder auf den gemeinsamen Feind zu lenken.",
   token: token("orc-chieftain"),
@@ -190,6 +196,7 @@ export const ORC_CHIEFTAIN: Monster = {
 export const GREAT_ORC_BODYGUARD: Monster = {
   id: "great-orc-bodyguard",
   name: "Großer Ork-Leibwächter",
+  type: "Ork",
   description:
     "Ein hochgewachsener Krieger bewacht schweigend den Weg zu seinem Herrn. Seine schwere Rüstung ist von alten Kämpfen gezeichnet; bei jedem seiner langen Schritte klirren die Eisenringe seines Kettenhemds.",
   token: token("great-orc-bodyguard"),
@@ -223,6 +230,7 @@ export const GREAT_ORC_BODYGUARD: Monster = {
 export const GREAT_ORC_CHIEFTAIN: Monster = {
   id: "great-orc-chieftain",
   name: "Großer Ork-Häuptling",
+  type: "Ork",
   description:
     "Ein hochgewachsener Ork mustert seine Umgebung mit kalter Berechnung. Seine zerschlagene Eisenrüstung und die schwere Klinge lassen keinen Zweifel daran, wie er seinen Anspruch auf die Führung durchgesetzt hat.",
   token: token("great-orc-chieftain"),
@@ -266,6 +274,7 @@ export const MONSTERS: readonly Monster[] = [
   ORC_CHIEFTAIN,
   GREAT_ORC_BODYGUARD,
   GREAT_ORC_CHIEFTAIN,
+  ...TROLLS,
 ];
 export function findMonster(id: unknown): Monster | undefined {
   return typeof id === "string"

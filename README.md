@@ -46,9 +46,9 @@ einmalige Verknüpfung mit einem Owlbear-Bild erforderlich.
 
 ## Aktueller Stand
 
-- **Monster:** Sechs Ork-Profile mit eigenen Tokens, Ambientebildern und Infoansicht; die Spielleitung
-  kann mehrere Exemplare platzieren und Werte/Fähigkeiten einsehen. Spieler sehen
-  Bild und Beschreibung. Noch keine automatische Kampf- oder Schadensabwicklung.
+- **Monster:** Sechs Ork- und vier Troll-Profile mit eigenen Tokens, Ambientebildern und Infoansicht; die Spielleitung
+  kann die Monsterliste öffnen, mehrere Exemplare platzieren und Werte/Fähigkeiten einsehen.
+  Spieler sehen Bild und Beschreibung über die Info am Token. Noch keine automatische Kampf- oder Schadensabwicklung.
   [Ablauf und Grenzen](extention/src/monsters/README.md).
 - **Charaktererstellung:** Schrittweiser Ablauf mit Kultur, Berufung,
   Erfahrungspunkten, Ausrüstung, Anfangsbelohnung und Namen.

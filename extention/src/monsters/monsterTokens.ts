@@ -64,6 +64,7 @@ async function place(monster: Monster, room: string, player: string) {
       x: width / 2,
       y: height / 2,
     });
+    const size = monster.type === "Troll" ? 2 : 1;
     const item = buildImage(
       {
         url: new URL(monster.token, window.location.origin).href,
@@ -78,6 +79,7 @@ async function place(monster: Monster, room: string, player: string) {
       .textItemType("LABEL")
       .layer("CHARACTER")
       .position(position)
+      .scale({ x: size, y: size })
       .visible(true)
       .locked(false)
       .createdUserId(player)

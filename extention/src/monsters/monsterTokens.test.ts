@@ -76,13 +76,14 @@ beforeEach(() => {
 });
 
 describe("Monster-Tokens", () => {
-  it("verknüpft alle sechs Profile mit ihrem eigenen Token und Info-Symbol", async () => {
+  it("verknüpft alle Profile mit ihrem eigenen Token und Info-Symbol", async () => {
     const stop = startMonsterContextMenu();
     const menu = obr.contextMenu.create.mock
       .calls[0][0] as import("@owlbear-rodeo/sdk").ContextMenuItem;
     expect(menu.icons[0].icon).toContain("monster-info.svg");
     expect(menu.icons[0].filter).toMatchObject({ min: 1, max: 1 });
-    if (!menu.onClick) throw new Error("Monster-Info benötigt einen Klick-Handler");
+    if (!menu.onClick)
+      throw new Error("Monster-Info benötigt einen Klick-Handler");
     for (const monster of MONSTERS) {
       await placeMonster(monster);
       const token = obr.scene.items.addItems.mock
@@ -91,6 +92,16 @@ describe("Monster-Tokens", () => {
       expect((token as import("@owlbear-rodeo/sdk").Image).image.url).toContain(
         `${monster.id}-token.png`,
       );
+      const image = token as import("@owlbear-rodeo/sdk").Image;
+      const expectedSize = monster.type === "Troll" ? 2 : 1;
+      expect((image.image.width / image.grid.dpi) * image.scale.x).toBe(
+        expectedSize,
+      );
+      expect((image.image.height / image.grid.dpi) * image.scale.y).toBe(
+        expectedSize,
+      );
+      expect(image.position).toEqual({ x: 400, y: 300 });
+      expect(image.grid.offset).toEqual({ x: 256, y: 256 });
       await menu.onClick({ items: [token] } as never, "info-button");
       expect(obr.popover.open).toHaveBeenLastCalledWith(
         expect.objectContaining({

@@ -13,6 +13,13 @@ export default {
   },
 
   component: Sidebar,
+  args: { canManageMonsters: true },
+  argTypes: {
+    canManageMonsters: {
+      control: "boolean",
+      description: "Monsterliste nur für die Spielleitung anzeigen.",
+    },
+  },
 } satisfies Meta<typeof Sidebar>;
 export const Navigation: StoryObj<typeof Sidebar> = {
   parameters: {
@@ -23,8 +30,14 @@ export const Navigation: StoryObj<typeof Sidebar> = {
       },
     },
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
+    if (args.canManageMonsters)
+      expect(canvas.getByRole("tab", { name: "Monster" })).toBeVisible();
+    else
+      expect(
+        canvas.queryByRole("tab", { name: "Monster" }),
+      ).not.toBeInTheDocument();
     await expect(
       canvas.getByRole("tab", { name: "Charakter" }),
     ).toHaveAttribute("aria-selected", "true");

@@ -14,7 +14,7 @@ function MonsterPreview({
   return <MonsterDetails monster={monster} isGameMaster={isGameMaster} />;
 }
 const meta = {
-  title: "Spielleitung/Monster/Info",
+  title: "Spielleitung/Monster/Info-Karte",
   component: MonsterPreview,
   args: { monsterId: "orc-soldier", isGameMaster: true },
   argTypes: {

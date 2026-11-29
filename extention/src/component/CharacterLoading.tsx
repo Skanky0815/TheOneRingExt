@@ -12,8 +12,10 @@ export type CharacterLoadingVariant = "overview" | "editor" | "sheet";
 /** Platzhalter ohne bedienbare Elemente, bis die Charakterdaten bereitstehen. */
 export function CharacterLoading({
   variant = "overview",
+  showTitle = true,
 }: {
   variant?: CharacterLoadingVariant;
+  showTitle?: boolean;
 }) {
   const sheet = variant === "sheet";
   return (
@@ -80,12 +82,14 @@ export function CharacterLoading({
           </>
         ) : (
           <>
-            <Typography
-              variant={variant === "editor" ? "h2" : "h1"}
-              sx={{ textAlign: variant === "overview" ? "center" : "left" }}
-            >
-              {variant === "editor" ? "Meine Helden" : "Character Auswahl"}
-            </Typography>
+            {showTitle && (
+              <Typography
+                variant={variant === "editor" ? "h2" : "h1"}
+                sx={{ textAlign: variant === "overview" ? "center" : "left" }}
+              >
+                {variant === "editor" ? "Meine Helden" : "Character Auswahl"}
+              </Typography>
+            )}
             <Stack direction="row" spacing={1}>
               {Array.from({ length: 3 }, (_, index) => (
                 <Skeleton

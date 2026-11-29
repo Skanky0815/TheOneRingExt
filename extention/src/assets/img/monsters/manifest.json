@@ -317,6 +317,78 @@
           ]
         }
       ]
+    },
+    {
+      "id": "great-cave-troll-ambience",
+      "file": "extention/src/assets/img/monsters/great-cave-troll-ambience.webp",
+      "source": "exec-c80e3d72-0e7d-4e61-a50c-7b59051a0e7e.png",
+      "date": "2026-11-30",
+      "bytes": 171536,
+      "sha256": "b3b5ad8f0c1b03790b7a510e1738da54c94da98e758693b8e013873a356f8c41",
+      "sourceSha256": "59cbe7cb8ce13325312e312ee0ee86e2fda156f8597f5c738931f3d8a6aaa983"
+    },
+    {
+      "id": "cave-troll-prowler-ambience",
+      "file": "extention/src/assets/img/monsters/cave-troll-prowler-ambience.webp",
+      "source": "exec-22c8f78c-b35a-4149-b927-612860196dc6.png",
+      "date": "2026-11-30",
+      "bytes": 155964,
+      "sha256": "5186693555517e109327d030d3a917083d0bbef1d7c18d82bebc579981319556",
+      "sourceSha256": "f0c2dc1bf7aa59f32f1bf873b33088fd30b2995c2df4f1a8d7b9fc026b7cf8f6"
+    },
+    {
+      "id": "stone-troll-robber-ambience",
+      "file": "extention/src/assets/img/monsters/stone-troll-robber-ambience.webp",
+      "source": "exec-1a880109-77cc-4243-96cc-b2b78d6d6ec7.png",
+      "date": "2026-11-30",
+      "bytes": 195168,
+      "sha256": "905c0965d9ac3ab4b1f4d2fa42dc2b69b70f7927eea9c940e4c873649f06a0bb",
+      "sourceSha256": "9f485704d0c79572706527b4e2554555eb9652d27cb8a877e949cabbc8257235"
+    },
+    {
+      "id": "stone-troll-chief-ambience",
+      "file": "extention/src/assets/img/monsters/stone-troll-chief-ambience.webp",
+      "source": "exec-d2cc8f15-db09-4174-8e65-cc412a628ee3.png",
+      "date": "2026-11-30",
+      "bytes": 189984,
+      "sha256": "485351e26bd96eda86a0b4fdaf7e01a8f8eabed77dd40945b9b1b52e3764fbfc",
+      "sourceSha256": "9c41ad14045f40bb273744cd627a880a9c36e65ff8e2fc2f87d02775e793cd5f"
+    },
+    {
+      "id": "great-cave-troll-token",
+      "file": "extention/public/monsters/great-cave-troll-token.png",
+      "source": "exec-60ee0b8c-bb50-4cf3-819a-1a4096f604f0.png",
+      "date": "2026-11-30",
+      "bytes": 402408,
+      "sha256": "942806f66fc770c460e65c39cabf11bfbec608794778f714a077dc22be6e0ebe",
+      "sourceSha256": "68a84bcb3d6fc99df837e27d4c2f739e3f04885741abf5d0c9672ef745f395ec"
+    },
+    {
+      "id": "cave-troll-prowler-token",
+      "file": "extention/public/monsters/cave-troll-prowler-token.png",
+      "source": "exec-b3a5b768-fa1a-4169-aaeb-a577b97f06d7.png",
+      "date": "2026-11-30",
+      "bytes": 367362,
+      "sha256": "c244a3237505fbc11c3b42b7107fdb9c0bb8c8721ab654668554373f12946b80",
+      "sourceSha256": "9fecda3a33dc8556947312fb7cac782b13d082d8486b29988a2a2b49a8cd42c8"
+    },
+    {
+      "id": "stone-troll-robber-token",
+      "file": "extention/public/monsters/stone-troll-robber-token.png",
+      "source": "exec-2ac6cd95-6fc0-464c-b05b-d5ea2beb883e.png",
+      "date": "2026-11-30",
+      "bytes": 399653,
+      "sha256": "2196496c602e0022a2d817e78ae11c02e58df8cc10a776e6d0aca33790be2f1e",
+      "sourceSha256": "23105380a2725e4141407ef65688ac3b85cd6dea91c876761212ddaf858af4b6"
+    },
+    {
+      "id": "stone-troll-chief-token",
+      "file": "extention/public/monsters/stone-troll-chief-token.png",
+      "source": "exec-e5ea8140-98ee-4f02-8191-59329c3dbedc.png",
+      "date": "2026-11-30",
+      "bytes": 440049,
+      "sha256": "8e4a43840b9124b3afd2f161910aeaffed2e66655750d3bb14ed93c9d29bc8f0",
+      "sourceSha256": "df766a00bec4112d99f033639159084eb97ab3bc3b9143067c35eca7e7150680"
     }
   ]
 }

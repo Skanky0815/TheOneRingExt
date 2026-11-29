@@ -2,6 +2,7 @@ import { DraftStatus } from "./drafts/CreationDraftProvider";
 import { useDraftState } from "./drafts/context";
 import { confirmDiscardChanges } from "../hook/useUnsavedChanges";
 import { CreationScrollContext } from "./context/CreationScrollContext";
+import { ExtensionPageHeader } from "../component/ExtensionPageHeader";
 import {
   Stack,
   Step,
@@ -91,7 +92,7 @@ export default function CharacterCreation({
       onClose();
       return;
     }
-    OBR.popover.close("character-create");
+    return OBR.popover.close("character-create");
   };
 
   const handleSave = () => {
@@ -117,7 +118,9 @@ export default function CharacterCreation({
   ];
 
   return (
-    <CreationScrollContext.Provider value={{ enabled: true, mobile }}>
+    <CreationScrollContext.Provider
+      value={{ enabled: true, mobile, onClose: handleClose }}
+    >
       <Container
         maxWidth="md"
         sx={
@@ -142,12 +145,13 @@ export default function CharacterCreation({
           spacing={mobile ? 0 : 2}
           sx={{ paddingY: mobile ? 0 : 2, height: mobile ? "100%" : undefined }}
         >
-          <Typography
-            variant="h1"
-            sx={{ textAlign: "center", display: mobile ? "none" : undefined }}
-          >
-            Neuen Charakter erstellen
-          </Typography>
+          {!mobile && (
+            <ExtensionPageHeader
+              title="Neuen Charakter erstellen"
+              closeLabel="Charaktererstellung schließen"
+              onClose={handleClose}
+            />
+          )}
 
           <DraftStatus />
           <Stepper

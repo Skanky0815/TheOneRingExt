@@ -32,6 +32,7 @@ export function MonsterDetails({
   ];
   const heading = (
     <CardHeader
+      sx={{ p: { xs: 1, sm: 2 }, gap: 1 }}
       title={monster.name}
       subheader={monster.description}
       action={
@@ -51,6 +52,7 @@ export function MonsterDetails({
         )
       }
       slotProps={{
+        action: { sx: { m: 0 } },
         title: {
           id: titleId,
           variant: "h2",
@@ -79,7 +81,10 @@ export function MonsterDetails({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "minmax(80px, min(35%, 180px)) minmax(0, 1fr)",
+          gridTemplateColumns: {
+            xs: "80px minmax(0, 1fr)",
+            sm: "minmax(80px, min(35%, 180px)) minmax(0, 1fr)",
+          },
           alignItems: "start",
         }}
       >
@@ -173,7 +178,7 @@ function MonsterStat({
         component="dt"
         variant="caption"
         sx={{
-          fontSize: large ? "0.65rem" : "0.55rem",
+          fontSize: large ? { xs: "0.5rem", sm: "0.65rem" } : "0.55rem",
           whiteSpace: "nowrap",
           fontWeight: 700,
           color: "secondary.main",
@@ -187,16 +192,16 @@ function MonsterStat({
           m: 0,
           mx: "auto",
           mt: 0.5,
-          width: large ? 72 : 44,
-          height: large ? 72 : 44,
+          width: large ? { xs: 56, sm: 72 } : 44,
+          height: large ? { xs: 56, sm: 72 } : 44,
           position: "relative",
           display: "grid",
           placeItems: "center",
           "&::before": {
             content: '""',
             position: "absolute",
-            width: large ? 46 : 28,
-            height: large ? 46 : 28,
+            width: large ? { xs: 36, sm: 46 } : 28,
+            height: large ? { xs: 36, sm: 46 } : 28,
             border: "1px solid",
             borderColor: "secondary.main",
             transform: "rotate(45deg)",

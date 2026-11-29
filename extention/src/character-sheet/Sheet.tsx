@@ -1,4 +1,5 @@
 import { SheetActions } from "./component/SheetActions";
+import { ExtensionPageHeader } from "../component/ExtensionPageHeader";
 import { useStandalone } from "../context/StandaloneContext";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
@@ -38,13 +39,20 @@ export default function Sheet() {
   const { character } = useCharacterSheet();
   return (
     <Stack spacing={2} sx={{ minWidth: 0 }}>
-      {!standalone && <SheetActions character={character} />}
+      {!standalone && (
+        <ExtensionPageHeader
+          title={character?.name ?? "Charakter"}
+          actions={<SheetActions character={character} />}
+          closeLabel="Charakterbogen schließen"
+        />
+      )}
       <SheetContent />
     </Stack>
   );
 }
 
 function SheetContent() {
+  const standalone = useStandalone();
   const { character, isLoading, error, retry } = useCharacterSheet();
 
   if (error)
@@ -84,12 +92,14 @@ function SheetContent() {
         containerType: "inline-size",
       }}
     >
-      <Typography
-        variant="h1"
-        sx={{ textAlign: "center", overflowWrap: "anywhere" }}
-      >
-        {character.name}
-      </Typography>
+      {standalone && (
+        <Typography
+          variant="h1"
+          sx={{ textAlign: "center", overflowWrap: "anywhere" }}
+        >
+          {character.name}
+        </Typography>
+      )}
       <Box
         sx={{
           display: "grid",

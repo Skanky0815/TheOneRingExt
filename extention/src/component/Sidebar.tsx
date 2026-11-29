@@ -8,7 +8,11 @@ import {
 import useNavigation from "../hook/useNavigation.ts";
 import type { Site } from "../context/NavigationContext.tsx";
 
-export default function Sidebar() {
+export default function Sidebar({
+  canManageMonsters = false,
+}: {
+  canManageMonsters?: boolean;
+}) {
   const { currentSite, setCurrentSite } = useNavigation();
   const vertical = useMediaQuery(useTheme().breakpoints.up("sm"));
 
@@ -18,7 +22,11 @@ export default function Sidebar() {
         orientation={vertical ? "vertical" : "horizontal"}
         variant="scrollable"
         scrollButtons="auto"
-        value={currentSite}
+        value={
+          currentSite === "monsters" && !canManageMonsters
+            ? "sheet"
+            : currentSite
+        }
         onChange={(_, value: Site) => setCurrentSite(value)}
         sx={{
           width: "100%",
@@ -30,7 +38,9 @@ export default function Sidebar() {
         <Tab icon={<PersonIcon />} value="sheet" label="Charakter" />
         <Tab icon={<EditNoteIcon />} value="notes" label="Notizen" />
         <Tab icon={<GroupIcon />} value="characters" label="Charaktere" />
-        <Tab icon={<MonsterIcon />} value="monsters" label="Monster" />
+        {canManageMonsters && (
+          <Tab icon={<MonsterIcon />} value="monsters" label="Monster" />
+        )}
       </Tabs>
     </Box>
   );

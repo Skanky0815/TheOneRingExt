@@ -37,6 +37,10 @@ for (const id of [
   "orc-chieftain",
   "great-orc-bodyguard",
   "great-orc-chieftain",
+  "great-cave-troll",
+  "cave-troll-prowler",
+  "stone-troll-robber",
+  "stone-troll-chief",
 ])
   await access(join(dist, `monsters/${id}-token.png`));
 await access(join(dist, "monster-info.svg"));

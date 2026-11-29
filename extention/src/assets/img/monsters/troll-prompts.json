@@ -1,0 +1,86 @@
+{
+  "generator": "OpenAI Imagegen (built-in)",
+  "date": "2026-11-30",
+  "images": [
+    {
+      "id": "great-cave-troll-ambience",
+      "monsterId": "great-cave-troll",
+      "kind": "ambience",
+      "date": "2026-11-30",
+      "prompt": "Use case: illustration-story. Asset type: landscape 3:2 ambient illustration for a Middle-earth roleplaying bestiary, Großer Höhlentroll. Image 1 is ONLY a reference for watercolor/brown ink technique and muted earthy palette, NOT a reference for anatomy, character or equipment. Subject: An enormous hulking cave troll, massive long muscular arms and a low heavy skull, very broad flat nose, deeply recessed small amber eyes, a crooked broken-toothed mouth and short ragged rounded ears. Almost hairless dark charcoal-green thick hide with dense small dull green scales across its shoulders and back, paler leathery belly, old pale scars. Primitive ragged hide loincloth and a plain iron collar, no armour. Broad and heavy, distinctly a troll rather than an orc. Scene: Crouched under a vast broken underground stone arch, one huge knuckled hand resting on rubble, mouth open in a threatening bellow. Ruined pillars and a tiny distant abandoned torch give scale to its enormous body. No other main characters. Original creature designs with the grounded tangible physical feeling of practical Lord of the Rings film creatures, without copying any named screen character. Traditional delicate brown ink, muted watercolor washes and textured painterly paper, natural atmospheric lighting, detailed believable anatomy. Vary posture and silhouette naturally, avoid identical hunching. Main troll clearly readable and a complete scene composition. No modern fantasy bodybuilding, green Warcraft or Warhammer orcs, giant shoulder armour, horns, huge tusks, magic glow, text, border, logos or watermarks. Do not copy a book illustration.",
+      "file": "extention/src/assets/img/monsters/great-cave-troll-ambience.webp",
+      "reference": "extention/src/assets/img/monsters/orc-soldier-ambience.webp (style only)",
+      "source": "exec-c80e3d72-0e7d-4e61-a50c-7b59051a0e7e.png"
+    },
+    {
+      "id": "cave-troll-prowler-ambience",
+      "monsterId": "cave-troll-prowler",
+      "kind": "ambience",
+      "date": "2026-11-30",
+      "prompt": "Use case: illustration-story. Asset type: landscape 3:2 ambient illustration for a Middle-earth roleplaying bestiary, Höhlentroll-Schleicher. Image 1 is ONLY a reference for watercolor/brown ink technique and muted earthy palette, NOT a reference for anatomy, character or equipment. Subject: A smaller but still huge cave troll with very long powerful arms, sinewy heavy torso, narrow hunched shoulders, a long low head and an unusually large crooked nose, tiny pale yellow eyes and ragged round ears. Dark slate-green leathery skin with subtle green scales along spine and shoulders, sparse coarse bristles on its crown, old scars. Ragged dark hide waist wrap and a rough wooden club. Its face is noticeably longer than the great cave troll. Scene: Moving low and stealthily through a narrow damp limestone passage, knees bent, nostrils raised to sniff, one hand near the ground and the rough wooden club held naturally low in the other. Cold reflected light on wet stone, deep underground darkness. No campfire. Original creature designs with the grounded tangible physical feeling of practical Lord of the Rings film creatures, without copying any named screen character. Traditional delicate brown ink, muted watercolor washes and textured painterly paper, natural atmospheric lighting, detailed believable anatomy. Vary posture and silhouette naturally, avoid identical hunching. Main troll clearly readable and a complete scene composition. No modern fantasy bodybuilding, green Warcraft or Warhammer orcs, giant shoulder armour, horns, huge tusks, magic glow, text, border, logos or watermarks. Do not copy a book illustration.",
+      "file": "extention/src/assets/img/monsters/cave-troll-prowler-ambience.webp",
+      "reference": "extention/src/assets/img/monsters/orc-soldier-ambience.webp (style only)",
+      "source": "exec-22c8f78c-b35a-4149-b927-612860196dc6.png"
+    },
+    {
+      "id": "stone-troll-robber-ambience",
+      "monsterId": "stone-troll-robber",
+      "kind": "ambience",
+      "date": "2026-11-30",
+      "prompt": "Use case: illustration-story. Asset type: landscape 3:2 ambient illustration for a Middle-earth roleplaying bestiary, Steintroll-Räuber. Image 1 is ONLY a reference for watercolor/brown ink technique and muted earthy palette, NOT a reference for anatomy, character or equipment. Subject: A brutish pot-bellied stone troll with thick muscular arms, warm grey-brown weathered leathery flesh, bulbous crooked nose, a drooping lower lip, small close-set dark eyes and small round ears. A little coarse brown hair on the scalp, rough uneven teeth without protruding tusks. Wearing an ill-fitting patched brown tunic, rope belt and scraps of stolen cloth. Original broadly human-like ugly troll features, not an elf or orc. Skin is organic and leathery, not literally stone. Scene: Beside a ruined bridge on a wooded road after dusk, standing with uneven shoulders and weight leaning casually on an appropriately massive rough wooden club. Hungry suspicious expression, an old cooking pot and discarded sacks nearby, faint warm embers and cool night sky. No gore. Original creature designs with the grounded tangible physical feeling of practical Lord of the Rings film creatures, without copying any named screen character. Traditional delicate brown ink, muted watercolor washes and textured painterly paper, natural atmospheric lighting, detailed believable anatomy. Vary posture and silhouette naturally, avoid identical hunching. Main troll clearly readable and a complete scene composition. No modern fantasy bodybuilding, green Warcraft or Warhammer orcs, giant shoulder armour, horns, huge tusks, magic glow, text, border, logos or watermarks. Do not copy a book illustration.",
+      "file": "extention/src/assets/img/monsters/stone-troll-robber-ambience.webp",
+      "reference": "extention/src/assets/img/monsters/orc-soldier-ambience.webp (style only)",
+      "source": "exec-1a880109-77cc-4243-96cc-b2b78d6d6ec7.png"
+    },
+    {
+      "id": "stone-troll-chief-ambience",
+      "monsterId": "stone-troll-chief",
+      "kind": "ambience",
+      "date": "2026-11-30",
+      "prompt": "Use case: illustration-story. Asset type: landscape 3:2 ambient illustration for a Middle-earth roleplaying bestiary, Steintroll-Anführer. Image 1 is ONLY a reference for watercolor/brown ink technique and muted earthy palette, NOT a reference for anatomy, character or equipment. Subject: A larger older stone troll leader, immense heavy chest and thick arms, cool ash-grey leathery flesh, broad square skull, wide flattened broken nose, small mistrustful black eyes under a heavy furrowed brow, a scar across one cheek and mostly bald head. A few broken ordinary teeth, no tusks. Ragged dark ochre sleeveless jerkin, wide worn leather belt and a stolen threadbare cloak. Clearly different face and clothing from the robber. Organic skin, not a rock golem. Scene: Sitting heavily on a boulder outside a hidden cave at night, large wooden club laid within reach, torso slightly twisted as he looks back suspiciously toward the woodland path. Tattered sacks and a modest low cooking fire establish the raiders' camp. Menacing and cunning, no comical pose and no gore. Original creature designs with the grounded tangible physical feeling of practical Lord of the Rings film creatures, without copying any named screen character. Traditional delicate brown ink, muted watercolor washes and textured painterly paper, natural atmospheric lighting, detailed believable anatomy. Vary posture and silhouette naturally, avoid identical hunching. Main troll clearly readable and a complete scene composition. No modern fantasy bodybuilding, green Warcraft or Warhammer orcs, giant shoulder armour, horns, huge tusks, magic glow, text, border, logos or watermarks. Do not copy a book illustration.",
+      "file": "extention/src/assets/img/monsters/stone-troll-chief-ambience.webp",
+      "reference": "extention/src/assets/img/monsters/orc-soldier-ambience.webp (style only)",
+      "source": "exec-d2cc8f15-db09-4174-8e65-cc412a628ee3.png"
+    },
+    {
+      "id": "great-cave-troll-token",
+      "monsterId": "great-cave-troll",
+      "kind": "token",
+      "date": "2026-11-30",
+      "prompt": "Use case: identity-preserve. Asset type: transparent square portrait token for Großer Höhlentroll. Image 1 is the exact character identity and illustration style reference. Create a tight head-and-upper-shoulders portrait of this SAME huge cave troll: same broad low skull, flat nose, amber eyes, ragged rounded ears, charcoal-green leathery skin, dense small green shoulder scales, pale scars and plain iron collar. Keep powerful massive troll proportions, restrained brown ink and muted watercolor style. Face threatening but clearly readable at token scale. Centered head and upper shoulders only, clear transparent margin on every side. Genuinely TRANSPARENT background, square canvas. No hands, club, scenery, full body, ring, border, text, watermark, horns or giant tusks.",
+      "file": "extention/public/monsters/great-cave-troll-token.png",
+      "reference": "exec-c80e3d72-0e7d-4e61-a50c-7b59051a0e7e.png",
+      "source": "exec-60ee0b8c-bb50-4cf3-819a-1a4096f604f0.png"
+    },
+    {
+      "id": "cave-troll-prowler-token",
+      "monsterId": "cave-troll-prowler",
+      "kind": "token",
+      "date": "2026-11-30",
+      "prompt": "Use case: identity-preserve. Asset type: square transparent portrait token for Höhlentroll-Schleicher. Image 1 is the exact character identity and watercolor/brown ink style reference. Create a tight head-and-upper-shoulders portrait of this SAME troll, faithfully retaining its individual face, nose, eyes, ears, scars, skin, hair and clothing from the reference. A smaller but still huge cave troll with very long powerful arms, sinewy heavy torso, narrow hunched shoulders, a long low head and an unusually large crooked nose, tiny pale yellow eyes and ragged round ears. Dark slate-green leathery skin with subtle green scales along spine and shoulders, sparse coarse bristles on its crown, old scars. Ragged dark hide waist wrap and a rough wooden club. Its face is noticeably longer than the great cave troll. Keep the distinct troll anatomy and tangible grounded Lord of the Rings film-creature feeling, original design. Centered head and upper shoulders only, face readable at small token scale. Muted watercolor washes, brown ink and natural skin texture. Clear genuinely TRANSPARENT background with empty margin on all sides, square canvas. No hands, club, scenery, full body, ring, border, text, watermark, horns, gigantic tusks or modern fantasy armour.",
+      "file": "extention/public/monsters/cave-troll-prowler-token.png",
+      "reference": "exec-22c8f78c-b35a-4149-b927-612860196dc6.png",
+      "source": "exec-b3a5b768-fa1a-4169-aaeb-a577b97f06d7.png"
+    },
+    {
+      "id": "stone-troll-robber-token",
+      "monsterId": "stone-troll-robber",
+      "kind": "token",
+      "date": "2026-11-30",
+      "prompt": "Use case: identity-preserve. Asset type: square transparent portrait token for Steintroll-Räuber. Image 1 is the exact character identity and watercolor/brown ink style reference. Create a tight head-and-upper-shoulders portrait of this SAME troll, faithfully retaining its individual face, nose, eyes, ears, scars, skin, hair and clothing from the reference. A brutish pot-bellied stone troll with thick muscular arms, warm grey-brown weathered leathery flesh, bulbous crooked nose, a drooping lower lip, small close-set dark eyes and small round ears. A little coarse brown hair on the scalp, rough uneven teeth without protruding tusks. Wearing an ill-fitting patched brown tunic, rope belt and scraps of stolen cloth. Original broadly human-like ugly troll features, not an elf or orc. Skin is organic and leathery, not literally stone. Keep the distinct troll anatomy and tangible grounded Lord of the Rings film-creature feeling, original design. Centered head and upper shoulders only, face readable at small token scale. Muted watercolor washes, brown ink and natural skin texture. Clear genuinely TRANSPARENT background with empty margin on all sides, square canvas. No hands, club, scenery, full body, ring, border, text, watermark, horns, gigantic tusks or modern fantasy armour.",
+      "file": "extention/public/monsters/stone-troll-robber-token.png",
+      "reference": "exec-1a880109-77cc-4243-96cc-b2b78d6d6ec7.png",
+      "source": "exec-2ac6cd95-6fc0-464c-b05b-d5ea2beb883e.png"
+    },
+    {
+      "id": "stone-troll-chief-token",
+      "monsterId": "stone-troll-chief",
+      "kind": "token",
+      "date": "2026-11-30",
+      "prompt": "Use case: identity-preserve. Asset type: square transparent portrait token for Steintroll-Anführer. Image 1 is the exact character identity and watercolor/brown ink style reference. Create a tight head-and-upper-shoulders portrait of this SAME troll, faithfully retaining its individual face, nose, eyes, ears, scars, skin, hair and clothing from the reference. A larger older stone troll leader, immense heavy chest and thick arms, cool ash-grey leathery flesh, broad square skull, wide flattened broken nose, small mistrustful black eyes under a heavy furrowed brow, a scar across one cheek and mostly bald head. A few broken ordinary teeth, no tusks. Ragged dark ochre sleeveless jerkin, wide worn leather belt and a stolen threadbare cloak. Clearly different face and clothing from the robber. Organic skin, not a rock golem. Keep the distinct troll anatomy and tangible grounded Lord of the Rings film-creature feeling, original design. Centered head and upper shoulders only, face readable at small token scale. Muted watercolor washes, brown ink and natural skin texture. Clear genuinely TRANSPARENT background with empty margin on all sides, square canvas. No hands, club, scenery, full body, ring, border, text, watermark, horns, gigantic tusks or modern fantasy armour.",
+      "file": "extention/public/monsters/stone-troll-chief-token.png",
+      "reference": "exec-d2cc8f15-db09-4174-8e65-cc412a628ee3.png",
+      "source": "exec-e5ea8140-98ee-4f02-8191-59329c3dbedc.png"
+    }
+  ]
+}

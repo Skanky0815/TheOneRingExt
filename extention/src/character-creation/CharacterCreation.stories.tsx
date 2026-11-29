@@ -47,6 +47,14 @@ export const Initial: Story = {
         name: /^(weiter|Charakter speichern)$/,
       }),
     ).toBeDisabled();
+    await userEvent.click(
+      within(canvasElement).getByRole("button", {
+        name: "Charaktererstellung schließen",
+      }),
+    );
+    await waitFor(() =>
+      expect(obr.popover.close).toHaveBeenCalledWith("character-create"),
+    );
   },
 };
 const completeWithWeaponReward = (

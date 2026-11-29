@@ -1,4 +1,21 @@
-# Monsterbilder: Orks
+# Monsterbilder: Orks und Trolle
+
+## Ergänzung: vier Trolle
+
+Ergänzt am 29./30.11.2026 mit dem integrierten OpenAI-Imagegen-Werkzeug:
+Großer Höhlentroll, Höhlentroll-Schleicher, Steintroll-Räuber und Steintroll-Anführer.
+Eigene Gestaltungen mit unterschiedlichen Gesichtern, Haltungen und Umgebungen.
+Die Höhlentrolle haben dunkle, teilweise grünlich beschuppte Haut; die
+Steintrolle tragen zerlumpte Kleidung und besitzen organische, ledrige Haut.
+
+Der vorhandene Ork-Soldat dient ausschließlich als Aquarell-/Tusche-Stilreferenz.
+Jeder transparente Troll-Token verwendet sein eigenes Ambientebild als
+Identitätsreferenz. Keine Buchillustrationen wurden als Bildreferenz verwendet.
+Vollständige Prompts, Referenzen und Zielpfade stehen in `troll-prompts.json`,
+Datei- und Quellenhashes in `manifest.json`. Ambientebilder liegen als
+1200×800-WebP unter `src/assets/img/monsters/`, Tokens als transparente
+512×512-PNG unter `public/monsters/` (jeweils unterhalb von `extention/`).
+Aufbereitung: `cwebp -q 84 -resize 1200 800` bzw. `sips -z 512 512`.
 
 ## Aktuelle Gestaltung nach Nutzerkorrektur
 

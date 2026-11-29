@@ -36,8 +36,18 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import FileUploadOutlined from "@mui/icons-material/FileUploadOutlined";
 import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
 import ValueInput from "../character-sheet/component/ValueInput.tsx";
+import { ExtensionPageHeader } from "../component/ExtensionPageHeader";
 
 export default function Characters() {
+  return (
+    <Stack spacing={2}>
+      <ExtensionPageHeader title="Character Auswahl" />
+      <CharactersContent />
+    </Stack>
+  );
+}
+
+function CharactersContent() {
   const queryClient = useQueryClient();
   const { playerId, roomId } = usePlayerScope();
   useCharacterChanges();
@@ -165,15 +175,11 @@ export default function Characters() {
       </Stack>
     );
   if (!characters || isLoading) {
-    return <CharacterLoading />;
+    return <CharacterLoading showTitle={false} />;
   }
 
   return (
     <Stack spacing={2}>
-      <Typography variant="h1" sx={{ textAlign: "center" }}>
-        Character Auswahl
-      </Typography>
-
       {message && (
         <Alert severity={message.severity} onClose={() => setMessage(null)}>
           {message.text}

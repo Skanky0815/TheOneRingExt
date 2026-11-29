@@ -2,6 +2,7 @@ import { Box, Stack, Typography } from "@mui/material";
 import { useContext, useEffect, useRef, type ReactNode } from "react";
 
 import { CreationScrollContext } from "../context/CreationScrollContext";
+import { ExtensionCloseButton } from "../../component/ExtensionPageHeader";
 
 /** Titel und Navigation bleiben sichtbar; nur die Auswahl dazwischen scrollt. */
 export function CreationStepLayout({
@@ -14,7 +15,11 @@ export function CreationStepLayout({
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const { enabled: scrollIntoView, mobile } = useContext(CreationScrollContext);
+  const {
+    enabled: scrollIntoView,
+    mobile,
+    onClose,
+  } = useContext(CreationScrollContext);
   useEffect(() => {
     if (!scrollIntoView) return;
     if (mobile) {
@@ -64,13 +69,25 @@ export function CreationStepLayout({
         overflow: "hidden",
       }}
     >
-      <Typography
-        variant="h3"
-        tabIndex={mobile ? -1 : undefined}
-        sx={{ flexShrink: 0, mb: 0, py: 1 }}
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{ alignItems: "center", flexShrink: 0 }}
       >
-        {title}
-      </Typography>
+        <Typography
+          variant="h3"
+          tabIndex={mobile ? -1 : undefined}
+          sx={{ flex: 1, minWidth: 0, mb: 0, py: 1 }}
+        >
+          {title}
+        </Typography>
+        {mobile && onClose && (
+          <ExtensionCloseButton
+            label="Charaktererstellung schließen"
+            onClose={onClose}
+          />
+        )}
+      </Stack>
       <Stack
         component="section"
         role="region"

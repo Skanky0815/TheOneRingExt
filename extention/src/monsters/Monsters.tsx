@@ -1,18 +1,17 @@
 import { useRef, useState } from "react";
 import {
   Alert,
-  Avatar,
   Box,
   Button,
   Card,
   CardActions,
-  CardContent,
-  CardHeader,
   Dialog,
-  DialogActions,
   DialogContent,
+  IconButton,
+  MenuItem,
   Skeleton,
   Stack,
+  TextField,
   Typography,
 } from "@mui/material";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
@@ -24,11 +23,54 @@ import { MONSTERS, type Monster } from "./catalog";
 import { MonsterDetails } from "./MonsterDetails";
 import { placeMonster } from "./monsterTokens";
 import { useMonsterAccess } from "./useMonsterAccess";
-import eye from "../assets/img/dice/eye.svg";
+import { filterMonsters } from "./filterMonsters";
+import { ExtensionPageHeader } from "../component/ExtensionPageHeader";
+
+const monsterTypes = [...new Set(MONSTERS.map((monster) => monster.type))].sort(
+  (a, b) => a.localeCompare(b, "de"),
+);
 
 export function Monsters() {
   const access = useMonsterAccess();
-  const isGameMaster = access.data?.role === "GM";
+  return (
+    <Stack spacing={2}>
+      <ExtensionPageHeader title="Monster" />
+      {access.error ? (
+        <Alert
+          severity="error"
+          action={
+            <Button onClick={() => void access.refetch()}>
+              Erneut versuchen
+            </Button>
+          }
+        >
+          {access.error.message}
+        </Alert>
+      ) : access.isPending ? (
+        <Skeleton
+          variant="rounded"
+          height={100}
+          aria-label="Owlbear-Rolle wird geladen"
+        />
+      ) : access.data?.role !== "GM" ? (
+        <Alert severity="info">
+          Die Monsterliste steht nur der Spielleitung zur Verfügung.
+        </Alert>
+      ) : (
+        <MonsterList sceneReady={access.data.sceneReady} />
+      )}
+    </Stack>
+  );
+}
+
+function MonsterList({ sceneReady }: { sceneReady: boolean }) {
+  const [search, setSearch] = useState("");
+  const [type, setType] = useState("");
+  const filtered = filterMonsters(MONSTERS, search, type);
+  const resetFilters = () => {
+    setSearch("");
+    setType("");
+  };
   const [selected, setSelected] = useState<Monster | null>(null);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -57,80 +99,129 @@ export function Monsters() {
   };
   return (
     <Stack spacing={2}>
-      <Typography variant="h1">Monster</Typography>
-      {access.isPending && (
-        <Skeleton
-          variant="rounded"
-          height={100}
-          aria-label="Owlbear-Rolle wird geladen"
+      <Stack
+        direction="row"
+        spacing={2}
+        useFlexGap
+        sx={{ flexWrap: "wrap", alignItems: "center" }}
+      >
+        <TextField
+          label="Monster suchen"
+          type="search"
+          size="small"
+          fullWidth
+          sx={{ flex: "1 1 220px" }}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
         />
-      )}
-      {access.error && (
-        <Alert
-          severity="error"
-          action={
-            <Button onClick={() => void access.refetch()}>
-              Erneut versuchen
-            </Button>
-          }
+        <TextField
+          select
+          label="Typ"
+          size="small"
+          value={type}
+          slotProps={{
+            select: { displayEmpty: true },
+            inputLabel: { shrink: true },
+          }}
+          onChange={(event) => setType(event.target.value)}
+          sx={{ flex: "0 1 140px", minWidth: 120 }}
         >
-          {access.error.message}
-        </Alert>
-      )}
-      {isGameMaster && !access.data?.sceneReady && (
+          <MenuItem value="">Alle Typen</MenuItem>
+          {monsterTypes.map((name) => (
+            <MenuItem key={name} value={name}>
+              {name}
+            </MenuItem>
+          ))}
+        </TextField>
+        <Button
+          size="small"
+          disabled={!search.trim() && !type}
+          onClick={resetFilters}
+          sx={{ flexShrink: 0 }}
+        >
+          Filter zurücksetzen
+        </Button>
+      </Stack>
+      <Stack
+        direction="row"
+        sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}
+      >
+        <Typography variant="body2" role="status" aria-live="polite">
+          {filtered.length} von {MONSTERS.length} Monstern
+        </Typography>
+      </Stack>
+      {!sceneReady && (
         <Alert severity="info">
           Öffne eine Szene, um Monster-Tokens zu platzieren.
         </Alert>
       )}
       {error && <Alert severity="error">{error}</Alert>}
       {message && <Alert severity="success">{message}</Alert>}
+      {filtered.length === 0 && (
+        <Typography>Keine Monster gefunden.</Typography>
+      )}
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
+          gridTemplateColumns: "minmax(0, 1fr)",
           gap: 2,
         }}
       >
-        {MONSTERS.map((monster) => (
-          <Card key={monster.id} component="article" aria-label={monster.name}>
-            <CardHeader
-              title={monster.name}
-              slotProps={{ title: { variant: "h2", component: "h2" } }}
-              avatar={
-                <Avatar src={monster.token} alt={`Token: ${monster.name}`}>
-                  <Box
-                    component="img"
-                    src={eye}
-                    alt="Bild nicht verfügbar"
-                    sx={{ width: 32 }}
-                  />
-                </Avatar>
-              }
-            />
-            <SelectionIllustration
-              src={monster.ambience}
-              alt={monster.ambienceAlt}
-              fit="cover"
-            />
-            <CardContent>
-              <Typography>{monster.description}</Typography>
-            </CardContent>
-            <CardActions sx={{ flexWrap: "wrap", gap: 1 }}>
+        {filtered.map((monster) => (
+          <Card
+            key={monster.id}
+            component="article"
+            aria-label={monster.name}
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "80px minmax(0, 1fr)",
+                sm: "96px minmax(0, 1fr) auto",
+              },
+              alignItems: "center",
+            }}
+          >
+            <Box
+              sx={{
+                gridRow: { xs: "1 / span 2", sm: "1" },
+                alignSelf: "stretch",
+                display: "flex",
+              }}
+            >
+              <SelectionIllustration
+                src={monster.ambience}
+                alt={monster.ambienceAlt}
+                fit="cover"
+              />
+            </Box>
+            <Typography
+              variant="h2"
+              component="h2"
+              sx={{ px: 2, py: 1, overflowWrap: "anywhere", minWidth: 0 }}
+            >
+              {monster.name}
+            </Typography>
+            <CardActions
+              sx={{
+                flexWrap: "wrap",
+                gap: 1,
+                gridColumn: { xs: 2, sm: 3 },
+                gridRow: { sm: 1 },
+              }}
+            >
               <Button
                 startIcon={<InfoOutlined />}
                 onClick={() => setSelected(monster)}
               >
                 Info
               </Button>
-              {isGameMaster && (
-                <Button
-                  startIcon={<AddLocationAltOutlined />}
-                  disabled={busy || !access.data?.sceneReady}
-                  onClick={() => void place(monster)}
-                >
-                  Token platzieren
-                </Button>
-              )}
+              <Button
+                startIcon={<AddLocationAltOutlined />}
+                disabled={busy || !sceneReady}
+                onClick={() => void place(monster)}
+              >
+                Hinzufügen
+              </Button>
             </CardActions>
           </Card>
         ))}
@@ -141,22 +232,32 @@ export function Monsters() {
         fullWidth
         maxWidth="sm"
         aria-labelledby="monster-detail-title"
+        slotProps={{
+          paper: {
+            sx: {
+              bgcolor: "transparent",
+              backgroundImage: "none",
+              boxShadow: "none",
+            },
+          },
+        }}
       >
         {selected && (
-          <>
-            <DialogContent>
-              <MonsterDetails
-                monster={selected}
-                isGameMaster={isGameMaster}
-                titleId="monster-detail-title"
-              />
-            </DialogContent>
-            <DialogActions>
-              <Button startIcon={<Close />} onClick={() => setSelected(null)}>
-                Schließen
-              </Button>
-            </DialogActions>
-          </>
+          <DialogContent sx={{ p: 0 }}>
+            <MonsterDetails
+              monster={selected}
+              isGameMaster
+              titleId="monster-detail-title"
+              action={
+                <IconButton
+                  aria-label="Monster-Info schließen"
+                  onClick={() => setSelected(null)}
+                >
+                  <Close />
+                </IconButton>
+              }
+            />
+          </DialogContent>
         )}
       </Dialog>
     </Stack>

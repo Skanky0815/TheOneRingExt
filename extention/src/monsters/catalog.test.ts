@@ -23,11 +23,15 @@ describe("Ork-Profile aus den Nutzerfotos", () => {
     },
   );
   it("hält Bilder und IDs eindeutig und berücksichtigt die gemeinsamen Fähigkeiten", () => {
-    expect(MONSTERS).toHaveLength(6);
-    expect(new Set(MONSTERS.map(({ id }) => id)).size).toBe(6);
-    expect(new Set(MONSTERS.map(({ token }) => token)).size).toBe(6);
-    expect(new Set(MONSTERS.map(({ ambience }) => ambience)).size).toBe(6);
-    for (const monster of MONSTERS) {
+    expect(MONSTERS).toHaveLength(10);
+    expect(new Set(MONSTERS.map(({ id }) => id)).size).toBe(MONSTERS.length);
+    expect(new Set(MONSTERS.map(({ token }) => token)).size).toBe(
+      MONSTERS.length,
+    );
+    expect(new Set(MONSTERS.map(({ ambience }) => ambience)).size).toBe(
+      MONSTERS.length,
+    );
+    for (const monster of MONSTERS.filter(({ type }) => type === "Ork")) {
       expect(
         monster.abilities.find(({ name }) => name === "Hasst das Sonnenlicht"),
       ).toBeDefined();

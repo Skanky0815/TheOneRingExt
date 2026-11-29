@@ -1,11 +1,9 @@
-import CloseIcon from "@mui/icons-material/Close";
 import AddIcon from "@mui/icons-material/Add";
-import { Alert, Button, IconButton, Stack, Tooltip } from "@mui/material";
+import { Alert, Button, Stack, Tooltip } from "@mui/material";
 import OBR from "@owlbear-rodeo/sdk";
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import usePlayerScope from "../../hook/usePlayerScope";
-import { confirmDiscardChanges } from "../../hook/useUnsavedChanges";
 import { ensureHeroToken, isHeroToken } from "../../portraits/heroToken";
 import type { Character } from "../context/CharacterSheetContext";
 
@@ -69,7 +67,6 @@ function Actions({ character }: { character?: Character }) {
       await client.invalidateQueries({ queryKey });
     },
   });
-  const close = useMutation({ mutationFn: () => OBR.action.close() });
   const hint = !character
     ? "Wähle zuerst einen Charakter aus."
     : status.data?.present
@@ -77,7 +74,7 @@ function Actions({ character }: { character?: Character }) {
       : !status.data?.ready
         ? "Zum Platzieren muss eine Szene bereit sein."
         : "Token in der sichtbaren Kartenmitte platzieren.";
-  const error = place.error ?? close.error ?? status.error;
+  const error = place.error ?? status.error;
   return (
     <Stack spacing={1}>
       <Stack
@@ -110,24 +107,12 @@ function Actions({ character }: { character?: Character }) {
             </Button>
           </span>
         </Tooltip>
-        <Tooltip title="Charakterbogen schließen">
-          <IconButton
-            aria-label="Charakterbogen schließen"
-            disabled={!OBR.isReady || close.isPending}
-            onClick={() => {
-              if (confirmDiscardChanges()) close.mutate();
-            }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </Tooltip>
       </Stack>
       {error && (
         <Alert
           severity="error"
           onClose={() => {
             place.reset();
-            close.reset();
           }}
         >
           {error.message}

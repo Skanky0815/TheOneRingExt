@@ -7,33 +7,37 @@ import useNavigation from "./hook/useNavigation.ts";
 import { CharacterSheetProvider } from "./character-sheet/context/CharacterSheetContext.tsx";
 import Characters from "./characters/Characters.tsx";
 import { Monsters } from "./monsters/Monsters";
+import { useMonsterAccess } from "./monsters/useMonsterAccess";
+import { ExtensionPageHeader } from "./component/ExtensionPageHeader";
 import { RollPresentationProvider } from "./character-sheet/roll/RollPresentation";
 export { EXTENSION_ID as ID } from "./libs/extension";
 
 export default function App() {
   const { currentSite } = useNavigation();
+  const access = useMonsterAccess();
+  const canManageMonsters = !access.error && access.data?.role === "GM";
+  const visibleSite =
+    currentSite === "monsters" && !canManageMonsters ? "sheet" : currentSite;
 
   return (
     <RollPresentationProvider>
       <Container disableGutters sx={{ overflowX: "hidden" }}>
         <Stack direction={{ xs: "column", sm: "row" }}>
-          <Sidebar />
+          <Sidebar canManageMonsters={canManageMonsters} />
           <Box sx={{ flexGrow: 1, minWidth: 0, p: 2 }}>
-            {currentSite === "sheet" && (
+            {visibleSite === "sheet" && (
               <CharacterSheetProvider>
                 <Sheet />
               </CharacterSheetProvider>
             )}
-            {currentSite === "notes" && (
+            {visibleSite === "notes" && (
               <Box>
-                <Typography variant="h1" sx={{ textAlign: "center" }}>
-                  Notizen
-                </Typography>
+                <ExtensionPageHeader title="Notizen" />
                 <Typography variant="body1">Coming Soon...</Typography>
               </Box>
             )}
-            {currentSite === "characters" && <Characters />}
-            {currentSite === "monsters" && <Monsters />}
+            {visibleSite === "characters" && <Characters />}
+            {visibleSite === "monsters" && <Monsters />}
           </Box>
         </Stack>
       </Container>

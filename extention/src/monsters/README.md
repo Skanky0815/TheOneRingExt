@@ -1,22 +1,36 @@
-# Monster: Orks
+# Monster: Orks und Trolle
 
-Sechs Profile: Bilwiss-Bogenschütze, Ork-Soldat, Ork-Wächter, Ork-Häuptling,
-Großer Ork-Leibwächter und Großer Ork-Häuptling. Alle verwenden denselben
+Sechs Ork-Profile: Bilwiss-Bogenschütze, Ork-Soldat, Ork-Wächter, Ork-Häuptling,
+Großer Ork-Leibwächter und Großer Ork-Häuptling. Dazu vier Troll-Profile:
+Großer Höhlentroll, Höhlentroll-Schleicher, Steintroll-Räuber und Steintroll-Anführer.
+Alle verwenden denselben
 typisierten Katalog und dieselbe Karten-/Token-Infoansicht. Jedes Profil erhält
 einen eigenen transparenten Token und ein zur Figur passendes Ambientebild.
-Die aktuelle Gestaltung folgt dem Nutzerwunsch nach langen, schmalen Gesichtern,
+Die Gestaltung der Orks folgt dem Nutzerwunsch nach langen, schmalen Gesichtern,
 sehnigen Körpern, kleinen Zähnen und schlichter Ausrüstung im Tolkien-inspirierten
 Fantasy-Stil. Die breiten, gedrungenen früheren Entwürfe sind ersetzt.
 Die Ambientebilder zeigen gebeugte, gepeinigte Haltungen und von den Filmmasken
 inspirierte vernarbte, verschmutzte Gesichter im bestehenden Aquarellstil.
 
-Der Reiter „Monster“ liefert einen statischen Katalog mit eigenen Bildern und
-selbst formulierten Beschreibungen aus. Spieler sehen Bild und Beschreibung;
+Der Reiter „Monster“ und die Monsterliste stehen ausschließlich der Spielleitung
+zur Verfügung. Spieler öffnen einzelne Monsterinformationen weiterhin über das
+vorhandene Info-Symbol am Token. Dort sehen sie Bild und Beschreibung;
 die Spielleitung zusätzlich Merkmale, Werte, Waffen und Fähigkeiten.
+Vor bestätigter GM-Rolle sowie bei Rollenfehlern wird keine Liste angezeigt.
+Beim Wechsel zur Spielerrolle schließen Liste und ihr geöffneter Detaildialog.
+Namenssuche und Typfilter lassen sich kombinieren. Die Suche ignoriert
+Groß-/Kleinschreibung und Akzente; mehrere Suchwörter müssen im Namen vorkommen.
+Die angebotenen Typen stammen aus dem Feld `type` der Katalogeinträge.
+Aktuell sind „Ork“ und „Troll“ enthalten; neue Monsterarten ergänzen den Filter automatisch.
+Die GM-Auswahl ist eine kompakte Liste aus Bild, Name sowie „Info“ und
+„Hinzufügen“. Details öffnen als einzelne Karte ohne zusätzlichen Dialograhmen.
 Die Rollentrennung betrifft die Oberfläche. Alle mitgelieferten Daten und Bilder
 sind öffentlich abrufbar; dies ist auf ausdrücklichen Nutzerwunsch so vorgesehen.
 
-„Token platzieren“ ist für die Spielleitung bei bereiter Szene verfügbar.
+„Hinzufügen“ ist für die Spielleitung bei bereiter Szene verfügbar.
+Beim Spawn belegen Ork-Tokens ein Rasterfeld und Troll-Tokens zwei Rasterfelder
+in Breite und Höhe. Die Skalierung wird nur beim Erstellen gesetzt;
+bereits platzierte Tokens werden nicht nachträglich verändert.
 Die Aktion prüft Rolle und Token-Berechtigung erneut vor dem Schreiben.
 Ein späterer Klick erstellt bewusst ein weiteres Exemplar mit eigener ID;
 parallele Klicks auf dasselbe Monster werden innerhalb eines Fensters zusammengefasst.
@@ -41,10 +55,21 @@ angezeigt; es wird kein zusätzlicher Paradebonus ergänzt. Orkgift verweist fü
 die weiteren Auswirkungen auf Seite 134 der Vorlage, ohne unbekannte Folgen
 zu erfinden.
 Keine automatische Angriffs-, Schadens-, Hass- oder Rundenabwicklung.
+Die Troll-Profile stammen aus den drei zusätzlich bereitgestellten Troll-Fotos:
+gemeinsame Fähigkeiten in Foto 1, Großer Höhlentroll, Schleicher und Räuber in
+Foto 2, Steintroll-Anführer in Foto 3. Alle vier haben Parade `null` („–“).
+„Abscheuliche Zähigkeit“ und „Begriffsstutzig“ gelten für alle Trolle.
+Die Steintroll-Versteinerung stammt aus der Artbeschreibung; für Höhlentrolle
+ist die Sonnenlichtwirkung in der Vorlage ausdrücklich ungeklärt.
+„Abscheu (Zwerge)“ ist bei den beiden Steintrollen fest hinterlegt und betrifft
+alle Würfe im Kampf gegen Zwerge. „Dicke Haut“ behält die Schreibweise `2W`.
+Bei „Furcht einflößen“ folgt auch die Entmutigung nach bestandener Schattenprobe
+der bereitgestellten Vorlage; zusätzliche Folgen werden nicht erfunden.
 Keine Buchfotos oder Buchillustrationen werden mit ausgeliefert.
 Bildnachweise und Prompts: `../assets/img/monsters/PROVENANCE.md`.
 
-Storybook: `Abläufe/Monster` und `Spielleitung/Monster/Info`.
+Storybook: unter `Spielleitung/Monster` die steuerbare `Liste`, `Info-Karte`,
+`Token-Info` und `Illustrationen`; Ablauf- und Zugriffsprüfungen unter `Tests`.
 Unit-Tests prüfen Rechte, Szenenwechsel, Mehrfachplatzierung, Zuordnung und
 Listenerbereinigung. Chromium prüft Bilddaten; Storybook prüft Spieler-/GM-Ansicht,
 Rollenwechsel, fehlende Szene, SDK-Fehler und Token-Info. Eine echte Zwei-Client-
@@ -54,9 +79,12 @@ Abnahme in Owlbear bleibt zusätzlich erforderlich.
 
 1. Entwicklungserweiterung mit `http://localhost:5173/manifest.json` laden bzw.
    den Raum neu laden, damit der Hintergrund die Kontextaktion registriert.
-2. Als Spielleitung eine Szene öffnen und unter „Monster“ einen Token platzieren.
-3. Den Token auswählen und das runde Info-Symbol „Monster-Info“ im Kontextmenü
-   öffnen. Die Karte muss zum platzierten Profil gehören; Info öffnet keinen
+2. Als Spielleitung eine Szene öffnen und unter „Monster“ mit „Hinzufügen“ einen Token platzieren.
+3. Den Token auswählen und unter „Mehr“ das Info-Symbol „Monster-Info“ öffnen.
+   Alternativ öffnet ein Rechtsklick auf den Token dieses Untermenü direkt.
+   Owlbear platziert Erweiterungsaktionen im Untermenü; das SDK bietet keine
+   Option für eine feste Position in der Auswahlleiste.
+   Die Karte muss zum platzierten Profil gehören; Info öffnet keinen
    zusätzlichen Token.
 4. Auf einem Spielerclient denselben Token auswählen: Bild und Fluff sind
    sichtbar, die zusätzlichen Werte und Fähigkeiten der Spielleitung bleiben

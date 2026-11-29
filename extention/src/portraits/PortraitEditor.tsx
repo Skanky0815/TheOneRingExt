@@ -1,3 +1,4 @@
+import { useAutoDismiss } from "../hook/useAutoDismiss";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import PortraitOutlinedIcon from "@mui/icons-material/PortraitOutlined";
 import { CreationCardGrid } from "../character-creation/components/CreationCardGrid";
@@ -59,6 +60,7 @@ export function PortraitEditor({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  useAutoDismiss(message, setMessage);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [linked, setLinked] = useState<boolean | null>(null);
   const menuId = useId();

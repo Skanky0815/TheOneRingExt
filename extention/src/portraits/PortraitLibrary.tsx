@@ -3,11 +3,6 @@ import CheckIcon from "@mui/icons-material/Check";
 import { useRef, useState } from "react";
 import {
   Alert,
-  Box,
-  Card,
-  CardActionArea,
-  CardContent,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -20,7 +15,8 @@ import {
   Typography,
   Pagination,
 } from "@mui/material";
-import { SelectionIllustration } from "../character-creation/components/SelectionIllustration";
+import { CreationChoiceCard } from "../character-creation/components/CreationChoiceCard";
+import { CreationCardGrid } from "../character-creation/components/CreationCardGrid";
 import {
   filterPortraits,
   PORTRAIT_CALLINGS,
@@ -81,11 +77,6 @@ export function PortraitLibrary({
       </DialogTitle>
       <DialogContent ref={content}>
         <Stack spacing={2} sx={{ pt: 1 }}>
-          <Typography>
-            Je Kultur und Geschlecht bleibt die Figur in allen Berufungen
-            dieselbe. Kleidung und Ausrüstung zeigen ihre Berufung. Die
-            KI-Illustrationen und Filter ändern keine Spielwerte.
-          </Typography>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
             <TextField
               select
@@ -165,66 +156,20 @@ export function PortraitLibrary({
               oder lade über das Porträtmenü ein eigenes Bild hoch.
             </Alert>
           ) : (
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  sm: "repeat(2, minmax(0, 1fr))",
-                  md: "repeat(3, minmax(0, 1fr))",
-                },
-                gap: 2,
-              }}
-            >
+            <CreationCardGrid>
               {visiblePortraits.map((portrait) => (
-                <Card
+                <CreationChoiceCard
                   key={portrait.id}
-                  variant="outlined"
-                  sx={{
-                    position: "relative",
-                    borderColor:
-                      selected?.id === portrait.id ? "#880000" : undefined,
-                  }}
-                >
-                  <CardActionArea
-                    disabled={busy}
-                    aria-label={portrait.name}
-                    aria-pressed={selected?.id === portrait.id}
-                    onClick={() => setSelected(portrait)}
-                  >
-                    <SelectionIllustration
-                      src={portrait.image}
-                      alt={portrait.name}
-                      fit="cover"
-                      loading="eager"
-                      aspectRatio="1 / 1"
-                    />
-                    {selected?.id === portrait.id && (
-                      <Chip
-                        label="Ausgewählt"
-                        size="small"
-                        sx={{
-                          position: "absolute",
-                          top: 8,
-                          right: 8,
-                          bgcolor: "#880000",
-                          color: "white",
-                        }}
-                      />
-                    )}
-                    <CardContent>
-                      <Typography variant="h3" sx={{ mb: 1 }}>
-                        {portrait.name}
-                      </Typography>
-                      <Typography>
-                        {portrait.culture} · {portrait.calling} ·{" "}
-                        {portrait.gender}
-                      </Typography>
-                    </CardContent>
-                  </CardActionArea>
-                </Card>
+                  name={portrait.name}
+                  description={`${portrait.culture} · ${portrait.calling} · ${portrait.gender}`}
+                  image={portrait.image}
+                  avatar
+                  selected={selected?.id === portrait.id}
+                  disabled={busy}
+                  onOpen={() => setSelected(portrait)}
+                />
               ))}
-            </Box>
+            </CreationCardGrid>
           )}
           {portraits.length > 0 && (
             <Typography role="status">

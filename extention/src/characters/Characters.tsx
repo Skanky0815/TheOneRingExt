@@ -1,3 +1,4 @@
+import { useAutoDismiss } from "../hook/useAutoDismiss";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { PortraitEditor } from "../portraits/PortraitEditor";
 import {
@@ -17,7 +18,7 @@ import {
 } from "@mui/material";
 import CreateCharacterButton from "../component/CreateCharacterButton.tsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import Loading from "../component/Loading.tsx";
+import { CharacterLoading } from "../component/CharacterLoading";
 import {
   changeCharacter,
   deleteCharacter,
@@ -44,6 +45,7 @@ export default function Characters() {
     severity: "error" | "success" | "warning";
     text: string;
   } | null>(null);
+  useAutoDismiss(message, setMessage, message?.severity === "success");
   const onError = (error: Error) =>
     setMessage({ severity: "error", text: error.message });
   const refresh = () =>
@@ -163,7 +165,7 @@ export default function Characters() {
       </Stack>
     );
   if (!characters || isLoading) {
-    return <Loading />;
+    return <CharacterLoading />;
   }
 
   return (
@@ -203,7 +205,7 @@ export default function Characters() {
           useFlexGap
           role="group"
           aria-label="Helden verwalten"
-          sx={{ flexWrap: "wrap", flexShrink: 0 }}
+          sx={{ flexWrap: "wrap", maxWidth: "100%" }}
         >
           <CreateCharacterButton />
           <Button
@@ -251,6 +253,8 @@ export default function Characters() {
             key={`${character.id}-character`}
             sx={{
               width: "300px",
+              maxWidth: "100%",
+              minWidth: 0,
               border:
                 character.roomId === roomId ? "#880000 solid 1px" : "none",
             }}
@@ -303,7 +307,7 @@ export default function Characters() {
             <CardContent>
               <Stack
                 direction="row"
-                spacing={5}
+                spacing={{ xs: 1, sm: 5 }}
                 sx={{ justifyContent: "center" }}
               >
                 <ValueInput

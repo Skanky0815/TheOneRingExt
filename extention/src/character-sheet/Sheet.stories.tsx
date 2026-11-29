@@ -89,6 +89,8 @@ export const Populated: Story = {
     await expect(
       within(canvasElement).getByRole("heading", { name: "Alaric" }),
     ).toBeVisible();
+    const page = canvasElement.ownerDocument.documentElement;
+    expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
   },
 };
 export const CultureAndPatronDetails: Story = {
@@ -140,9 +142,7 @@ export const Loading: Story = {
   },
 
   play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("heading", { name: "Loading..." }),
-    ).toBeVisible();
+    await expect(within(canvasElement).getByRole("status")).toBeVisible();
   },
 };
 export const Empty: Story = {
@@ -286,10 +286,10 @@ export const ResourceFieldMapping: Story = {
     const canvas = within(canvasElement);
     await canvas.findByRole("heading", { name: character.name });
     for (const [label, value] of [
-      ["schätze", 11],
-      ["abenteuerpunkte", 22],
-      ["fertigkeitspunkte", 33],
-      ["gemeinschafts wert", 44],
+      ["Schätze", 11],
+      ["Abenteuerpunkte", 22],
+      ["Fertigkeitspunkte", 33],
+      ["Gemeinschaftswert", 44],
     ] as const) {
       await expect(
         within(

@@ -502,3 +502,50 @@ export const CultureCallingSelectionsOnReturn: Story = {
     ).toBeChecked();
   },
 };
+
+export const Schrittwechsel: Story = {
+  name: "Schrittwechsel und Scrollbereich",
+  globals: { viewport: { value: "mobileCreation", isRotated: false } },
+  parameters: {
+    viewport: {
+      options: {
+        mobileCreation: {
+          name: "Mobil (390 × 844)",
+          styles: { width: "390px", height: "844px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = canvasElement.ownerDocument;
+    expect(page.defaultView!.innerWidth).toBe(390);
+    await checkStepViewport(canvasElement);
+    await selectCulture(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+    const calling = await canvas.findByRole("heading", { name: "Berufungen" });
+    await checkStepViewport(canvasElement);
+    if (page.defaultView!.innerWidth < 600) {
+      await waitFor(() => expect(calling).toHaveFocus());
+      expect(page.documentElement.style.overflow).toBe("hidden");
+      expect(page.body.style.overflow).toBe("hidden");
+      expect(
+        Math.abs(calling.getBoundingClientRect().top - 16),
+      ).toBeLessThanOrEqual(8);
+    }
+    await selectCalling(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+    const experience = await canvas.findByRole("heading", {
+      name: "Bisherige Erfahrung",
+    });
+    await checkStepViewport(canvasElement);
+    if (page.defaultView!.innerWidth < 600) {
+      await waitFor(() => expect(experience).toHaveFocus());
+      const region = canvas.getByRole("region", {
+        name: "Bisherige Erfahrung: Auswahl",
+      });
+      expect(region.scrollHeight).toBeGreaterThan(region.clientHeight);
+    }
+  },
+};

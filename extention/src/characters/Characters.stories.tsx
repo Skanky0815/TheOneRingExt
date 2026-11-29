@@ -203,6 +203,13 @@ export const ImportBackup: Story = {
         roomId: null,
       }),
     ]);
+    await waitFor(
+      () =>
+        expect(
+          canvas.queryByText("1 Charaktere als neue Kopien importiert."),
+        ).not.toBeInTheDocument(),
+      { timeout: 8000 },
+    );
   },
 };
 export const InvalidBackup: Story = {

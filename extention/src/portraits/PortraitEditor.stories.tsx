@@ -272,11 +272,11 @@ export const BibliothekFilternUndBlaettern: Story = {
     await userEvent.click(dialog.getByRole("button", { name: /^Seite 2$/ }));
     expect(dialog.getByText("13–24 von 144 Porträts")).toBeVisible();
     expect(
-      dialog.queryByRole("button", { name: "Erfahrene Anführerin" }),
+      dialog.queryByRole("button", { name: "Erfahrene Anführerin auswählen" }),
     ).not.toBeInTheDocument();
     await userEvent.click(
       dialog.getByRole("button", {
-        name: PORTRAIT_LIBRARY[PORTRAITS_PER_PAGE].name,
+        name: `${PORTRAIT_LIBRARY[PORTRAITS_PER_PAGE].name} auswählen`,
       }),
     );
     expect(dialog.getByRole("button", { name: "Übernehmen" })).toBeEnabled();
@@ -311,10 +311,10 @@ export const BibliothekAuswahlErsetzenUndEntfernen: Story = {
       dialog.getByRole("combobox", { name: "Berufung" }),
     ).toHaveTextContent("Bote");
     expect(
-      dialog.queryByRole("button", { name: "Erfahrene Anführerin" }),
+      dialog.queryByRole("button", { name: "Erfahrene Anführerin auswählen" }),
     ).not.toBeInTheDocument();
     await userEvent.click(
-      dialog.getByRole("button", { name: "Kundige Botin" }),
+      dialog.getByRole("button", { name: "Kundige Botin auswählen" }),
     );
     expect(dialog.getByText("Ausgewählt")).toBeVisible();
     expect(canvas.queryByRole("img")).not.toBeInTheDocument();
@@ -330,7 +330,7 @@ export const BibliothekAuswahlErsetzenUndEntfernen: Story = {
     const previous = image.getAttribute("src");
     const second = await openLibrary(canvasElement);
     await userEvent.click(
-      second.getByRole("button", { name: "Unermüdlicher Bote" }),
+      second.getByRole("button", { name: "Unermüdlicher Bote auswählen" }),
     );
     await userEvent.click(second.getByRole("button", { name: "Übernehmen" }));
     await waitFor(() => expect(image.getAttribute("src")).not.toBe(previous));
@@ -373,7 +373,7 @@ export const FilterUndAbbrechenBewahrenPortraet: Story = {
     const previous = image.getAttribute("src");
     const dialog = await openLibrary(canvasElement);
     await userEvent.click(
-      dialog.getByRole("button", { name: "Kundige Botin" }),
+      dialog.getByRole("button", { name: "Kundige Botin auswählen" }),
     );
     await userEvent.click(dialog.getByRole("combobox", { name: "Geschlecht" }));
     await userEvent.click(
@@ -413,7 +413,7 @@ export const BibliothekLadefehler: Story = {
     try {
       const dialog = await openLibrary(canvasElement);
       await userEvent.click(
-        dialog.getByRole("button", { name: "Kundige Botin" }),
+        dialog.getByRole("button", { name: "Kundige Botin auswählen" }),
       );
       await userEvent.click(dialog.getByRole("button", { name: "Übernehmen" }));
       expect(await dialog.findByRole("alert")).toHaveTextContent(

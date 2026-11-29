@@ -1,3 +1,4 @@
+import { useAutoDismiss } from "../../hook/useAutoDismiss";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
@@ -61,6 +62,7 @@ export default function EquipmentManager({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  useAutoDismiss(message, setMessage);
   const locked = useRef(false),
     active = useRef(true);
   useEffect(() => {
@@ -117,7 +119,11 @@ export default function EquipmentManager({
       >
         <DialogTitle
           id="equipment-title"
-          sx={{ fontFamily: "h1.fontFamily", color: "primary.main" }}
+          sx={{
+            fontFamily: "h1.fontFamily",
+            color: "primary.main",
+            overflowWrap: "anywhere",
+          }}
         >
           Ausrüstung von {character.name}
         </DialogTitle>
@@ -243,7 +249,7 @@ export default function EquipmentManager({
                   >
                     <CardContent>
                       <Stack
-                        direction="row"
+                        direction={{ xs: "column", sm: "row" }}
                         spacing={1}
                         sx={{
                           alignItems: "flex-start",
@@ -253,7 +259,11 @@ export default function EquipmentManager({
                         <Stack spacing={1} sx={{ flex: 1, minWidth: 0 }}>
                           <Typography
                             variant="h3"
-                            sx={{ color: "secondary.main", mb: 0 }}
+                            sx={{
+                              color: "secondary.main",
+                              mb: 0,
+                              overflowWrap: "anywhere",
+                            }}
                           >
                             {item.gear.name}
                           </Typography>

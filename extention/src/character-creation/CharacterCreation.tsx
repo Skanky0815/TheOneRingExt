@@ -1,3 +1,4 @@
+import { confirmDiscardChanges } from "../hook/useUnsavedChanges";
 import { CreationScrollContext } from "./context/CreationScrollContext";
 import {
   Stack,
@@ -6,9 +7,11 @@ import {
   StepLabel,
   Stepper,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import Container from "@mui/material/Container";
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import OBR from "@owlbear-rodeo/sdk";
 import CultureStep from "./components/CultureStep.tsx";
 import { CallingStep } from "./components/CallingStep.tsx";
@@ -19,12 +22,38 @@ import { PatreonStep } from "./components/PatreonStep.tsx";
 import { PersonalityStep } from "./components/PersonalityStep.tsx";
 import { RewardBenefitStep } from "./components/RewardBenefitStep.tsx";
 
+function subscribeViewport(onChange: () => void) {
+  window.visualViewport?.addEventListener("resize", onChange);
+  window.addEventListener("resize", onChange);
+  return () => {
+    window.visualViewport?.removeEventListener("resize", onChange);
+    window.removeEventListener("resize", onChange);
+  };
+}
+const viewportHeight = () =>
+  window.visualViewport?.height ?? window.innerHeight;
+
 export default function CharacterCreation({
   onClose,
 }: {
   onClose?: () => void;
 }) {
   const [activeStep, setActiveStep] = useState(0);
+  const mobile = useMediaQuery(useTheme().breakpoints.down("sm"));
+  const height = useSyncExternalStore(subscribeViewport, viewportHeight);
+  useEffect(() => {
+    if (!mobile) return;
+    const page = document.documentElement;
+    const body = document.body;
+    const pageOverflow = page.style.overflow;
+    const bodyOverflow = body.style.overflow;
+    page.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      page.style.overflow = pageOverflow;
+      body.style.overflow = bodyOverflow;
+    };
+  }, [mobile]);
   const {
     saveCharacter,
     selectedCalling,
@@ -55,6 +84,7 @@ export default function CharacterCreation({
   };
 
   const handleClose = () => {
+    if (!confirmDiscardChanges()) return;
     if (onClose) {
       onClose();
       return;
@@ -66,15 +96,91 @@ export default function CharacterCreation({
     saveCharacter();
   };
 
+  const steps = [
+    <CultureStep key="culture" onNext={handleNext} onBack={handleClose} />,
+    <CallingStep key="calling" onNext={handleNext} onBack={handleBack} />,
+    <PreviousExperienceStep
+      key="experience"
+      onNext={handleNext}
+      onBack={handleBack}
+    />,
+    <EquipmentStep key="equipment" onNext={handleNext} onBack={handleBack} />,
+    <RewardBenefitStep key="reward" onNext={handleNext} onBack={handleBack} />,
+    <PatreonStep key="patron" onNext={handleNext} onBack={handleBack} />,
+    <PersonalityStep
+      key="personality"
+      onNext={handleSave}
+      onBack={handleBack}
+    />,
+  ];
+
   return (
-    <CreationScrollContext.Provider value={true}>
-      <Container maxWidth="md">
-        <Stack spacing={2} sx={{ paddingY: 2 }}>
-          <Typography variant="h1" sx={{ textAlign: "center" }}>
+    <CreationScrollContext.Provider value={{ enabled: true, mobile }}>
+      <Container
+        maxWidth="md"
+        sx={
+          mobile
+            ? {
+                position: "fixed",
+                inset: 0,
+                width: "100%",
+                height,
+                maxWidth: "none",
+                bgcolor: "background.paper",
+                zIndex: "appBar",
+                overflow: "hidden",
+                p: 2,
+                pt: "max(16px, env(safe-area-inset-top))",
+                pb: "max(16px, env(safe-area-inset-bottom))",
+              }
+            : undefined
+        }
+      >
+        <Stack
+          spacing={mobile ? 0 : 2}
+          sx={{ paddingY: mobile ? 0 : 2, height: mobile ? "100%" : undefined }}
+        >
+          <Typography
+            variant="h1"
+            sx={{ textAlign: "center", display: mobile ? "none" : undefined }}
+          >
             Neuen Charakter erstellen
           </Typography>
 
-          <Stepper activeStep={activeStep} orientation="vertical">
+          <Stepper
+            activeStep={activeStep}
+            orientation="vertical"
+            sx={
+              mobile
+                ? {
+                    height: "100%",
+                    minHeight: 0,
+                    "& > .MuiStep-root": { display: "none" },
+                    [`& > .MuiStep-root:nth-of-type(${activeStep + 1})`]: {
+                      display: "flex",
+                      flexDirection: "column",
+                      height: "100%",
+                    },
+                    "& .MuiStepLabel-root, & .MuiStepConnector-root": {
+                      display: "none",
+                    },
+                    "& .MuiStepContent-root": {
+                      m: 0,
+                      p: 0,
+                      border: 0,
+                      minHeight: 0,
+                      flex: 1,
+                    },
+                    "& .MuiStepContent-transition": {
+                      height: "100% !important",
+                    },
+                    "& .MuiCollapse-wrapper, & .MuiCollapse-wrapperInner": {
+                      height: "100%",
+                    },
+                  }
+                : undefined
+            }
+          >
             <Step>
               <StepLabel>
                 Kultur{" "}
@@ -82,8 +188,8 @@ export default function CharacterCreation({
                   <Typography variant="h4">{selectedCulture.name}</Typography>
                 )}
               </StepLabel>
-              <StepContent>
-                <CultureStep onNext={handleNext} onBack={handleClose} />
+              <StepContent transitionDuration={mobile ? 0 : "auto"}>
+                {steps[0]}
               </StepContent>
             </Step>
             <Step>
@@ -93,17 +199,14 @@ export default function CharacterCreation({
                   <Typography variant="h4">{selectedCalling.name}</Typography>
                 )}
               </StepLabel>
-              <StepContent>
-                <CallingStep onNext={handleNext} onBack={handleBack} />
+              <StepContent transitionDuration={mobile ? 0 : "auto"}>
+                {steps[1]}
               </StepContent>
             </Step>
             <Step>
               <StepLabel>Erfahrung</StepLabel>
-              <StepContent>
-                <PreviousExperienceStep
-                  onNext={handleNext}
-                  onBack={handleBack}
-                />
+              <StepContent transitionDuration={mobile ? 0 : "auto"}>
+                {steps[2]}
               </StepContent>
             </Step>
             <Step>
@@ -119,8 +222,8 @@ export default function CharacterCreation({
                   </Typography>
                 )}
               </StepLabel>
-              <StepContent>
-                <EquipmentStep onNext={handleNext} onBack={handleBack} />
+              <StepContent transitionDuration={mobile ? 0 : "auto"}>
+                {steps[3]}
               </StepContent>
             </Step>
             <Step>
@@ -136,8 +239,8 @@ export default function CharacterCreation({
                   </Typography>
                 )}
               </StepLabel>
-              <StepContent>
-                <RewardBenefitStep onNext={handleNext} onBack={handleBack} />
+              <StepContent transitionDuration={mobile ? 0 : "auto"}>
+                {steps[4]}
               </StepContent>
             </Step>
             <Step>
@@ -153,14 +256,14 @@ export default function CharacterCreation({
                   </Typography>
                 )}
               </StepLabel>
-              <StepContent>
-                <PatreonStep onNext={handleNext} onBack={handleBack} />
+              <StepContent transitionDuration={mobile ? 0 : "auto"}>
+                {steps[5]}
               </StepContent>
             </Step>
             <Step>
               <StepLabel>Persönlichkeit</StepLabel>
-              <StepContent>
-                <PersonalityStep onNext={handleSave} onBack={handleBack} />
+              <StepContent transitionDuration={mobile ? 0 : "auto"}>
+                {steps[6]}
               </StepContent>
             </Step>
           </Stepper>

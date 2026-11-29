@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { EditorApp } from "./EditorApp";
 import { createEditorRepository } from "./repository";
 import { createIndexedDbStore } from "../storage/indexedDb";
@@ -212,5 +212,103 @@ export const Speicherfehler: Story = {
     await expect(
       await within(canvasElement).findByRole("alert"),
     ).toHaveTextContent("Speicher nicht verfügbar.");
+  },
+};
+
+export const UngespeicherteAenderungen: Story = {
+  name: "Ungespeicherte Änderungen bewahren",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const confirmation = spyOn(window, "confirm").mockReturnValue(false);
+    try {
+      const card = within(
+        await canvas.findByRole("article", { name: character.name }),
+      );
+      await userEvent.click(card.getByRole("button", { name: "Bearbeiten" }));
+      const name = await canvas.findByRole("textbox", { name: "Name" });
+      await userEvent.clear(name);
+      await userEvent.type(name, "Ungespeicherter Name");
+      const leave = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(leave);
+      expect(leave.defaultPrevented).toBe(true);
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Meine Helden" }),
+      );
+      expect(confirmation).toHaveBeenCalledWith(
+        "Ungespeicherte Änderungen verwerfen?",
+      );
+      expect(name).toHaveValue("Ungespeicherter Name");
+      confirmation.mockReturnValue(true);
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Meine Helden" }),
+      );
+      await canvas.findByRole("article", { name: character.name });
+      expect((await store.list())[0].name).toBe(character.name);
+      const clean = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(clean);
+      expect(clean.defaultPrevented).toBe(false);
+
+      const savedCard = within(
+        canvas.getByRole("article", { name: character.name }),
+      );
+      await userEvent.click(
+        savedCard.getByRole("button", { name: "Bearbeiten" }),
+      );
+      const hope = await canvas.findByRole("spinbutton", {
+        name: "Aktuelle Hoffnung",
+      });
+      await userEvent.clear(hope);
+      await userEvent.type(hope, "11");
+      confirmation.mockClear().mockReturnValue(false);
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Meine Helden" }),
+      );
+      expect(confirmation).toHaveBeenCalledOnce();
+      expect(hope).toHaveValue(11);
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Aktuelle Werte speichern" }),
+      );
+      await waitFor(async () =>
+        expect((await store.list())[0].sheet.currentStats.hope).toBe(11),
+      );
+      await waitFor(() => {
+        const saved = new Event("beforeunload", { cancelable: true });
+        window.dispatchEvent(saved);
+        expect(saved.defaultPrevented).toBe(false);
+      });
+      confirmation.mockClear();
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Meine Helden" }),
+      );
+      await canvas.findByRole("article", { name: character.name });
+      expect(confirmation).not.toHaveBeenCalled();
+    } finally {
+      confirmation.mockRestore();
+    }
+  },
+};
+
+export const ErstellungsentwurfBewahren: Story = {
+  name: "Charakterentwurf beim Abbrechen bewahren",
+  args: { initialRoute: "create" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const confirmation = spyOn(window, "confirm").mockReturnValue(false);
+    try {
+      await selectCulture(canvasElement);
+      await userEvent.click(canvas.getByRole("button", { name: "abbrechen" }));
+      expect(confirmation).toHaveBeenCalledWith(
+        "Ungespeicherte Änderungen verwerfen?",
+      );
+      expect(
+        canvas.getByRole("heading", { name: "Heldenhafte Kulturen" }),
+      ).toBeVisible();
+      confirmation.mockReturnValue(true);
+      await userEvent.click(canvas.getByRole("button", { name: "abbrechen" }));
+      await canvas.findByRole("article", { name: character.name });
+      expect(await store.list()).toHaveLength(1);
+    } finally {
+      confirmation.mockRestore();
+    }
   },
 };

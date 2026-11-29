@@ -1,4 +1,4 @@
-import { Box, Tab, Tabs } from "@mui/material";
+import { Box, Tab, Tabs, useMediaQuery, useTheme } from "@mui/material";
 import {
   Person as PersonIcon,
   Group as GroupIcon,
@@ -9,14 +9,22 @@ import type { Site } from "../context/NavigationContext.tsx";
 
 export default function Sidebar() {
   const { currentSite, setCurrentSite } = useNavigation();
+  const vertical = useMediaQuery(useTheme().breakpoints.up("sm"));
 
   return (
-    <Box sx={{ display: "flex" }}>
+    <Box sx={{ display: "flex", minWidth: 0, flexShrink: 0 }}>
       <Tabs
-        orientation="vertical"
+        orientation={vertical ? "vertical" : "horizontal"}
+        variant="scrollable"
+        scrollButtons="auto"
         value={currentSite}
         onChange={(_, value: Site) => setCurrentSite(value)}
-        sx={{ borderRight: 1, borderColor: "divider" }}
+        sx={{
+          width: "100%",
+          borderRight: vertical ? 1 : 0,
+          borderBottom: vertical ? 0 : 1,
+          borderColor: "divider",
+        }}
       >
         <Tab icon={<PersonIcon />} value="sheet" label="Charakter" />
         <Tab icon={<EditNoteIcon />} value="notes" label="Notizen" />

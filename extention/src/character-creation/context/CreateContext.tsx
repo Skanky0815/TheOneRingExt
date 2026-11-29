@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from "../../hook/useUnsavedChanges";
 import type { Portrait } from "../../portraits/portrait";
 import { creationProblems } from "../helper/validateCreation";
 import { cultureProblems } from "../helper/validateCulture";
@@ -172,6 +173,15 @@ export function CreateContextProvider({
       rewards: [],
     },
   });
+  const [initialCharacter] = useState(character);
+  useUnsavedChanges(
+    !hasSaved &&
+      (character !== initialCharacter ||
+        !!selectedCulture ||
+        !!selectedCalling ||
+        !!patronSelection ||
+        !!selectedReward),
+  );
 
   const createCharacterMutation = useMutation({
     mutationFn: persist,

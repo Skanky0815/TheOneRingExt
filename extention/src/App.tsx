@@ -15,9 +15,9 @@ export default function App() {
   return (
     <RollPresentationProvider>
       <Container disableGutters sx={{ overflowX: "hidden" }}>
-        <Stack direction="row">
+        <Stack direction={{ xs: "column", sm: "row" }}>
           <Sidebar />
-          <Box sx={{ flexGrow: 1, p: 2 }}>
+          <Box sx={{ flexGrow: 1, minWidth: 0, p: 2 }}>
             {currentSite === "sheet" && (
               <CharacterSheetProvider>
                 <Sheet />

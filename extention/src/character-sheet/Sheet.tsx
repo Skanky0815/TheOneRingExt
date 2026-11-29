@@ -23,7 +23,7 @@ import WitsBox from "./component/WitsBox.tsx";
 import VirtuesBox from "./component/VirtuesBox.tsx";
 import CurrentStatsBox from "./component/CurrentStatsBox.tsx";
 import useCharacterSheet from "./hook/useCharacterSheet.ts";
-import Loading from "../component/Loading.tsx";
+import { CharacterLoading } from "../component/CharacterLoading";
 import CreateCharacterButton from "../component/CreateCharacterButton.tsx";
 import { Text } from "./component/Text.tsx";
 import { StrengthSkillsBox } from "./component/StrengthSkillsBox.tsx";
@@ -45,7 +45,7 @@ export default function Sheet() {
     );
 
   if (isLoading) {
-    return <Loading />;
+    return <CharacterLoading variant="sheet" />;
   }
 
   if (!character) {
@@ -62,47 +62,67 @@ export default function Sheet() {
 
   const patron = findPatron(character.sheet.patreon);
   return (
-    <Stack spacing={2} sx={{ height: "100%", width: "100%" }}>
-      <Stack
-        direction="row"
+    <Stack
+      spacing={3}
+      sx={{
+        height: "100%",
+        width: "100%",
+        minWidth: 0,
+        containerType: "inline-size",
+      }}
+    >
+      <Typography
+        variant="h1"
+        sx={{ textAlign: "center", overflowWrap: "anywhere" }}
+      >
+        {character.name}
+      </Typography>
+      <Box
         sx={{
-          marginBottom: 8,
+          display: "grid",
+          gap: 2,
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+          "@container (min-width: 600px)": {
+            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          },
         }}
       >
-        <Box sx={{ flex: 1 }}>
-          <ValueInput
-            label="schätze"
-            value={character.sheet?.treasure || 0}
-            disabled
-          />
-        </Box>
-        <Box sx={{ flex: 1, textAlign: "center" }}>
-          <Typography variant="h1">{character.name}</Typography>
-        </Box>
-        <Stack
-          direction="row"
-          spacing={4}
-          sx={{ flex: 1, justifyContent: "space-between" }}
-        >
-          <ValueInput
-            label="abenteuerpunkte"
-            value={character.sheet?.adventure || 0}
-            disabled
-          />
-          <ValueInput
-            label="fertigkeitspunkte"
-            value={character.sheet?.skill || 0}
-            disabled
-          />
-          <ValueInput
-            label="gemeinschafts wert"
-            value={character.sheet?.fellowship || 0}
-            disabled
-          />
-        </Stack>
-      </Stack>
-      <Stack direction="row" spacing={2}>
-        <Stack spacing={2} sx={{ flex: 1 }}>
+        {[
+          ["Schätze", character.sheet.treasure],
+          ["Abenteuerpunkte", character.sheet.adventure],
+          ["Fertigkeitspunkte", character.sheet.skill],
+          ["Gemeinschaftswert", character.sheet.fellowship],
+        ].map(([label, value]) => (
+          <Stack
+            key={label}
+            spacing={0.5}
+            sx={{ alignItems: "center", minWidth: 0 }}
+          >
+            <ValueInput
+              inputLabel={String(label)}
+              value={Number(value) || 0}
+              disabled
+            />
+            <Typography
+              variant="caption"
+              sx={{ textAlign: "center", overflowWrap: "anywhere" }}
+            >
+              {label}
+            </Typography>
+          </Stack>
+        ))}
+      </Box>
+      <Box
+        sx={{
+          display: "grid",
+          gap: 2,
+          gridTemplateColumns: "minmax(0, 1fr)",
+          "@container (min-width: 600px)": {
+            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          },
+        }}
+      >
+        <Stack spacing={2} sx={{ minWidth: 0 }}>
           <CharacterDetailField
             kind="culture"
             value={character.sheet.culture}
@@ -114,10 +134,16 @@ export default function Sheet() {
           />
           <Text label="Schattenpfad" content={character.sheet?.shadowPath} />
         </Stack>
-        <Box sx={{ flex: 1, textAlign: "center" }}>
+        <Box
+          sx={{
+            textAlign: "center",
+            order: -1,
+            "@container (min-width: 600px)": { order: 0 },
+          }}
+        >
           <PortraitRing name={character.name} portrait={character.portrait} />
         </Box>
-        <Stack spacing={2} sx={{ flex: 1 }}>
+        <Stack spacing={2} sx={{ minWidth: 0 }}>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
             <CharacterDetailField
               kind="patron"
@@ -145,19 +171,24 @@ export default function Sheet() {
             lablePosition="right"
           />
         </Stack>
-      </Stack>
-      <Stack
-        direction={{ sm: "row", xs: "column" }}
-        spacing={2}
-        divider={<Divider orientation="vertical" variant="double" flexItem />}
+      </Box>
+      <Box
+        sx={{
+          display: "grid",
+          gap: 3,
+          gridTemplateColumns: "minmax(0, 1fr)",
+          "@container (min-width: 780px)": {
+            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          },
+        }}
       >
-        <Stack spacing={2} sx={{ flex: 1 }} divider={<Divider flexItem />}>
+        <Stack spacing={2} sx={{ minWidth: 0 }} divider={<Divider flexItem />}>
           <StrengthBox />
           <StrengthSkillsBox />
           <CombatBox />
           <WarGearBox />
         </Stack>
-        <Stack spacing={2} sx={{ flex: 1 }}>
+        <Stack spacing={2} sx={{ minWidth: 0 }}>
           <HeartBox />
           <Divider flexItem>
             <Typography variant="h4">fertigkeiten</Typography>
@@ -168,13 +199,13 @@ export default function Sheet() {
           <Divider flexItem />
           <EquipmentBox />
         </Stack>
-        <Stack spacing={2} sx={{ flex: 1 }} divider={<Divider flexItem />}>
+        <Stack spacing={2} sx={{ minWidth: 0 }} divider={<Divider flexItem />}>
           <WitsBox />
           <WitsSkillsBox />
           <VirtuesBox />
           <CurrentStatsBox />
         </Stack>
-      </Stack>
+      </Box>
     </Stack>
   );
 }

@@ -1,5 +1,9 @@
 import { CreationStepLayout } from "./CreationStepLayout";
 import {
+  confirmDiscardChanges,
+  useUnsavedChanges,
+} from "../../hook/useUnsavedChanges";
+import {
   Box,
   Card,
   CardContent,
@@ -77,6 +81,12 @@ export const PreviousExperienceStep = ({
   );
   const totalSpent = spent + spentCombatCapabilities;
   const points = TOTAL_POINTS - totalSpent;
+  const draftChanged =
+    allSkills.some((skill) => draftValues[skill.name] !== skill.value) ||
+    character.sheet.combatCapabilities.some(
+      (skill) => draftCombatCapabilities[skill.name] !== skill.value,
+    );
+  useUnsavedChanges(draftChanged);
 
   const handleSkillChange = ({ name }: Skill, value: number) => {
     const base = baseValues[name] ?? 0;
@@ -142,7 +152,9 @@ export const PreviousExperienceStep = ({
       actions={
         <StepActions
           onNext={handleNext}
-          onBack={onBack}
+          onBack={() => {
+            if (!draftChanged || confirmDiscardChanges()) onBack();
+          }}
           nextDisabled={points !== 0}
         />
       }
@@ -163,13 +175,16 @@ export const PreviousExperienceStep = ({
           </Typography>
         </CardContent>
         <Divider />
-        <CardContent>
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{ alignItems: "center", flexWrap: "wrap" }}
-            useFlexGap
-            divider={<Divider orientation="vertical" flexItem />}
+        <CardContent sx={{ containerType: "inline-size" }}>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: "minmax(0, 1fr)",
+              gap: 2,
+              "@container (min-width: 780px)": {
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+              },
+            }}
           >
             <Box sx={{ flex: 1 }}>
               {character.sheet.skills.strength.map((skill) => (
@@ -204,8 +219,16 @@ export const PreviousExperienceStep = ({
                 />
               ))}
             </Box>
-          </Stack>
-          <Box sx={{ width: 0.32, marginTop: 2 }}>
+          </Box>
+          <Box
+            sx={{
+              width: "100%",
+              marginTop: 2,
+              "@container (min-width: 780px)": {
+                width: "calc((100% - 32px) / 3)",
+              },
+            }}
+          >
             {character.sheet.combatCapabilities.map((combatCapability) => {
               const handleMouseEnter = (hoverValue: number) => {
                 const current =

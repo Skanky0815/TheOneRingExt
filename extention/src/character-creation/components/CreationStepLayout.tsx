@@ -14,9 +14,15 @@ export function CreationStepLayout({
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const scrollIntoView = useContext(CreationScrollContext);
+  const { enabled: scrollIntoView, mobile } = useContext(CreationScrollContext);
   useEffect(() => {
     if (!scrollIntoView) return;
+    if (mobile) {
+      const frame = requestAnimationFrame(() =>
+        root.current?.querySelector("h3")?.focus({ preventScroll: true }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
     let frame: number;
     const reveal = () => {
       cancelAnimationFrame(frame);
@@ -40,20 +46,24 @@ export function CreationStepLayout({
       window.removeEventListener("resize", reveal);
       stepper?.removeEventListener("transitionend", afterStepTransition);
     };
-  }, [scrollIntoView]);
+  }, [scrollIntoView, mobile]);
 
   return (
     <Stack
       ref={root}
       spacing={0}
       sx={{
-        height: "min(720px, calc(100dvh - 160px))",
-        minHeight: 240,
+        height: mobile ? "100%" : "min(720px, calc(100dvh - 160px))",
+        minHeight: mobile ? 0 : 240,
         minWidth: 0,
         overflow: "hidden",
       }}
     >
-      <Typography variant="h3" sx={{ flexShrink: 0, mb: 0, py: 1 }}>
+      <Typography
+        variant="h3"
+        tabIndex={mobile ? -1 : undefined}
+        sx={{ flexShrink: 0, mb: 0, py: 1 }}
+      >
         {title}
       </Typography>
       <Stack
@@ -69,6 +79,7 @@ export function CreationStepLayout({
           overflowX: "hidden",
           overscrollBehavior: "contain",
           scrollbarGutter: "stable",
+          "& > *": { flexShrink: 0 },
           py: 1,
           pr: 1,
         }}

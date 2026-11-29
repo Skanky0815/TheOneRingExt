@@ -36,6 +36,7 @@ export function CreationChoiceCard({
       sx={{
         width: avatar ? "100%" : 400,
         maxWidth: "100%",
+        containerType: avatar ? "inline-size" : undefined,
         border: "2px solid",
         borderColor: selected ? "primary.main" : "transparent",
       }}
@@ -72,12 +73,23 @@ export function CreationChoiceCard({
                 )}
               </Avatar>
             }
-            title={<Typography variant="h3">{name}</Typography>}
+            title={
+              <Typography variant="h3" sx={{ overflowWrap: "anywhere" }}>
+                {name}
+              </Typography>
+            }
             subheader={description}
             sx={{
               textAlign: "left",
               "& .MuiCardHeader-content": { minWidth: 0 },
               "& .MuiCardHeader-subheader": { overflowWrap: "anywhere" },
+              "@container (max-width: 240px)": {
+                flexDirection: "column",
+                alignItems: "flex-start",
+                gap: 1,
+                "& .MuiCardHeader-avatar": { mr: 0 },
+                "& .MuiCardHeader-content": { width: "100%" },
+              },
             }}
           />
         ) : (

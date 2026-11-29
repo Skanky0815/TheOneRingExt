@@ -1,3 +1,9 @@
+import {
+  confirmDiscardChanges,
+  useUnsavedChanges,
+} from "../hook/useUnsavedChanges";
+import { CharacterLoading } from "../component/CharacterLoading";
+import { useAutoDismiss } from "../hook/useAutoDismiss";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -90,19 +96,36 @@ function EditorBody({
   );
   useEffect(() => {
     if (initialRoute !== undefined) return;
-    const change = () => setRoute(window.location.hash.slice(1));
+    const change = () => {
+      const next = window.location.hash.slice(1);
+      if (next === route) return;
+      if (confirmDiscardChanges()) setRoute(next);
+      else
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}${route ? `#${route}` : ""}`,
+        );
+    };
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
-  }, [initialRoute]);
-  const navigate = (next: string) => {
+  }, [initialRoute, route]);
+  const navigate = (next: string, confirmed = false) => {
+    if (next !== route && !confirmed && !confirmDiscardChanges()) return;
     setRoute(next);
-    if (initialRoute === undefined) window.location.hash = next;
+    if (initialRoute === undefined && next !== route)
+      window.history.pushState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}${next ? `#${next}` : ""}`,
+      );
   };
   const client = useQueryClient();
   useCharacterChanges();
   const refresh = () => client.invalidateQueries({ queryKey: key });
   const heroes = useQuery({ queryKey: key, queryFn: store.list, retry: false });
   const [message, setMessage] = useState<string | null>(null);
+  useAutoDismiss(message, setMessage);
   const [remove, setRemove] = useState<Character | null>(null);
   const mutation = useMutation({
     mutationFn: async (action: () => Promise<unknown>) => {
@@ -185,13 +208,15 @@ function EditorBody({
               onSaved={(saved) => {
                 void refresh();
                 setMessage("Held lokal gespeichert.");
-                navigate(`hero/${encodeURIComponent(saved.id)}`);
+                navigate(`hero/${encodeURIComponent(saved.id)}`, true);
               }}
             >
-              <CharacterCreation onClose={() => navigate("")} />
+              <CharacterCreation onClose={() => navigate("", true)} />
             </CreateContextProvider>
           ) : heroes.isPending ? (
-            <Typography role="status">Helden werden geladen …</Typography>
+            <CharacterLoading
+              variant={route.startsWith("hero/") ? "sheet" : "editor"}
+            />
           ) : heroes.error ? (
             <Stack spacing={2}>
               <Alert severity="error">{heroes.error.message}</Alert>
@@ -434,6 +459,7 @@ function HeroEditor({
   onExport: () => void;
 }) {
   const [name, setName] = useState(hero.name);
+  useUnsavedChanges(name !== hero.name);
   return (
     <Stack spacing={2}>
       <Typography variant="h2">Held bearbeiten</Typography>

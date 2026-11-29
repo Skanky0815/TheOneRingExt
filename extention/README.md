@@ -585,6 +585,13 @@ Lade-, Dekodier- und Speicherfehler bleiben sichtbar; fehlende Vorschaubilder
 zeigen Saurons Auge. Ein abgebrochener oder fehlgeschlagener Download ersetzt
 kein gespeichertes Porträt.
 
+Auch die nachträgliche Porträtauswahl verwendet die Avatar-Karten der
+Charaktererstellung: runder Avatar, Porträtname, Kultur, Berufung und Geschlecht
+als Untertitel sowie die gemeinsame Markierung für die aktuelle Auswahl.
+Im Erfahrungsschritt stehen die drei Fertigkeitsblöcke auf schmalen Ansichten
+untereinander; erst ab 780 Pixel verfügbarer Inhaltsbreite erscheinen sie
+nebeneinander. Die Kampffähigkeiten nutzen auf schmalen Ansichten die volle Breite.
+
 Assets und vollständige Imagegen-Prompts liegen unter
 `src/assets/img/portraits/`, die Bildzuordnungen in `portraits/library.ts`.
 Storybook: `Charaktererstellung/Illustrationen/Porträts` bietet Controls für
@@ -747,6 +754,15 @@ Im Ausrüstungsschritt gliedern vier Accordions die Auswahl in Waffen, Rüstung
 geöffnet; jeweils nur ein Bereich ist aufgeklappt. Die Auswahl bleibt beim
 Wechsel erhalten, Titel und Navigation bleiben sichtbar.
 
+Auf mobilen Ansichten unter 600 Pixeln füllt der aktive Erstellungsschritt den
+sichtbaren Bereich. „Weiter“ öffnet den nächsten Abschnitt oben und fokussiert
+seine Überschrift. Nur der Inhalt zwischen Überschrift und Navigation scrollt;
+die äußere Seite ist währenddessen gesperrt. Lange Karten bleiben vollständig
+erreichbar. Die Höhe folgt dem sichtbaren Browserbereich auch bei eingeblendeter
+Bildschirmtastatur; beim Verlassen wird die Seitensperre entfernt.
+Die Desktop-Schrittübersicht bleibt erhalten. Der Storybook-Test
+„Schrittwechsel und Scrollbereich“ prüft dies mit 390 × 844 Pixeln.
+
 In der Heldenübersicht stehen Neu, Import und Export als Outline-Buttons mit
 Icons oberhalb der Auswahl; auf kleinen Ansichten bricht die Leiste um.
 Der dauerhafte Speicherhinweis steht unterhalb der Heldenkarten.
@@ -757,5 +773,24 @@ PNG-Zuschnitt wie in der Anwendung. Testfälle ohne Porträt bleiben gesondert e
 
 Verwaltungsaktionen wie Speichern, Porträt, Import/Export, Übernehmen,
 Hinzufügen und Schließen tragen passende MUI-Icons zusätzlich zur Beschriftung.
+Vorübergehende Erfolgs- und Porträtrückmeldungen verschwinden nach sechs Sekunden.
+Fehler, Warnungen und dauerhafte Speicherhinweise bleiben sichtbar.
+Heldenübersicht, Charakterbogen und eigenständiger Editor zeigen beim ersten
+Laden MUI-Skeletons passend zur jeweiligen Ansicht. Vorhandene Daten bleiben bei
+Hintergrundaktualisierungen sichtbar. Die Vorschau unter
+„Komponenten/Charakter-Ladeansicht“ bietet alle Varianten über Controls; bei
+reduzierter Bewegung sind die Platzhalter nicht animiert.
+
+Auf dem Handy liegt die Navigation oberhalb des Inhalts. Name und Ressourcen
+des Charakterbogens umbrechen unabhängig; Porträt, Angaben und Fertigkeiten
+richten sich nach der tatsächlich verfügbaren Inhaltsbreite. Lange Texte
+vergrößern ihre Felder, statt nachfolgende Beschriftungen zu überlagern.
+
+Ungespeicherte Namen, aktuelle Ressourcen und übernommene Charakterentwürfe
+schützen interne Ansichtswechsel mit einer Verwerfen-Abfrage. Bei abgelehnter
+Abfrage bleiben die Eingaben erhalten. Beim Verlassen bzw. Neuladen der Seite
+wird die native Browserwarnung angefordert; ihr Erscheinen beim Schließen eines
+Owlbear-Popovers hängt vom Host und Browser ab. Dieser Schutz speichert keine
+Entwürfe automatisch und ändert das Sicherungsformat nicht.
 Auch das Porträtmenü kennzeichnet Bildauswahl, Upload, Verknüpfung und Löschen
 mit Icons. Reine Spielwert- und Gegenstandsauswahlen behalten ihre Darstellung.

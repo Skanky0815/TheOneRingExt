@@ -1,3 +1,5 @@
+import { useUnsavedChanges } from "../../hook/useUnsavedChanges";
+import { useAutoDismiss } from "../../hook/useAutoDismiss";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import ValueInput from "./ValueInput";
 import {
@@ -90,6 +92,7 @@ function StatsForm({
     numericFields.some((key) => draft[key] !== String(stats[key])) ||
     draft.wounded !== stats.wounded ||
     draft.injury !== stats.injury;
+  useUnsavedChanges(changed);
   const save = () => {
     if (numericFields.some(invalid)) {
       setInputError("Bitte die markierten Werte korrigieren.");
@@ -308,6 +311,7 @@ function StatsForm({
 export default function CurrentStatsBox() {
   const { character, saveCurrentStats } = useCharacterSheet();
   const [message, setMessage] = useState<string | null>(null);
+  useAutoDismiss(message, setMessage);
   if (!character) return null;
   const stats = character.sheet.currentStats;
   const load = equipmentLoad(character.sheet);

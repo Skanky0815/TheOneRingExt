@@ -1,3 +1,4 @@
+import { confirmDiscardChanges } from "../hook/useUnsavedChanges";
 import { createContext, type ReactNode, useState } from "react";
 
 export type Site = "sheet" | "notes" | "characters";
@@ -19,7 +20,15 @@ export function NavigationContextProvider({
   const [currentSite, setCurrentSite] = useState<Site>("sheet");
 
   return (
-    <NavigationContext.Provider value={{ currentSite, setCurrentSite }}>
+    <NavigationContext.Provider
+      value={{
+        currentSite,
+        setCurrentSite: (site) => {
+          if (site === currentSite || confirmDiscardChanges())
+            setCurrentSite(site);
+        },
+      }}
+    >
       {children}
     </NavigationContext.Provider>
   );

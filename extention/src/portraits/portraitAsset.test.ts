@@ -22,6 +22,7 @@ vi.mock("./portrait", () => ({
 vi.mock("./tokenAssetCache", () => ({ tokenAssetCache: cache }));
 vi.mock("./sharedPortrait", () => ({ checkSharedPortrait: check }));
 import {
+  findPortraitAsset,
   getPortraitAsset,
   linkPortraitAsset,
   uploadPortraitAsset,
@@ -69,6 +70,13 @@ describe("Porträt-Verknüpfung", () => {
       "Ungültiges Bild",
     );
     expect(cache).not.toHaveBeenCalled();
+  });
+  it("liest den gespeicherten Verknüpfungsstatus ohne weitere Uploads", async () => {
+    await expect(findPortraitAsset(portrait)).resolves.toBeUndefined();
+    cache.mockResolvedValueOnce(image);
+    await expect(findPortraitAsset(portrait)).resolves.toEqual(image);
+    expect(obr.assets.uploadImages).not.toHaveBeenCalled();
+    expect(obr.assets.downloadImages).not.toHaveBeenCalled();
   });
   it("öffnet beim Lesen nie Dialoge, auch wenn keine Verknüpfung existiert", async () => {
     await expect(getPortraitAsset(portrait)).rejects.toThrow(

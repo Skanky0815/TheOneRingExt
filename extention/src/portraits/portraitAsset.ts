@@ -59,19 +59,26 @@ export async function linkPortraitAsset(portrait: Portrait) {
   await tokenAssetCache(key, image);
 }
 
-/** Selecting a hero never opens upload or asset pickers. */
-export async function getPortraitAsset(portrait: Portrait) {
+/** Check the persistent link without opening any Owlbear dialog. */
+export async function findPortraitAsset(portrait: Portrait) {
   const { key, guard } = await assetIdentity(portrait);
   const cached = await tokenAssetCache(key);
   guard();
-  if (!cached)
-    throw new Error(
-      "Bitte beim Porträt zuerst in Owlbear speichern und anschließend über „Tokenbild auswählen“ verknüpfen.",
-    );
+  if (!cached) return undefined;
   try {
     return await checkSharedPortrait(cached);
   } catch (error) {
     await tokenAssetCache(key, null);
     throw error;
   }
+}
+
+/** Selecting a hero never opens upload or asset pickers. */
+export async function getPortraitAsset(portrait: Portrait) {
+  const image = await findPortraitAsset(portrait);
+  if (!image)
+    throw new Error(
+      "Bitte beim Porträt zuerst in Owlbear speichern und anschließend über „Tokenbild auswählen“ verknüpfen.",
+    );
+  return image;
 }

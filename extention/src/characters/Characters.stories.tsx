@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Title, Description, Primary } from "@storybook/addon-docs/blocks";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import Characters from "./Characters";
 import { resetStore, requests } from "../storybook/characterStore";
@@ -8,9 +9,19 @@ const meta = {
   title: "Abläufe/Heldenübersicht",
   parameters: {
     docs: {
+      // Each preview owns its mock store/SDK; error and empty stories must not
+      // overwrite the data shown by the other examples on the Docs page.
+      story: { inline: false, height: "720px" },
+      page: () => (
+        <>
+          <Title />
+          <Description />
+          <Primary />
+        </>
+      ),
       description: {
         component:
-          "Heldenübersicht mit aktivem Charakter, Attributen und Aktionen zum Erstellen, Wechseln und Löschen. Aktive Helden werden gegen Löschen geschützt. Alle Änderungen betreffen ausschließlich die lokale Beispieldatenliste.",
+          "Heldenübersicht mit aktivem Charakter, Attributen und Aktionen zum Erstellen, Wechseln und Löschen. Aktive Helden werden gegen Löschen geschützt. Die Vorschau zeigt zwei Heldenkarten samt Porträtmenü. Alle Änderungen betreffen ausschließlich die lokale Beispieldatenliste. Leere Liste, Speicherfehler und Interaktionstests sind als einzelne Stories in der Seitenleiste verfügbar.",
       },
     },
   },
@@ -20,10 +31,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Populated: Story = {
+  beforeEach: () =>
+    resetStore([
+      character,
+      { ...character, id: "other-hero", roomId: null, name: "Balin" },
+    ]),
   parameters: {
     docs: {
       description: {
-        story: "Heldenübersicht mit Alaric als aktivem Charakter.",
+        story:
+          "Zwei Heldenkarten mit Alaric als aktivem Charakter und Balin zur Auswahl.",
       },
     },
   },
@@ -34,11 +51,20 @@ export const Populated: Story = {
       )[0],
     ).toBeVisible();
     const canvas = within(canvasElement);
+    expect(await canvas.findByRole("heading", { name: "Balin" })).toBeVisible();
+    expect(
+      canvas.getByRole("button", { name: "Held Alaric auswählen" }),
+    ).toBeVisible();
+    expect(
+      canvas.getByRole("button", { name: "Held Balin auswählen" }),
+    ).toBeVisible();
     const actions = canvas.getByRole("group", {
       name: "Porträtaktionen für Alaric",
     });
     expect(
-      within(actions).getByRole("button", { name: "Porträt hochladen" }),
+      within(actions).getByRole("button", {
+        name: "Porträtaktionen für Alaric öffnen",
+      }),
     ).toBeVisible();
     expect(
       canvas.queryByRole("button", {
@@ -208,7 +234,12 @@ export const PortraitAndToken: Story = {
     expect(obr.assets.downloadImages).not.toHaveBeenCalled();
     expect(obr.assets.uploadImages).toHaveBeenCalledTimes(1);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Tokenbild auswählen" }),
+      canvas.getByRole("button", { name: "Porträtaktionen für Alaric öffnen" }),
+    );
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByRole("menuitem", {
+        name: "Tokenbild auswählen",
+      }),
     );
     await canvas.findByText(/Die Owlbear-Bildauswahl wurde abgebrochen/);
     expect(obr.scene.items.addItems).not.toHaveBeenCalled();
@@ -236,7 +267,14 @@ export const PortraitAndToken: Story = {
     ]);
     try {
       await userEvent.click(
-        canvas.getByRole("button", { name: "Tokenbild auswählen" }),
+        canvas.getByRole("button", {
+          name: "Porträtaktionen für Alaric öffnen",
+        }),
+      );
+      await userEvent.click(
+        await within(canvasElement.ownerDocument.body).findByRole("menuitem", {
+          name: "Tokenbild auswählen",
+        }),
       );
       await canvas.findByText(/Tokenbild verknüpft/);
       await userEvent.click(
@@ -261,7 +299,25 @@ export const PortraitAndToken: Story = {
       expect(obr.scene.items.addItems).toHaveBeenCalledTimes(1);
       expect(obr.assets.uploadImages).toHaveBeenCalledTimes(calls);
       expect(obr.assets.downloadImages).toHaveBeenCalledTimes(2);
-      await userEvent.click(canvas.getByRole("button", { name: "Entfernen" }));
+      await userEvent.click(
+        canvas.getByRole("button", {
+          name: "Porträtaktionen für Alaric öffnen",
+        }),
+      );
+      const menu = within(
+        await within(canvasElement.ownerDocument.body).findByRole("menu"),
+      );
+      await menu.findByRole("menuitem", { name: "Löschen" });
+      await waitFor(() =>
+        expect(menu.getAllByRole("menuitem")).toHaveLength(2),
+      );
+      await waitFor(() =>
+        expect(menu.getByRole("menuitem", { name: "Ersetzen" })).toBeVisible(),
+      );
+      expect(
+        menu.queryByRole("menuitem", { name: "Tokenbild auswählen" }),
+      ).not.toBeInTheDocument();
+      await userEvent.click(menu.getByRole("menuitem", { name: "Löschen" }));
       await waitFor(() =>
         expect(
           canvas.queryByRole("img", { name: "Porträt von Alaric" }),

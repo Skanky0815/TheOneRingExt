@@ -27,6 +27,11 @@ Charakterbogen mit eigenen 3D-Würfeln für Würfelproben.
   Helden bei Auswahl ohne neue Duplikate auf dem Spielfeld platzieren. Einmalige
   Bildfreigabe beim Porträt-Upload über die Owlbear-Bilddialoge; Porträt im Charakterbogen hinter dem Ring.
   Der Upload-Button speichert zuerst lokal und öffnet dann den Owlbear-Upload.
+  Die Aktionen sind im Porträtmenü zusammengefasst. Nach erfolgreicher Verknüpfung
+  erscheinen dort nur „Ersetzen“ und „Löschen“. Beim Öffnen wird die gespeicherte
+  Verknüpfung geprüft; bei fehlendem oder nicht mehr erreichbarem Bild stehen die
+  Einrichtungsschritte wieder bereit. „Löschen“ entfernt das lokale Porträt; ein
+  vorhandener Spielfeld-Token und die Owlbear-Bibliothek bleiben erhalten.
   Nach dem Speichern im gewählten Owlbear-Ordner mit „Tokenbild auswählen“
   das neue `TOR-Portraet-…` verknüpfen. Beide Schritte sind getrennt, da die
   Upload-API keinen bestätigten Speichererfolg und keine Bildadresse zurückgibt.

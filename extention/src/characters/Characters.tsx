@@ -8,6 +8,7 @@ import {
   Card,
   CardContent,
   CardHeader,
+  Divider,
   IconButton,
   Stack,
   Tooltip,
@@ -304,10 +305,11 @@ export default function Characters() {
                 />
               </Stack>
             </CardContent>
+            <Divider />
             <CardActions
               role="group"
               aria-label={`Porträtaktionen für ${character.name}`}
-              sx={{ px: 2, pt: 0, pb: 2 }}
+              sx={{ p: 2 }}
             >
               <PortraitEditor
                 compact

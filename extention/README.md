@@ -4,6 +4,12 @@ React, TypeScript, Vite und MUI; Owlbear Rodeo stellt den Spielerkontext und
 eigene 3D-Würfel die Würfelproben. Charaktere werden lokal in IndexedDB
 verwaltet. Ein eigener Server ist für den Betrieb nicht erforderlich.
 
+Direkt starten: [Webeditor](https://skanky0815.github.io/TheOneRingExt/editor/)
+oder [Owlbear-Manifest](https://skanky0815.github.io/TheOneRingExt/manifest.json).
+Die [Installationsanleitung](../README.md#in-owlbear-rodeo-installieren) erklärt
+das Hinzufügen zum Profil und Aktivieren im Raum; dort steht auch der
+JSON-Austausch zwischen Webeditor und Owlbear.
+
 ## Entwicklung
 
 Mit Node.js 24 im Verzeichnis `extention/`:

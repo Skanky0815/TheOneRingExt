@@ -12,6 +12,38 @@ Erweiterung für [Owlbear Rodeo](https://www.owlbear.rodeo/) zum Rollenspiel
 „The One Ring“. Sie verbindet Charaktererstellung, Heldenverwaltung und
 Charakterbogen mit eigenen 3D-Würfeln für Würfelproben.
 
+## Direkt nutzen
+
+- **Webversion:** [Charaktereditor öffnen](https://skanky0815.github.io/TheOneRingExt/editor/) –
+  Charaktere auch außerhalb von Owlbear erstellen und verwalten.
+- **Owlbear-Installation:** [Manifest öffnen / Installationslink kopieren](https://skanky0815.github.io/TheOneRingExt/manifest.json).
+
+### In Owlbear Rodeo installieren
+
+1. Bei [Owlbear Rodeo](https://www.owlbear.rodeo/) anmelden und im Profil den
+   Bereich **Extensions** öffnen.
+2. **Add Extension** wählen und diese Manifest-URL als Installationslink einfügen:
+
+   ```text
+   https://skanky0815.github.io/TheOneRingExt/manifest.json
+   ```
+
+3. Die Erweiterung hinzufügen und im gewünschten Raum über das Erweiterungsmenü
+   aktivieren. Bei einem neuen Raum kann sie bereits beim Erstellen ausgewählt werden.
+4. Im Raum oben links das Symbol von **The One Ring** öffnen und einen Helden
+   erstellen oder eine JSON-Sicherung importieren.
+
+Siehe auch die [offizielle Owlbear-Installationsanleitung](https://extensions.owlbear.rodeo/guide).
+
+### Einen Helden aus der Webversion übernehmen
+
+Im [Webeditor](https://skanky0815.github.io/TheOneRingExt/editor/) den Helden
+erstellen und über **Export** als JSON sichern. Anschließend in der
+Owlbear-Erweiterung **Import** verwenden und den importierten Helden für den Raum
+auswählen. Webeditor und Owlbear haben getrennte lokale Speicher; der Import
+legt eine neue Kopie an, einschließlich Porträt. Für einen Porträt-Token ist die
+einmalige Verknüpfung mit einem Owlbear-Bild erforderlich.
+
 ## Aktueller Stand
 
 - **Charaktererstellung:** Schrittweiser Ablauf mit Kultur, Berufung,

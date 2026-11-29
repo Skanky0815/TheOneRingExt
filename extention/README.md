@@ -639,6 +639,14 @@ der Mitte des sichtbaren Kartenausschnitts auf der Charakterebene, sind sichtbar
 unverriegelt und ein Rasterfeld groß. Raumrechte werden geprüft und weiterhin
 durch Owlbear durchgesetzt. Beim Wechsel bleibt der bisherige Token stehen.
 
+Im Owlbear-Charakterbogen stehen oben links ein X zum Schließen und daneben
+„Token platzieren“. Der Platzierungsbutton ist gesperrt, wenn der eigene Token
+dieses Helden bereits in der aktuellen Szene liegt, keine Szene bereit ist oder
+der Status noch geprüft wird. Änderungen an der Szene aktualisieren den Zustand;
+nach Entfernen des Tokens lässt er sich erneut platzieren. Fehler bleiben sichtbar.
+Das Schließen berücksichtigt ungespeicherte Ressourcen. Der eigenständige Editor
+zeigt diese Owlbear-Aktionen nicht an.
+
 Eine feste ID aus Raum, Spieler und Held sowie entsprechende Token-Metadaten
 verhindern Duplikate. Doppelklicks werden zusammengeführt; Web Locks serialisieren
 Fenster derselben Origin. Ein vorhandener eigener Token wird aktualisiert, ohne

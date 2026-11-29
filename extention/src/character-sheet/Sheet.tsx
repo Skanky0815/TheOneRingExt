@@ -1,3 +1,5 @@
+import { SheetActions } from "./component/SheetActions";
+import { useStandalone } from "../context/StandaloneContext";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import { findPatron } from "../assets/Patrons";
@@ -32,6 +34,17 @@ import { HeartSkillsBox } from "./component/HeartSkillsBox.tsx";
 import { CharacterDetailField } from "./component/CharacterDetailField";
 
 export default function Sheet() {
+  const standalone = useStandalone();
+  const { character } = useCharacterSheet();
+  return (
+    <Stack spacing={2} sx={{ minWidth: 0 }}>
+      {!standalone && <SheetActions character={character} />}
+      <SheetContent />
+    </Stack>
+  );
+}
+
+function SheetContent() {
   const { character, isLoading, error, retry } = useCharacterSheet();
 
   if (error)

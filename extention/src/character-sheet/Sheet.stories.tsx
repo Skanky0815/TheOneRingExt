@@ -1,3 +1,4 @@
+import { ensureHeroToken } from "../portraits/heroToken";
 import {
   sheetArgs,
   sheetArgTypes,
@@ -5,7 +6,7 @@ import {
 } from "../storybook/decorators";
 import { createControlledDice } from "../storybook/controlledDice";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
 import CharacterSheetContext, {
   CharacterSheetProvider,
 } from "./context/CharacterSheetContext";
@@ -15,7 +16,11 @@ import { Alert, Typography } from "@mui/material";
 import { libraryPortrait } from "../storybook/portraitFixture";
 import { resetStore } from "../storybook/characterStore";
 import { character } from "../storybook/fixtures";
-import obr from "../storybook/obr";
+import obr, {
+  sceneItems,
+  replaceSceneItems,
+  changeSceneReady,
+} from "../storybook/obr";
 import Sheet from "./Sheet";
 import { withSheet } from "../storybook/decorators";
 import {
@@ -325,5 +330,117 @@ export const PortraitBehindRing: Story = {
     expect(
       canvas.getAllByRole("img", { name: "Porträt von Alaric" }),
     ).toHaveLength(1);
+  },
+};
+
+export const TokenPlatzierenUndSchliessen: Story = {
+  name: "Token platzieren und Bogen schließen",
+  parameters: { controls: { disable: true } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const place = canvas.getByRole("button", { name: "Token platzieren" });
+    await waitFor(() => expect(place).toBeEnabled());
+    await userEvent.click(place);
+    await waitFor(() => expect(sceneItems).toHaveLength(1));
+    await waitFor(() => expect(place).toBeDisabled());
+    expect(obr.scene.items.addItems).toHaveBeenCalledTimes(1);
+    replaceSceneItems([]);
+    await waitFor(() => expect(place).toBeEnabled());
+    await userEvent.click(place);
+    await waitFor(() => expect(sceneItems).toHaveLength(1));
+    await waitFor(() => expect(place).toBeDisabled());
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Charakterbogen schließen" }),
+    );
+    expect(obr.action.close).toHaveBeenCalledOnce();
+  },
+};
+
+export const TokenOhneSzene: Story = {
+  name: "Token bei Szenenwechsel",
+  parameters: { controls: { disable: true } },
+  beforeEach: () => {
+    changeSceneReady(false);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const place = canvas.getByRole("button", { name: "Token platzieren" });
+    expect(place).toBeDisabled();
+    changeSceneReady(true);
+    await waitFor(() => expect(place).toBeEnabled());
+    changeSceneReady(false);
+    await waitFor(() => expect(place).toBeDisabled());
+    expect(obr.scene.items.addItems).not.toHaveBeenCalled();
+  },
+};
+
+export const TokenFehlerUndWiederholen: Story = {
+  name: "Token-Platzierungsfehler",
+  parameters: { controls: { disable: true } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    obr.player.hasPermission.mockResolvedValue(false);
+    const place = canvas.getByRole("button", { name: "Token platzieren" });
+    await waitFor(() => expect(place).toBeEnabled());
+    await userEvent.click(place);
+    expect(await canvas.findByRole("alert")).toHaveTextContent("Rechte");
+    expect(sceneItems).toHaveLength(0);
+    obr.player.hasPermission.mockResolvedValue(true);
+    await waitFor(() => expect(place).toBeEnabled());
+    await userEvent.click(place);
+    await waitFor(() => expect(sceneItems).toHaveLength(1));
+    expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+  },
+};
+
+export const SchliessenMitUngespeichertenWerten: Story = {
+  name: "Ungespeicherte Werte beim Schließen bewahren",
+  parameters: { controls: { disable: true } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const confirmation = spyOn(window, "confirm").mockReturnValue(false);
+    try {
+      const hope = canvas.getByRole("spinbutton", {
+        name: "Aktuelle Hoffnung",
+      });
+      await userEvent.clear(hope);
+      await userEvent.type(hope, "11");
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Charakterbogen schließen" }),
+      );
+      expect(confirmation).toHaveBeenCalledOnce();
+      expect(obr.action.close).not.toHaveBeenCalled();
+      expect(hope).toHaveValue(11);
+      confirmation.mockReturnValue(true);
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Charakterbogen schließen" }),
+      );
+      expect(obr.action.close).toHaveBeenCalledOnce();
+    } finally {
+      confirmation.mockRestore();
+    }
+  },
+};
+
+export const TokenBereitsVorhanden: Story = {
+  name: "Vorhandenen Token erkennen",
+  parameters: { controls: { disable: true } },
+  beforeEach: async () => {
+    await ensureHeroToken(character);
+    obr.scene.items.addItems.mockClear();
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const place = canvas.getByRole("button", { name: "Token platzieren" });
+    await userEvent.hover(place.parentElement!);
+    await waitFor(async () =>
+      expect(await page.findByRole("tooltip")).toHaveTextContent(
+        "bereits auf dem Spielfeld",
+      ),
+    );
+    expect(place).toBeDisabled();
+    expect(sceneItems).toHaveLength(1);
+    expect(obr.scene.items.addItems).not.toHaveBeenCalled();
   },
 };

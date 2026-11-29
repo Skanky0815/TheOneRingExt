@@ -8,6 +8,16 @@ import { fn } from "storybook/test";
 type Message = { data: unknown };
 const listeners = new Map<string, Set<(message: Message) => void>>();
 export let sceneItems: Item[] = [];
+const itemListeners = new Set<(items: Item[]) => void>();
+const readyListeners = new Set<(ready: boolean) => void>();
+export function replaceSceneItems(items: Item[]) {
+  sceneItems = structuredClone(items);
+  itemListeners.forEach((callback) => callback(structuredClone(sceneItems)));
+}
+export function changeSceneReady(ready: boolean) {
+  obr.scene.isReady.mockResolvedValue(ready);
+  readyListeners.forEach((callback) => callback(ready));
+}
 const obr = {
   isAvailable: false,
   isReady: true,
@@ -28,15 +38,27 @@ const obr = {
   },
   scene: {
     isReady: fn(async () => true),
-    onReadyChange: fn((_callback: (ready: boolean) => void) => () => {}),
+    onReadyChange: fn((callback: (ready: boolean) => void) => {
+      readyListeners.add(callback);
+      return () => {
+        readyListeners.delete(callback);
+      };
+    }),
     items: {
+      onChange: fn((callback: (items: Item[]) => void) => {
+        itemListeners.add(callback);
+        return () => {
+          itemListeners.delete(callback);
+        };
+      }),
       getItems: fn(async () => structuredClone(sceneItems)),
       addItems: fn(async (items: Item[]) => {
-        sceneItems.push(...structuredClone(items));
+        replaceSceneItems([...sceneItems, ...items]);
       }),
       updateItems: fn(
         async (ids: string[], update: (items: Item[]) => void) => {
           update(sceneItems.filter((item) => ids.includes(item.id)));
+          replaceSceneItems(sceneItems);
         },
       ),
     },
@@ -79,12 +101,18 @@ const obr = {
 };
 export function resetObr() {
   listeners.clear();
+  itemListeners.clear();
+  readyListeners.clear();
   sceneItems = [];
   resetTokenAssets();
   obr.scene.isReady.mockReset();
   obr.scene.isReady.mockResolvedValue(true);
   obr.scene.onReadyChange.mockClear();
-  obr.scene.items.getItems.mockClear();
+  obr.scene.items.onChange.mockClear();
+  obr.scene.items.getItems.mockReset();
+  obr.scene.items.getItems.mockImplementation(async () =>
+    structuredClone(sceneItems),
+  );
   obr.scene.items.addItems.mockClear();
   obr.scene.items.updateItems.mockClear();
   obr.assets.uploadImages.mockReset();
@@ -93,6 +121,8 @@ export function resetObr() {
   obr.assets.downloadImages.mockResolvedValue([]);
   obr.player.hasPermission.mockReset();
   obr.player.hasPermission.mockResolvedValue(true);
+  obr.action.close.mockReset();
+  obr.action.close.mockResolvedValue();
   obr.onReady.mockClear();
   obr.player.getId.mockClear();
   obr.player.setName.mockClear();

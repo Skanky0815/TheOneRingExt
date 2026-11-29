@@ -46,6 +46,12 @@ export const BearbeitenUndImportieren: Story = {
     );
     await userEvent.click(card.getByRole("button", { name: "Bearbeiten" }));
     const name = await canvas.findByRole("textbox", { name: "Name" });
+    expect(
+      canvas.queryByRole("button", { name: "Token platzieren" }),
+    ).not.toBeInTheDocument();
+    expect(
+      canvas.queryByRole("button", { name: "Charakterbogen schließen" }),
+    ).not.toBeInTheDocument();
     await userEvent.clear(name);
     await userEvent.type(name, "Editorheld");
     await userEvent.click(

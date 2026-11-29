@@ -2,6 +2,7 @@ import OBR, {
   buildImage,
   type Image as TokenImage,
   type ImageContent,
+  type Item,
 } from "@owlbear-rodeo/sdk";
 import { v5 as uuidv5 } from "uuid";
 import type { Character } from "../character-sheet/context/CharacterSheetContext";
@@ -11,6 +12,18 @@ import { getPortraitAsset } from "./portraitAsset";
 
 export const HERO_TOKEN_KEY = `${EXTENSION_ID}/hero-token`;
 const inFlight = new Map<string, Promise<void>>();
+
+export function isHeroToken(item: Item, characterId: string, playerId: string) {
+  const data = item.metadata[HERO_TOKEN_KEY] as
+    | { characterId?: string; playerId?: string }
+    | undefined;
+  return (
+    item.type === "IMAGE" &&
+    item.createdUserId === playerId &&
+    data?.characterId === characterId &&
+    data.playerId === playerId
+  );
+}
 
 function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return promise;
@@ -74,17 +87,9 @@ async function place(
   };
   try {
     await guard();
-    const existing = (await OBR.scene.items.getItems()).find((item) => {
-      const data = item.metadata[HERO_TOKEN_KEY] as
-        | { characterId?: string; playerId?: string }
-        | undefined;
-      return (
-        item.type === "IMAGE" &&
-        item.createdUserId === scope.playerId &&
-        data?.characterId === hero.id &&
-        data.playerId === scope.playerId
-      );
-    });
+    const existing = (await OBR.scene.items.getItems()).find((item) =>
+      isHeroToken(item, hero.id, scope.playerId),
+    );
     if (
       !(await OBR.player.hasPermission(
         existing ? "CHARACTER_UPDATE" : "CHARACTER_CREATE",

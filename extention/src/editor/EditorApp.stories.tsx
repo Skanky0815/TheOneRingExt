@@ -60,6 +60,11 @@ export const BearbeitenUndImportieren: Story = {
     await waitFor(async () =>
       expect((await store.list())[0].name).toBe("Editorheld"),
     );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: /Porträtaktionen für Editorheld/ }),
+      ).toBeEnabled(),
+    );
     await expect(
       canvas.queryByRole("button", { name: "Held auswählen" }),
     ).not.toBeInTheDocument();
@@ -185,22 +190,48 @@ export const VollstaendigeErstellung: Story = {
   },
 };
 export const Rechtliches: Story = {
+  globals: { viewport: { value: "mobileEditor", isRotated: false } },
+  parameters: {
+    viewport: {
+      options: {
+        mobileEditor: {
+          name: "Mobil (390 × 844)",
+          styles: { width: "390px", height: "844px" },
+          type: "mobile",
+        },
+      },
+    },
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("link", { name: "Impressum" }));
+    const openLegal = async (name: string) => {
+      const link = canvas.getByRole("link", { name });
+      link.scrollIntoView({ block: "end", behavior: "instant" });
+      await userEvent.click(link);
+      await waitFor(() => {
+        expect(canvas.getByRole("main")).toHaveFocus();
+        const bounds = canvas
+          .getByRole("heading", { name })
+          .getBoundingClientRect();
+        expect(bounds.top).toBeGreaterThanOrEqual(-1);
+        expect(bounds.bottom).toBeLessThan(
+          canvasElement.ownerDocument.defaultView!.innerHeight,
+        );
+      });
+    };
+    expect(canvasElement.ownerDocument.defaultView!.innerWidth).toBe(390);
+    await openLegal("Impressum");
     await expect(
       canvas.getByRole("heading", { name: "Impressum" }),
     ).toBeVisible();
     await expect(
       canvas.getByRole("link", { name: "rico-schulz@web.de" }),
     ).toHaveAttribute("href", "mailto:rico-schulz@web.de");
-    await userEvent.click(canvas.getByRole("link", { name: "Datenschutz" }));
+    await openLegal("Datenschutz");
     await expect(
       canvas.getByRole("heading", { name: "Datenschutz" }),
     ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("link", { name: "Bild- und Rechtehinweise" }),
-    );
+    await openLegal("Bild- und Rechtehinweise");
     await expect(
       canvas.getByRole("heading", { name: "KI-generierte Illustrationen" }),
     ).toBeVisible();

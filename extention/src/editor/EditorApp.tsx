@@ -15,7 +15,7 @@ import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import PersonAdd from "@mui/icons-material/PersonAdd";
 import FileUploadOutlined from "@mui/icons-material/FileUploadOutlined";
 import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Avatar,
@@ -99,6 +99,12 @@ function EditorBody({
   const [route, setRoute] = useState(
     () => initialRoute ?? window.location.hash.slice(1),
   );
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!["impressum", "datenschutz", "hinweise"].includes(route)) return;
+    main.current?.focus({ preventScroll: true });
+    main.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [route]);
   useEffect(() => {
     if (initialRoute !== undefined) return;
     const change = () => {
@@ -194,7 +200,7 @@ function EditorBody({
             )}
           </Stack>
         </Box>
-        <Box component="main" sx={{ minWidth: 0 }}>
+        <Box component="main" ref={main} tabIndex={-1} sx={{ minWidth: 0 }}>
           {message && (
             <Alert severity="success" sx={{ mb: 2 }}>
               {message}

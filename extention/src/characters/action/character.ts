@@ -1,13 +1,10 @@
+import { prepareCharacterImport } from "../../storage/prepareImport";
 import { ensureHeroToken } from "../../portraits/heroToken";
-import {
-  roundPortrait,
-  portraitBlob,
-  type Portrait,
-} from "../../portraits/portrait";
+import { type Portrait } from "../../portraits/portrait";
 import store from "../../storage/characterStore";
 import { getPlayerScope } from "../../libs/playerScope";
 import { notifyCharacterChange } from "../../storage/changes";
-import { parseCharacters, serializeCharacters } from "../../storage/transfer";
+import { serializeCharacters } from "../../storage/transfer";
 
 export async function fetchCharacters() {
   return store.list(getPlayerScope().playerId);
@@ -44,15 +41,7 @@ export async function exportCharacters() {
 }
 export async function importCharacters(json: string) {
   const { playerId } = getPlayerScope();
-  const parsed = parseCharacters(json);
-  const copies = await Promise.all(
-    parsed.map(async (hero) => ({
-      ...hero,
-      portrait: hero.portrait
-        ? await roundPortrait(portraitBlob(hero.portrait))
-        : null,
-    })),
-  );
+  const copies = await prepareCharacterImport(json);
   const count = await store.importCopies(playerId, copies);
   notifyCharacterChange(playerId);
   return count;

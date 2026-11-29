@@ -1,3 +1,4 @@
+import { useStandalone } from "../../context/StandaloneContext";
 import { getAttributeTargetNumber } from "../helper/attributeCheck.ts";
 import { Box, Stack, Typography } from "@mui/material";
 import ValueInput from "./ValueInput.tsx";
@@ -17,6 +18,7 @@ export default function Attribute({
   derivedValueLabel,
   onValueChange,
 }: AttributeProps) {
+  const standalone = useStandalone();
   return (
     <Box sx={{ textAlign: "center" }}>
       <Typography variant="h2">{title}</Typography>
@@ -35,6 +37,7 @@ export default function Attribute({
             labelPosition="top-right"
             value={value}
             onValueChange={onValueChange}
+            disabled={standalone}
           />
           <ValueInput
             label={derivedValueLabel}

@@ -1,5 +1,6 @@
 import { SelectionIllustration } from "./SelectionIllustration";
 import {
+  Alert,
   Autocomplete,
   Button,
   Card,
@@ -37,7 +38,7 @@ import {
   type WitsSkills,
   WitsSkillsList,
 } from "../../assets/Skills.ts";
-import OBR from "@owlbear-rodeo/sdk";
+
 import type { StandardOfLiving } from "../../assets/Cultuers.ts";
 
 interface EquipmentStepProps {
@@ -73,15 +74,14 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
     StrengthSkills | HeartSkills | WitsSkills | null
   >(null);
 
+  const [itemError, setItemError] = useState<string | null>(null);
   const handleAddItem = () => {
     if (!itemName || !itemSkill) {
-      OBR.notification.show(
-        "Bitte wähle einen Namen und eine Fähigkeit aus.",
-        "WARNING",
-      );
+      setItemError("Bitte wähle einen Namen und eine Fähigkeit aus.");
       return;
     }
 
+    setItemError(null);
     addItem({
       name: itemName,
       skill: itemSkill,
@@ -414,6 +414,7 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
         </TableBody>
       </Table>
 
+      {itemError && <Alert severity="warning">{itemError}</Alert>}
       <StepActions onNext={onNext} onBack={onBack} nextDisabled={false} />
     </Stack>
   );

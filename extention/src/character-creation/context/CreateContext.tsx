@@ -9,6 +9,7 @@ import {
 } from "../helper/creationSources";
 import { initialCurrentStats } from "../../character-sheet/helper/currentStats";
 import usePlayerScope from "../../hook/usePlayerScope";
+import { useStandalone } from "../../context/StandaloneContext";
 import type { Attribute, Culture, Skill } from "../../assets/Cultuers.ts";
 import {
   createContext,
@@ -85,8 +86,17 @@ interface CreateContextValue {
 
 const CreateContext = createContext<CreateContextValue | undefined>(undefined);
 
-export function CreateContextProvider({ children }: { children?: ReactNode }) {
+export function CreateContextProvider({
+  children,
+  persist = createCharacter,
+  onSaved,
+}: {
+  children?: ReactNode;
+  persist?: (character: Character) => Promise<Character>;
+  onSaved?: (character: Character) => void;
+}) {
   usePlayerScope();
+  const standalone = useStandalone();
   const saving = useRef(false);
   const [hasSaved, setHasSaved] = useState(false);
   const [creationError, setCreationError] = useState<string | null>(null);
@@ -162,9 +172,13 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
   });
 
   const createCharacterMutation = useMutation({
-    mutationFn: createCharacter,
+    mutationFn: persist,
     onSuccess: async (created) => {
       setHasSaved(true);
+      if (standalone) {
+        onSaved?.(created);
+        return;
+      }
       try {
         await OBR.notification.show("Charakter wurde erstellt", "SUCCESS");
         await OBR.broadcast.sendMessage(`${ID}/character-created`, created, {
@@ -180,9 +194,10 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
     onError: (error) => {
       saving.current = false;
       setCreationError(error.message);
-      void OBR.notification
-        .show("Fehler beim Erstellen des Charakters", "ERROR")
-        .catch(() => {});
+      if (!standalone)
+        void OBR.notification
+          .show("Fehler beim Erstellen des Charakters", "ERROR")
+          .catch(() => {});
     },
   });
 
@@ -284,10 +299,12 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
         !culture.culturalBlessing.length ||
         (culture.attributeBonus && !bonusAttribute)
       ) {
-        void OBR.notification.show(
-          "Die ausgewählte Kultur ist noch unvollständig.",
-          "ERROR",
-        );
+        setCreationError("Die ausgewählte Kultur ist noch unvollständig.");
+        if (!standalone)
+          void OBR.notification.show(
+            "Die ausgewählte Kultur ist noch unvollständig.",
+            "ERROR",
+          );
         return;
       }
       const attributes = { ...culture.attributeTables[selectedAttributeRow] };
@@ -379,7 +396,13 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
       }));
       setSelectedCulture(culture);
     },
-    [setCharacter, setSelectedCulture, selectedCulture, experienceBase],
+    [
+      setCharacter,
+      setSelectedCulture,
+      selectedCulture,
+      experienceBase,
+      standalone,
+    ],
   );
 
   const addCalling = useCallback(
@@ -496,7 +519,8 @@ export function CreateContextProvider({ children }: { children?: ReactNode }) {
         addCulture,
         selectedCalling,
         addCalling,
-        setPortrait: (portrait) => setCharacter(previous => ({...previous, portrait})),
+        setPortrait: (portrait) =>
+          setCharacter((previous) => ({ ...previous, portrait })),
         saveCharacter,
         isSaving: createCharacterMutation.isPending || hasSaved,
         creationError,

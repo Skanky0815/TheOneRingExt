@@ -348,9 +348,10 @@ export const UncertainFailureKeepsHopeSpent: Story = {
     );
     const request = await requestAfterClick();
     controlled.reject(request.rollId, new Error("Ungültiges Würfelergebnis"));
-    await expect(
-      await body.findByText(/Der Hoffnungspunkt bleibt verbraucht/),
-    ).toBeVisible();
+    const warning = await body.findByText(
+      /Der Hoffnungspunkt bleibt verbraucht/,
+    );
+    await waitFor(() => expect(warning).toBeVisible());
     await expect(
       (requests.findLast((r) => r.method === "put")?.data as Character).sheet
         .currentStats.hope,

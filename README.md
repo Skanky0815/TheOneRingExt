@@ -137,7 +137,8 @@ npm run check:pages
 ```
 
 `build:pages` baut nach `extention/dist/` mit `/TheOneRingExt/` als Basispfad.
-Enthalten sind `index.html`, `charater-create.html`, Manifest und Assets.
+Enthalten sind `index.html`, `charater-create.html`, `editor/index.html`,
+die Würfelseiten, Manifest und Assets.
 Für einen anderen Pfad: `VITE_BASE_PATH=/anderer-pfad/ npm run build` und
 anschließend mit demselben `VITE_BASE_PATH` `npm run check:pages` ausführen.
 Für lokales Hosting im Root genügt `npm run build`.

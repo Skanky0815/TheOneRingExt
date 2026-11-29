@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { useEffect, useId, useRef, useState } from "react";
 import OBR from "@owlbear-rodeo/sdk";
+import { useStandalone } from "../context/StandaloneContext";
 import {
   findPortraitAsset,
   linkPortraitAsset,
@@ -31,6 +32,7 @@ export function PortraitEditor({
   compact?: boolean;
   onBusyChange?: (busy: boolean) => void;
 }) {
+  const standalone = useStandalone();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -49,7 +51,10 @@ export function PortraitEditor({
     const request = ++menuRequest.current;
     try {
       const ready =
-        !portrait || !OBR.isReady || !!(await findPortraitAsset(portrait));
+        standalone ||
+        !portrait ||
+        !OBR.isReady ||
+        !!(await findPortraitAsset(portrait));
       if (active.current && request === menuRequest.current) setLinked(ready);
     } catch (cause) {
       if (active.current && request === menuRequest.current) {
@@ -96,7 +101,7 @@ export function PortraitEditor({
       } else {
         const next = file ? await roundPortrait(file) : null;
         if (active.current) await onChange(next);
-        if (next && active.current && OBR.isReady) {
+        if (next && active.current && OBR.isReady && !standalone) {
           await uploadPortraitAsset(next);
           if (active.current)
             setMessage(
@@ -175,7 +180,7 @@ export function PortraitEditor({
               >
                 {portrait ? "Ersetzen" : "Hochladen"}
               </MenuItem>,
-              portrait && OBR.isReady && !linked && (
+              portrait && OBR.isReady && !standalone && !linked && (
                 <MenuItem
                   key="upload"
                   disabled={disabled || busy}
@@ -184,7 +189,7 @@ export function PortraitEditor({
                   In Owlbear speichern
                 </MenuItem>
               ),
-              portrait && OBR.isReady && !linked && (
+              portrait && OBR.isReady && !standalone && !linked && (
                 <MenuItem
                   key="link"
                   disabled={disabled || busy}

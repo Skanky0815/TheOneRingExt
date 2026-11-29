@@ -1,0 +1,207 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { EditorApp } from "./EditorApp";
+import { createEditorRepository } from "./repository";
+import { createIndexedDbStore } from "../storage/indexedDb";
+import { character, culture } from "../storybook/fixtures";
+import { selectCulture, selectCalling } from "../storybook/interactions";
+import obr from "../storybook/obr";
+
+const database = "tor-editor-storybook-tests";
+const store = createEditorRepository(createIndexedDbStore(database));
+const meta = {
+  title: "Abläufe/Eigenständiger Charaktereditor",
+  component: EditorApp,
+  args: { store, initialRoute: "" },
+  beforeEach: async () => {
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.deleteDatabase(database);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+      request.onblocked = () =>
+        reject(new Error("Editor-Testdatenbank ist blockiert."));
+    });
+    await store.create(character);
+  },
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        component:
+          "Eigenständige Single Page mit echter IndexedDB, gemeinsamer Erstellung, JSON-Austausch und lokalen Editoransichten. Kein Owlbear-Spielraum erforderlich.",
+      },
+    },
+  },
+} satisfies Meta<typeof EditorApp>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Helden: Story = {};
+export const BearbeitenUndImportieren: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = within(
+      await canvas.findByRole("article", { name: character.name }),
+    );
+    await userEvent.click(card.getByRole("button", { name: "Bearbeiten" }));
+    const name = await canvas.findByRole("textbox", { name: "Name" });
+    await userEvent.clear(name);
+    await userEvent.type(name, "Editorheld");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Namen speichern" }),
+    );
+    await waitFor(async () =>
+      expect((await store.list())[0].name).toBe("Editorheld"),
+    );
+    await expect(
+      canvas.queryByRole("button", { name: "Held auswählen" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Porträtaktionen/ }),
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      body.queryByText("Tokenbild auswählen"),
+    ).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(canvas.getByRole("button", { name: "Meine Helden" }));
+    const file = new File([await store.exportJSON()], "held.json", {
+      type: "application/json",
+    });
+    await userEvent.upload(canvas.getByLabelText("JSON importieren"), file);
+    await canvas.findByText("1 Helden als neue Kopien importiert.");
+    await waitFor(() => expect(canvas.getAllByRole("article")).toHaveLength(2));
+    await expect(obr.broadcast.sendMessage).not.toHaveBeenCalled();
+    await expect(obr.popover.open).not.toHaveBeenCalled();
+  },
+};
+export const VollstaendigeErstellung: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Neuen Helden erstellen" }),
+    );
+    const next = async () => {
+      await waitFor(() =>
+        expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(
+          1,
+        ),
+      );
+      await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+    };
+    await userEvent.click(
+      canvas.getByRole("button", { name: `${culture.name} auswählen` }),
+    );
+    const choices = within(
+      await within(canvasElement.ownerDocument.body).findByRole("dialog"),
+    );
+    await userEvent.click(
+      choices.getByRole("button", { name: "Attributreihe auswürfeln" }),
+    );
+    await expect(choices.getByRole("status")).toHaveTextContent(/W6: [1-6]/);
+    await expect(obr.broadcast.sendMessage).not.toHaveBeenCalled();
+    await selectCulture(canvasElement);
+    await next();
+    await canvas.findByRole("heading", { name: "Berufungen" });
+    await selectCalling(canvasElement);
+    await next();
+    await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
+    const skill = Object.values(culture.skills)
+      .flat()
+      .find((item) => item.value === 0)!;
+    within(canvas.getByText(skill.name, { exact: true }).parentElement!)
+      .getByRole("radio", { name: "4 Stars" })
+      .focus();
+    await userEvent.keyboard("[Space]");
+    await next();
+    await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Schwert auswählen" }),
+    );
+    await next();
+    await canvas.findByRole("heading", { name: "Anfangsbelohnung" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Scharf (Weapon)" }),
+    );
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Schwert" }),
+    );
+    await next();
+    await canvas.findByRole("heading", { name: "Gönner" });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Bilbo Beutlin" }),
+    );
+    await userEvent.type(
+      canvas.getByRole("spinbutton", { name: "Gemeinschaft ohne Gönnerbonus" }),
+      "4",
+    );
+    await next();
+    await userEvent.type(
+      await canvas.findByRole("textbox", { name: "Name" }),
+      "Standaloneheld",
+    );
+    await next();
+    await canvas.findByText("Held lokal gespeichert.");
+    await canvas.findByRole("heading", { name: "Held bearbeiten" });
+    await waitFor(async () =>
+      expect(
+        (await store.list()).find((hero) => hero.name === "Standaloneheld")
+          ?.roomId,
+      ).toBeNull(),
+    );
+    await expect(obr.broadcast.sendMessage).not.toHaveBeenCalled();
+    await expect(obr.popover.close).not.toHaveBeenCalled();
+    await expect(obr.notification.show).not.toHaveBeenCalled();
+  },
+};
+export const Rechtliches: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("link", { name: "Impressum" }));
+    await expect(
+      canvas.getByRole("heading", { name: "Impressum" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: "rico-schulz@web.de" }),
+    ).toHaveAttribute("href", "mailto:rico-schulz@web.de");
+    await userEvent.click(canvas.getByRole("link", { name: "Datenschutz" }));
+    await expect(
+      canvas.getByRole("heading", { name: "Datenschutz" }),
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("link", { name: "Bild- und Rechtehinweise" }),
+    );
+    await expect(
+      canvas.getByRole("heading", { name: "KI-generierte Illustrationen" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: "Middle-earth Enterprises" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { name: "Schriftarten" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("link", {
+        name: "Aniron: Originalbeschreibung und Lizenzhinweise von Pete Klassen",
+      }),
+    ).toHaveAttribute(
+      "href",
+      "https://www.thehutt.de/tolkien/fonts/aniron/liesmich.html",
+    );
+  },
+};
+export const Speicherfehler: Story = {
+  args: {
+    store: {
+      ...store,
+      list: async () => {
+        throw new Error("Speicher nicht verfügbar.");
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("alert"),
+    ).toHaveTextContent("Speicher nicht verfügbar.");
+  },
+};

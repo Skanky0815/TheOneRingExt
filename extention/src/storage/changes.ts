@@ -2,15 +2,9 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import usePlayerScope from "../hook/usePlayerScope";
 
-const EVENT = "the-one-ring/characters-changed";
-export function notifyCharacterChange(playerId: string) {
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: playerId }));
-  if (typeof BroadcastChannel !== "undefined") {
-    const channel = new BroadcastChannel(EVENT);
-    channel.postMessage(playerId);
-    channel.close();
-  }
-}
+import { CHARACTER_CHANGE_EVENT as EVENT } from "./events";
+export { notifyCharacterChange } from "./events";
+
 /** Aktualisiert React Query auch bei Änderungen aus einem anderen Popover/Fenster. */
 export function useCharacterChanges() {
   const client = useQueryClient();

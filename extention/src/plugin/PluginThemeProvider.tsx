@@ -5,7 +5,6 @@ import {
   createTheme,
   ThemeProvider,
 } from "@mui/material/styles";
-import anironFont from "../assets/anirm___.ttf";
 
 declare module "@mui/material/Divider" {
   interface DividerPropsVariantOverrides {
@@ -40,27 +39,27 @@ function getTheme(theme?: Theme) {
         fontSize: "0.60rem",
       },
       h1: {
-        fontFamily: "'Aniron', serif",
+        fontFamily: "Georgia, serif",
         fontSize: "2rem",
         color: "#880000",
       },
       h2: {
-        fontFamily: "'Aniron', serif",
+        fontFamily: "Georgia, serif",
         fontSize: "1.25rem",
         color: "#880000",
       },
       h3: {
-        fontFamily: "'Aniron', serif",
+        fontFamily: "Georgia, serif",
         fontSize: "1rem",
         color: "#880000",
         marginBottom: "1rem",
       },
       h4: {
-        fontFamily: "'Aniron', serif",
+        fontFamily: "Georgia, serif",
         fontSize: "0.708rem",
       },
       h5: {
-        fontFamily: "'Aniron', serif",
+        fontFamily: "Georgia, serif",
         fontSize: "0.5rem",
       },
       caption: {
@@ -73,12 +72,6 @@ function getTheme(theme?: Theme) {
     components: {
       MuiCssBaseline: {
         styleOverrides: `
-                    @font-face {
-                        font-family: 'Aniron';
-                        src: url(${anironFont}) format('truetype');
-                        font-weight: normal;
-                        font-style: normal;
-                    }
                     body {
                         background-color: rgba(236, 225, 184, 0.9);
                     }
@@ -128,7 +121,7 @@ function getTheme(theme?: Theme) {
             },
           },
           wrapper: {
-            fontFamily: "'Aniron', serif",
+            fontFamily: "Georgia, serif",
             fontSize: "1rem",
             color: "#880000",
             textTransform: "uppercase",

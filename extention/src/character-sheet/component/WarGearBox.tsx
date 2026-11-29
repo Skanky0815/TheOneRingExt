@@ -3,6 +3,7 @@ import useCharacterSheet from "../hook/useCharacterSheet.ts";
 import { useState } from "react";
 import type { Weapon } from "../context/CharacterSheetContext.tsx";
 import EquipmentManager from "../equipment/EquipmentManager";
+import { useStandalone } from "../../context/StandaloneContext";
 
 interface WeaponRowProps {
   weapon: Weapon;
@@ -11,6 +12,7 @@ interface WeaponRowProps {
 }
 
 function WeaponRow({ weapon, onClick, status }: WeaponRowProps) {
+  const standalone = useStandalone();
   const [loading, setLoading] = useState(false);
 
   function handleAttack() {
@@ -23,19 +25,23 @@ function WeaponRow({ weapon, onClick, status }: WeaponRowProps) {
       <Box sx={{ borderBottom: "solid 1px #2e2424", width: 0.61 }}>
         {(weapon.description && (
           <Tooltip title={weapon.description}>
-            <Button
-              fullWidth
-              loading={loading}
-              size="small"
-              sx={{ justifyContent: "left" }}
-              onClick={handleAttack}
-            >
-              {weapon.name}
-            </Button>
+            <span style={{ display: "block", width: "100%" }}>
+              <Button
+                fullWidth
+                disabled={standalone}
+                loading={loading}
+                size="small"
+                sx={{ justifyContent: "left" }}
+                onClick={handleAttack}
+              >
+                {weapon.name}
+              </Button>
+            </span>
           </Tooltip>
         )) || (
           <Button
             fullWidth
+            disabled={standalone}
             loading={loading}
             size="small"
             sx={{ justifyContent: "left" }}

@@ -1,8 +1,3 @@
-@font-face {
-  font-family: "TorDiceHeading";
-  src: url("../../assets/anirm___.ttf") format("truetype");
-  font-display: swap;
-}
 .tor-dice-stage {
   position: relative;
   width: 100%;
@@ -41,8 +36,7 @@
 }
 .tor-dice-heading h2 {
   font:
-    14px "TorDiceHeading",
-    Georgia,
+    14px Georgia,
     serif;
   color: #880000;
   margin: 0 0 3px;

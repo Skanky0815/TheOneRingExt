@@ -1,4 +1,5 @@
 import SkillRollDialog from "./SkillRollDialog";
+import { useStandalone } from "../../context/StandaloneContext";
 import { Button, Checkbox, Stack } from "@mui/material";
 import useCharacterSheet from "../hook/useCharacterSheet.ts";
 import Rating, { EmptyBox, FilledBox } from "../../component/Rating.tsx";
@@ -11,6 +12,7 @@ interface SkillRowProps {
 }
 
 export default function SkillRow({ skill, tn }: SkillRowProps) {
+  const standalone = useStandalone();
   const { attributeCheck, character } = useCharacterSheet();
   const [open, setOpen] = useState(false);
 
@@ -24,7 +26,10 @@ export default function SkillRow({ skill, tn }: SkillRowProps) {
           targetNumber={tn}
           onClose={() => setOpen(false)}
           onRoll={(plan, rollTarget) =>
-            attributeCheck({ plan, rollTarget, label: skill.name }, plan.targetNumber)
+            attributeCheck(
+              { plan, rollTarget, label: skill.name },
+              plan.targetNumber,
+            )
           }
         />
       )}
@@ -47,6 +52,7 @@ export default function SkillRow({ skill, tn }: SkillRowProps) {
           }}
         />
         <Button
+          disabled={standalone}
           variant="text"
           size="small"
           fullWidth

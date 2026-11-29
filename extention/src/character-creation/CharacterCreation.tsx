@@ -18,7 +18,11 @@ import { PatreonStep } from "./components/PatreonStep.tsx";
 import { PersonalityStep } from "./components/PersonalityStep.tsx";
 import { RewardBenefitStep } from "./components/RewardBenefitStep.tsx";
 
-export default function CharacterCreation() {
+export default function CharacterCreation({
+  onClose,
+}: {
+  onClose?: () => void;
+}) {
   const [activeStep, setActiveStep] = useState(0);
   const {
     saveCharacter,
@@ -50,6 +54,10 @@ export default function CharacterCreation() {
   };
 
   const handleClose = () => {
+    if (onClose) {
+      onClose();
+      return;
+    }
     OBR.popover.close("character-create");
   };
 

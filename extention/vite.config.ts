@@ -50,6 +50,7 @@ export default defineConfig(({ mode }) => {
     build: {
       rolldownOptions: {
         input: {
+          editor: fileURLToPath(new URL("./editor/index.html", import.meta.url)),
           main: fileURLToPath(new URL("./index.html", import.meta.url)),
           creation: fileURLToPath(
             new URL("./charater-create.html", import.meta.url),

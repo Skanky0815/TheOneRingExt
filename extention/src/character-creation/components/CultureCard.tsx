@@ -1,4 +1,5 @@
 import { CreationDetails, DetailSection } from "./CreationDetails";
+import { useStandalone } from "../../context/StandaloneContext";
 import { SelectionIllustration } from "./SelectionIllustration";
 import type { CultureChoices } from "../helper/creationSources";
 import { cultureProblems } from "../helper/validateCulture";
@@ -77,6 +78,7 @@ function AvailableCultureCard({
   open,
   onCancel,
 }: CultureCardProps) {
+  const standalone = useStandalone();
   const [bonusAttribute, setBonusAttribute] = useState<
     keyof Attribute | undefined
   >(initialChoices?.bonusAttribute);
@@ -122,6 +124,7 @@ function AvailableCultureCard({
     setSelectedAttributeRow(value - 1);
     setAttributeRoll(value);
     setRollError(null);
+    if (standalone) return;
     const controller = new AbortController();
     pendingRoll.current = controller;
     try {

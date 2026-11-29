@@ -50,6 +50,53 @@ Da sie die bestehende Struktur unverändert lässt, bleiben IndexedDB-Schema v1
 erhalten. Das aktuelle Sicherungsformat ist wegen des Inventars inzwischen v4;
 Sicherungen v1, v2 und v3 werden weiterhin angenommen.
 
+## Eigenständiger Charaktereditor (#24)
+
+Der neue Einstiegspunkt `editor/index.html` stellt dieselbe Charaktererstellung
+als eigenständige Single Page bereit. Lokal mit `npm run dev` unter
+`http://localhost:5173/editor/`, im Pages-Build unter
+`/TheOneRingExt/editor/`. Hash-Routen für Erstellung, einzelne Helden, Impressum,
+Datenschutz und Bild-/Rechtehinweise funktionieren auch nach direktem Aufruf und
+Neuladen; ein Router-Backend ist nicht erforderlich.
+
+Der Editor nutzt die getrennte IndexedDB-Datenbank `the-one-ring-editor` mit
+eigenem lokalem Besitzerschlüssel. Es gibt keine automatische Übernahme aus
+Owlbear-Spieler- oder Raumdaten. Die vorhandene Speicher-Validierung und das
+JSON-Format v4 bleiben gemeinsam; ältere Sicherungen v1–v3 werden weiter gelesen.
+Importe prüfen und dekodieren auch Porträts vollständig vor dem atomaren Schreiben
+neuer Kopien ohne Raumzuordnung. Export und Import übertragen Porträt, Inventar
+und aktuelle Werte. Ein Export ist für einzelne oder alle gespeicherten Helden
+möglich. Löschen verlangt eine Bestätigung und betrifft nur den Editor-Speicher.
+
+Gespeicherte Helden können geöffnet und Name, Porträt, aktuelle Ressourcen und
+Inventar bearbeitet werden. Die Erstellungswerte und Fertigkeiten bleiben im
+Bogen schreibgeschützt; die Erstellung verwendet weiterhin nur freigegebene
+Regeldaten. Tokenverknüpfung, Spielername, Gruppenwürfe und Raumaktionen werden
+im eigenständigen Modus nicht aufgerufen. Der Attribut-W6 wählt lokal dieselbe
+Attributreihe und benötigt dort kein Spielfeld.
+
+Betreiberangaben für Impressum und Datenschutz sind auf Nutzerwunsch aus dem
+lokalen Projekt `pixels-world/impressum.html` übernommen. Datenschutz beschreibt
+Browserdaten, JSON-Austausch, Porträts und GitHub-Pages-Zugriffe. Bild- und
+Rechtehinweise benennen KI-generierte Illustrationen, Free League Publishing und
+Middle-earth Enterprises ohne offizielle Verbindung oder Lizenz zu behaupten.
+Alle Hinweise sind aus jeder Editoransicht über den Footer erreichbar.
+
+Die öffentliche Anwendung verwendet für Überschriften und Würfelbeschriftungen
+Georgia mit Serif-Fallback aus den Systemschriften des Geräts. Schriftdateien
+werden nicht ausgeliefert. Aniron wurde entfernt, weil die
+[Originalbedingungen von Pete Klassen](https://www.thehutt.de/tolkien/fonts/aniron/liesmich.html)
+nur private Nutzung und kostenlose Weitergabe mit vollständigem Originalarchiv
+nennen; eine ausdrückliche Webfont-Freigabe liegt damit nicht vor. Eine kostenlose
+öffentliche Fan-Anwendung wird hier nicht mit privater Nutzung gleichgesetzt.
+
+
+`editor/repository.browser.ts` prüft reale IndexedDB-Trennung, parallele
+Inventar-/Ressourcenänderungen, Importkopien, ältere Sicherungen und Fehlerfälle.
+Die Editor-Stories prüfen Erstellung bis zum Speichern, Bearbeitung, Import,
+rechtliche Seiten und fehlenden SDK-Verkehr. Eine echte Übernahme in einen
+Owlbear-Raum bleibt zusätzlich praktisch abzunehmen.
+
 ## Kultur- und Berufungswahl (#23)
 
 Die Erstellung beginnt mit einer Kartenübersicht ohne Detailfelder oder

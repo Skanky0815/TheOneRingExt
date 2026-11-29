@@ -95,6 +95,7 @@ export const PublicRoll: Story = {
     const dialog = await body.findByRole("dialog", {
       name: `${character.name}: Athletik`,
     });
+    await waitFor(() => expect(dialog).toBeVisible());
     const result = within(dialog);
     await expect(result.getByRole("status")).toHaveTextContent(
       "Gandalf: automatischer Erfolg",

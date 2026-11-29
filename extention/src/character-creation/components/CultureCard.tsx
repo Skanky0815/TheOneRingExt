@@ -1,45 +1,42 @@
+import { CreationDetails, DetailSection } from "./CreationDetails";
 import { SelectionIllustration } from "./SelectionIllustration";
 import type { CultureChoices } from "../helper/creationSources";
 import { cultureProblems } from "../helper/validateCulture";
 import { UnavailableCultureCard } from "./UnavailableCultureCard";
 import {
   Alert,
-  Card,
   FormControl,
   FormControlLabel,
   FormLabel,
   Radio,
   RadioGroup,
-  CardActionArea,
-  CardContent,
   Checkbox,
   Chip,
-  Divider,
   IconButton,
   Stack,
-  Tab,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  Tabs,
   Tooltip,
   Typography,
 } from "@mui/material";
 import type { Attribute, Culture } from "../../assets/Cultuers.ts";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Casino as DiceIcon } from "@mui/icons-material";
 import { randomFace } from "../../character-sheet/roll/nativeDice";
+import { presentOnBoard } from "../../character-sheet/roll/boardPresentation";
+import { getPlayerScope } from "../../libs/playerScope";
+import type { AttributeRoll } from "../../character-sheet/roll/rollProtocol";
 import { CombatCapabilities } from "../../assets/CombatCapabilities.ts";
 import type { CombatCapability } from "../../character-sheet/context/CharacterSheetContext.tsx";
-import {
-  CardCompletionMarker,
-  type CardRequirement,
-} from "./CardCompletionMarker.tsx";
+import { type CardRequirement } from "./CardCompletionMarker.tsx";
 
 type CultureCardProps = {
+  open?: boolean;
+  onCancel?: () => void;
   culture: Culture;
   onSelect: (
     culture: Culture,
@@ -60,7 +57,11 @@ export function CultureCard(props: CultureCardProps) {
         name={props.culture.name}
         description={props.culture.description}
         illustration={
-          <SelectionIllustration src={props.culture.image} alt={props.culture.name} fit="cover" />
+          <SelectionIllustration
+            src={props.culture.image}
+            alt={props.culture.name}
+            fit="cover"
+          />
         }
         problems={problems}
       />
@@ -72,10 +73,10 @@ export function CultureCard(props: CultureCardProps) {
 function AvailableCultureCard({
   culture,
   onSelect,
-  selected,
   initialChoices,
+  open,
+  onCancel,
 }: CultureCardProps) {
-  const [tab, setTab] = useState(0);
   const [bonusAttribute, setBonusAttribute] = useState<
     keyof Attribute | undefined
   >(initialChoices?.bonusAttribute);
@@ -83,6 +84,9 @@ function AvailableCultureCard({
     number | undefined
   >(initialChoices?.attributeRow);
   const [rollError, setRollError] = useState<string | null>(null);
+  const [attributeRoll, setAttributeRoll] = useState<number | null>(null);
+  const pendingRoll = useRef<AbortController | null>(null);
+  useEffect(() => () => pendingRoll.current?.abort(), []);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(
     () => initialChoices?.features ?? [],
   );
@@ -105,12 +109,43 @@ function AvailableCultureCard({
   };
 
   const handleRandomSkill = () => {
+    pendingRoll.current?.abort();
+    let value: number;
     try {
-      setSelectedAttributeRow(randomFace(6) - 1);
-      setRollError(null);
+      value = randomFace(6);
     } catch {
       setRollError(
         "Die Attributreihe konnte nicht ausgewürfelt werden. Bitte erneut versuchen oder manuell auswählen.",
+      );
+      return;
+    }
+    setSelectedAttributeRow(value - 1);
+    setAttributeRoll(value);
+    setRollError(null);
+    const controller = new AbortController();
+    pendingRoll.current = controller;
+    try {
+      const roll: AttributeRoll = {
+        ...getPlayerScope(),
+        version: 1,
+        provider: "native",
+        kind: "attribute",
+        visibility: "self",
+        rollId: crypto.randomUUID(),
+        timestamp: Date.now(),
+        playerName: "Charaktererstellung",
+        label: `${culture.name}: Attributreihe`,
+        dice: { featDice: [], successDice: [value] },
+      };
+      void presentOnBoard(roll, controller.signal).catch(() => {
+        if (!controller.signal.aborted)
+          setRollError(
+            "Die 3D-Würfel konnten nicht auf dem Spielfeld angezeigt werden. Das W6-Ergebnis und die ausgewählte Attributreihe bleiben gültig.",
+          );
+      });
+    } catch {
+      setRollError(
+        "Die Spielfeldanzeige ist nicht verfügbar. Das W6-Ergebnis und die ausgewählte Attributreihe bleiben gültig.",
       );
     }
   };
@@ -189,280 +224,222 @@ function AvailableCultureCard({
   const isComplete = requirements.every((requirement) => requirement.met);
 
   return (
-    <Card
-      key={culture.name}
-      sx={{
-        maxWidth: 400,
-        position: "relative",
-        border: selected ? "#880000 solid 1px" : "rgba(0,0,0,0) solid 1px",
-      }}
+    <CreationDetails
+      title={culture.name}
+      open={open}
+      onCancel={onCancel}
+      complete={isComplete}
+      onConfirm={() =>
+        onSelect(
+          culture,
+          selectedAttributeRow!,
+          selectedFeatures,
+          selectedCombatCapabilities,
+          bonusAttribute,
+        )
+      }
     >
-      <CardCompletionMarker requirements={requirements} />
-      <CardActionArea
-        disabled={!isComplete}
-        sx={{ opacity: isComplete ? 1 : 0.6 }}
-        onClick={() =>
-          onSelect(
-            culture,
-            selectedAttributeRow!,
-            selectedFeatures,
-            selectedCombatCapabilities,
-            bonusAttribute,
-          )
-        }
-      >
-        <SelectionIllustration
-          src={culture.image}
-          alt={culture.name}
-          fit="cover"
-        />
-        <CardContent>
-          <Typography variant="h2" sx={{ marginBottom: 1 }}>
-            {culture.name}
-          </Typography>
-          <Typography variant="body1">{culture.description}</Typography>
-        </CardContent>
-      </CardActionArea>
-      <Divider />
-      <CardContent sx={{ paddingTop: 0 }}>
-        <Tabs
-          value={tab}
-          onChange={(_, value) => setTab(value)}
-          variant="scrollable"
-          scrollButtons
-        >
-          <Tab label="Attribute" />
-          <Tab label="Abgeleitete Werte" />
-          <Tab label="Fähigkeiten" />
-          <Tab label="Kampffähigkeiten" />
-          <Tab label="Einzigartige Merkmale" />
-        </Tabs>
-        {tab === 0 && (
-          <Stack spacing={1}>
-            {rollError && <Alert severity="error">{rollError}</Alert>}
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell align="center">
-                      <Tooltip title="Eine Attributereihe auswürfeln">
-                        <IconButton
-                          onClick={handleRandomSkill}
-                          color="primary"
-                          aria-label="Attributreihe auswürfeln"
-                        >
-                          <DiceIcon />
-                        </IconButton>
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell align="center">Kraft</TableCell>
-                    <TableCell align="center">Mut</TableCell>
-                    <TableCell align="center">Verstand</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {culture.attributeTables.map((table, index) => (
-                    <TableRow key={`${index}-attributes`}>
-                      <TableCell align="center">
-                        <Checkbox
-                          size="small"
-                          sx={{
-                            p: 0,
-                          }}
-                          checked={selectedAttributeRow === index}
-                          onChange={() => setSelectedAttributeRow(index)}
-                        />
-                      </TableCell>
-                      <TableCell align="center">{table.strength}</TableCell>
-                      <TableCell align="center">{table.heart}</TableCell>
-                      <TableCell align="center">{table.wits}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            {culture.attributeBonus && (
-              <FormControl>
-                <FormLabel id="cultural-attribute-bonus">
-                  Kulturelle Gabe: +{culture.attributeBonus} auf
-                </FormLabel>
-                <RadioGroup
-                  row
-                  aria-labelledby="cultural-attribute-bonus"
-                  value={bonusAttribute ?? ""}
-                  onChange={(event) =>
-                    setBonusAttribute(event.target.value as keyof Attribute)
-                  }
-                >
-                  <FormControlLabel
-                    value="strength"
-                    control={<Radio size="small" />}
-                    label="Kraft"
-                  />
-                  <FormControlLabel
-                    value="heart"
-                    control={<Radio size="small" />}
-                    label="Mut"
-                  />
-                  <FormControlLabel
-                    value="wits"
-                    control={<Radio size="small" />}
-                    label="Verstand"
-                  />
-                </RadioGroup>
-              </FormControl>
-            )}
-          </Stack>
-        )}
-        {tab === 1 && (
+      <DetailSection title="Beschreibung">
+        <Typography sx={{ mb: 2 }}>{culture.description}</Typography>
+      </DetailSection>
+      <DetailSection title="Attribute" required={true} initiallyOpen={true}>
+        <Stack spacing={1}>
+          {rollError && <Alert severity="error">{rollError}</Alert>}
+          {attributeRoll !== null && (
+            <Typography role="status" variant="body2">
+              W6: {attributeRoll} · Attributreihe {attributeRoll}
+            </Typography>
+          )}
           <TableContainer>
             <Table size="small">
-              <TableBody>
+              <TableHead>
                 <TableRow>
-                  <TableCell>Ausdauert</TableCell>
-                  <TableCell>
-                    KRAFT + {culture.derivedStats.endurance}
+                  <TableCell align="center">
+                    <Tooltip title="Eine Attributereihe auswürfeln">
+                      <IconButton
+                        onClick={handleRandomSkill}
+                        color="primary"
+                        aria-label="Attributreihe auswürfeln"
+                      >
+                        <DiceIcon />
+                      </IconButton>
+                    </Tooltip>
                   </TableCell>
+                  <TableCell align="center">Kraft</TableCell>
+                  <TableCell align="center">Mut</TableCell>
+                  <TableCell align="center">Verstand</TableCell>
                 </TableRow>
-                <TableRow>
-                  <TableCell>Hoffnung</TableCell>
-                  <TableCell>MUT + {culture.derivedStats.hope}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Parade</TableCell>
-                  <TableCell>VERSTAND + {culture.derivedStats.parry}</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </TableContainer>
-        )}
-        {tab === 2 && (
-          <TableContainer>
-            <Table size="small">
+              </TableHead>
               <TableBody>
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <TableRow key={`${i}-attribute-preview`}>
-                    <TableCell>
-                      {(culture.skills.strength[i].favorite && (
-                        <Typography
-                          sx={{
-                            textDecoration: "underline",
-                            color: "#880000",
-                            fontSize: ".6rem",
-                          }}
-                        >
-                          {culture.skills.strength[i].name}
-                        </Typography>
-                      )) ||
-                        culture.skills.strength[i].name}
+                {culture.attributeTables.map((table, index) => (
+                  <TableRow key={`${index}-attributes`}>
+                    <TableCell align="center">
+                      <Checkbox
+                        size="small"
+                        sx={{
+                          p: 0,
+                        }}
+                        checked={selectedAttributeRow === index}
+                        onChange={() => setSelectedAttributeRow(index)}
+                      />
                     </TableCell>
-                    <TableCell align="right">
-                      {culture.skills.strength[i].value}
-                    </TableCell>
-                    <TableCell>
-                      {(culture.skills.heart[i].favorite && (
-                        <Typography
-                          sx={{
-                            textDecoration: "underline",
-                            color: "#880000",
-                            fontSize: ".6rem",
-                          }}
-                        >
-                          {culture.skills.heart[i].name}
-                        </Typography>
-                      )) ||
-                        culture.skills.heart[i].name}
-                    </TableCell>
-                    <TableCell align="right">
-                      {culture.skills.heart[i].value}
-                    </TableCell>
-                    <TableCell>
-                      {(culture.skills.wits[i].favorite && (
-                        <Typography
-                          sx={{
-                            textDecoration: "underline",
-                            color: "#880000",
-                            fontSize: ".6rem",
-                          }}
-                        >
-                          {culture.skills.wits[i].name}
-                        </Typography>
-                      )) ||
-                        culture.skills.wits[i].name}
-                    </TableCell>
-                    <TableCell align="right">
-                      {culture.skills.wits[i].value}
-                    </TableCell>
+                    <TableCell align="center">{table.strength}</TableCell>
+                    <TableCell align="center">{table.heart}</TableCell>
+                    <TableCell align="center">{table.wits}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </TableContainer>
-        )}
-        {tab === 3 && (
-          <TableContainer>
-            <Table size="small">
-              <TableBody>
-                {culture.combatProficiencies.map((item) => (
-                  <TableRow key={`${item.name}-combat`}>
-                    <TableCell>
-                      {(item.allowedTypes !== undefined && (
-                        <Stack
-                          direction="row"
-                          spacing={0.5}
-                          sx={{ alignItems: "center" }}
-                        >
-                          {item.allowedTypes
-                            .filter(
-                              (capability) =>
-                                !isCombatProficiencyLocked(
-                                  capability,
-                                  item.value,
-                                ),
-                            )
-                            .map((capability, index) => (
-                              <Fragment key={capability}>
-                                {index > 0 && <Typography>ODER</Typography>}
-                                <Chip
-                                  size="small"
-                                  label={capability}
-                                  color="primary"
-                                  variant={
-                                    isCombatProficiencySelected(
-                                      capability,
-                                      item.value,
-                                    )
-                                      ? "filled"
-                                      : "outlined"
-                                  }
-                                  onClick={() =>
-                                    handleCombatProficiencySelection(
-                                      capability,
-                                      item.value,
-                                    )
-                                  }
-                                />
-                              </Fragment>
-                            ))}
-                        </Stack>
-                      )) || (
-                        <Stack
-                          direction="row"
-                          spacing={0.5}
-                          sx={{ alignItems: "center" }}
-                        >
-                          <Typography>{item.name}:</Typography>
-                          {selectableCombatCapabilities
-                            .filter(
-                              (capability) =>
-                                !isCombatProficiencyLocked(
-                                  capability,
-                                  item.value,
-                                ),
-                            )
-                            .map((capability) => (
+          {culture.attributeBonus && (
+            <FormControl>
+              <FormLabel id="cultural-attribute-bonus">
+                Kulturelle Gabe: +{culture.attributeBonus} auf
+              </FormLabel>
+              <RadioGroup
+                row
+                aria-labelledby="cultural-attribute-bonus"
+                value={bonusAttribute ?? ""}
+                onChange={(event) =>
+                  setBonusAttribute(event.target.value as keyof Attribute)
+                }
+              >
+                <FormControlLabel
+                  value="strength"
+                  control={<Radio size="small" />}
+                  label="Kraft"
+                />
+                <FormControlLabel
+                  value="heart"
+                  control={<Radio size="small" />}
+                  label="Mut"
+                />
+                <FormControlLabel
+                  value="wits"
+                  control={<Radio size="small" />}
+                  label="Verstand"
+                />
+              </RadioGroup>
+            </FormControl>
+          )}
+        </Stack>
+      </DetailSection>
+      <DetailSection
+        title="Abgeleitete Werte"
+        required={false}
+        initiallyOpen={false}
+      >
+        <TableContainer>
+          <Table size="small">
+            <TableBody>
+              <TableRow>
+                <TableCell>Ausdauert</TableCell>
+                <TableCell>KRAFT + {culture.derivedStats.endurance}</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>Hoffnung</TableCell>
+                <TableCell>MUT + {culture.derivedStats.hope}</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>Parade</TableCell>
+                <TableCell>VERSTAND + {culture.derivedStats.parry}</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </DetailSection>
+      <DetailSection title="Fähigkeiten" required={false} initiallyOpen={false}>
+        <TableContainer>
+          <Table size="small">
+            <TableBody>
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <TableRow key={`${i}-attribute-preview`}>
+                  <TableCell>
+                    {(culture.skills.strength[i].favorite && (
+                      <Typography
+                        sx={{
+                          textDecoration: "underline",
+                          color: "#880000",
+                          fontSize: ".6rem",
+                        }}
+                      >
+                        {culture.skills.strength[i].name}
+                      </Typography>
+                    )) ||
+                      culture.skills.strength[i].name}
+                  </TableCell>
+                  <TableCell align="right">
+                    {culture.skills.strength[i].value}
+                  </TableCell>
+                  <TableCell>
+                    {(culture.skills.heart[i].favorite && (
+                      <Typography
+                        sx={{
+                          textDecoration: "underline",
+                          color: "#880000",
+                          fontSize: ".6rem",
+                        }}
+                      >
+                        {culture.skills.heart[i].name}
+                      </Typography>
+                    )) ||
+                      culture.skills.heart[i].name}
+                  </TableCell>
+                  <TableCell align="right">
+                    {culture.skills.heart[i].value}
+                  </TableCell>
+                  <TableCell>
+                    {(culture.skills.wits[i].favorite && (
+                      <Typography
+                        sx={{
+                          textDecoration: "underline",
+                          color: "#880000",
+                          fontSize: ".6rem",
+                        }}
+                      >
+                        {culture.skills.wits[i].name}
+                      </Typography>
+                    )) ||
+                      culture.skills.wits[i].name}
+                  </TableCell>
+                  <TableCell align="right">
+                    {culture.skills.wits[i].value}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </DetailSection>
+      <DetailSection
+        title="Kampffähigkeiten"
+        required={true}
+        initiallyOpen={false}
+      >
+        <TableContainer>
+          <Table size="small">
+            <TableBody>
+              {culture.combatProficiencies.map((item) => (
+                <TableRow key={`${item.name}-combat`}>
+                  <TableCell>
+                    {(item.allowedTypes !== undefined && (
+                      <Stack
+                        direction="row"
+                        spacing={0.5}
+                        sx={{ alignItems: "center" }}
+                      >
+                        {item.allowedTypes
+                          .filter(
+                            (capability) =>
+                              !isCombatProficiencyLocked(
+                                capability,
+                                item.value,
+                              ),
+                          )
+                          .map((capability, index) => (
+                            <Fragment key={capability}>
+                              {index > 0 && <Typography>ODER</Typography>}
                               <Chip
-                                key={capability}
                                 size="small"
                                 label={capability}
                                 color="primary"
@@ -481,51 +458,91 @@ function AvailableCultureCard({
                                   )
                                 }
                               />
-                            ))}
-                        </Stack>
-                      )}
-                    </TableCell>
-                    <TableCell align="center">{item.value}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        )}
-        {tab === 4 && (
-          <>
-            <Typography variant="body1" sx={{ marginBottom: 1 }}>
-              Wähle zwei aus den folgenden Merkmalen:
-            </Typography>
-            <Stack
-              direction="row"
-              spacing={1}
-              useFlexGap
-              sx={{ flexWrap: "wrap", marginTop: 1 }}
-            >
-              {culture.distinctiveFeatures.features.map((item) => (
-                <Tooltip
-                  key={`${item.name}-distinctive`}
-                  title={item.description}
-                >
-                  <Chip
-                    label={item.name}
-                    aria-pressed={selectedFeatures.includes(item.name)}
-                    size="small"
-                    color="primary"
-                    variant={
-                      selectedFeatures.includes(item.name)
-                        ? "filled"
-                        : "outlined"
-                    }
-                    onClick={() => handleFeatureSelection(item.name)}
-                  />
-                </Tooltip>
+                            </Fragment>
+                          ))}
+                      </Stack>
+                    )) || (
+                      <Stack
+                        direction="row"
+                        spacing={0.5}
+                        sx={{ alignItems: "center" }}
+                      >
+                        <Typography>{item.name}:</Typography>
+                        {selectableCombatCapabilities
+                          .filter(
+                            (capability) =>
+                              !isCombatProficiencyLocked(
+                                capability,
+                                item.value,
+                              ),
+                          )
+                          .map((capability) => (
+                            <Chip
+                              key={capability}
+                              size="small"
+                              label={capability}
+                              color="primary"
+                              variant={
+                                isCombatProficiencySelected(
+                                  capability,
+                                  item.value,
+                                )
+                                  ? "filled"
+                                  : "outlined"
+                              }
+                              onClick={() =>
+                                handleCombatProficiencySelection(
+                                  capability,
+                                  item.value,
+                                )
+                              }
+                            />
+                          ))}
+                      </Stack>
+                    )}
+                  </TableCell>
+                  <TableCell align="center">{item.value}</TableCell>
+                </TableRow>
               ))}
-            </Stack>
-          </>
-        )}
-      </CardContent>
-    </Card>
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </DetailSection>
+      <DetailSection
+        title="Einzigartige Merkmale"
+        required={true}
+        initiallyOpen={false}
+      >
+        <>
+          <Typography variant="body1" sx={{ marginBottom: 1 }}>
+            Wähle zwei aus den folgenden Merkmalen:
+          </Typography>
+          <Stack
+            direction="row"
+            spacing={1}
+            useFlexGap
+            sx={{ flexWrap: "wrap", marginTop: 1 }}
+          >
+            {culture.distinctiveFeatures.features.map((item) => (
+              <Tooltip
+                key={`${item.name}-distinctive`}
+                title={item.description}
+              >
+                <Chip
+                  label={item.name}
+                  aria-pressed={selectedFeatures.includes(item.name)}
+                  size="small"
+                  color="primary"
+                  variant={
+                    selectedFeatures.includes(item.name) ? "filled" : "outlined"
+                  }
+                  onClick={() => handleFeatureSelection(item.name)}
+                />
+              </Tooltip>
+            ))}
+          </Stack>
+        </>
+      </DetailSection>
+    </CreationDetails>
   );
 }

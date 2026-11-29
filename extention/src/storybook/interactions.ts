@@ -1,20 +1,29 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { culture, calling } from "./fixtures";
 
 export async function selectCulture(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
+  const overview = canvas.queryByRole("button", {
+    name: `${culture.name} auswählen`,
+  });
+  if (overview) await userEvent.click(overview);
+  const dialog = within(canvasElement.ownerDocument.body).queryByRole("dialog");
   const card = within(
-    canvas
-      .getByRole("heading", { name: culture.name })
-      .closest(".MuiCard-root") as HTMLElement,
+    dialog ??
+      (canvas
+        .getByRole("heading", { name: culture.name })
+        .closest(".MuiCard-root") as HTMLElement),
   );
   const select = card.getByRole("button", { name: new RegExp(culture.name) });
   await expect(select).toBeDisabled();
   await userEvent.click(card.getAllByRole("checkbox")[0]);
-  if (culture.attributeBonus) await userEvent.click(card.getByRole("radio", { name: "Kraft" }));
-  await userEvent.click(card.getByRole("tab", { name: "Kampffähigkeiten" }));
+  if (culture.attributeBonus)
+    await userEvent.click(card.getByRole("radio", { name: "Kraft" }));
+  await userEvent.click(card.getByRole("button", { name: /Kampffähigkeiten/ }));
   const used = new Set<string>();
-  for (const row of card.getAllByRole("row")) {
+  for (const row of within(
+    card.getByRole("region", { name: /Kampffähigkeiten/ }),
+  ).getAllByRole("row")) {
     const button = within(row)
       .getAllByRole("button")
       .find((b) => !used.has(b.textContent ?? ""))!;
@@ -22,7 +31,7 @@ export async function selectCulture(canvasElement: HTMLElement) {
     await userEvent.click(button);
   }
   await userEvent.click(
-    card.getByRole("tab", { name: "Einzigartige Merkmale" }),
+    card.getByRole("button", { name: /Einzigartige Merkmale/ }),
   );
   for (const feature of culture.distinctiveFeatures.features.slice(
     0,
@@ -34,14 +43,26 @@ export async function selectCulture(canvasElement: HTMLElement) {
   }
   await expect(select).toBeEnabled();
   await userEvent.click(select);
+  if (dialog)
+    await waitFor(() =>
+      expect(
+        within(canvasElement.ownerDocument.body).queryByRole("dialog"),
+      ).not.toBeInTheDocument(),
+    );
 }
 
 export async function selectCalling(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
+  const overview = canvas.queryByRole("button", {
+    name: `${calling.name} auswählen`,
+  });
+  if (overview) await userEvent.click(overview);
+  const dialog = within(canvasElement.ownerDocument.body).queryByRole("dialog");
   const card = within(
-    canvas
-      .getByRole("heading", { name: calling.name })
-      .closest(".MuiCard-root") as HTMLElement,
+    dialog ??
+      (canvas
+        .getByRole("heading", { name: calling.name })
+        .closest(".MuiCard-root") as HTMLElement),
   );
   const select = card.getByRole("button", { name: new RegExp(calling.name) });
   await expect(select).toBeDisabled();
@@ -53,4 +74,10 @@ export async function selectCalling(canvasElement: HTMLElement) {
   }
   await expect(select).toBeEnabled();
   await userEvent.click(select);
+  if (dialog)
+    await waitFor(() =>
+      expect(
+        within(canvasElement.ownerDocument.body).queryByRole("dialog"),
+      ).not.toBeInTheDocument(),
+    );
 }

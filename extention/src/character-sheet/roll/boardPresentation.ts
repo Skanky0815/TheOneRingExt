@@ -1,6 +1,6 @@
 import OBR from "@owlbear-rodeo/sdk";
 import { EXTENSION_ID } from "../../libs/extension";
-import type { PresentedRoll } from "./rollProtocol";
+import type { BoardRoll } from "./rollProtocol";
 
 export const DICE_OVERLAY_ID = `${EXTENSION_ID}/dice-overlay`;
 export const LOCAL_DICE_CHANNEL = `${EXTENSION_ID}/show-dice/v1`;
@@ -8,7 +8,7 @@ export const DICE_ACK_CHANNEL = `${EXTENSION_ID}/dice-ack/v1`;
 
 /** An acknowledgement catches old/missing background manifests. Never reroll. */
 export function presentOnBoard(
-  roll: PresentedRoll,
+  roll: BoardRoll,
   signal?: AbortSignal,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -62,7 +62,7 @@ export function presentOnBoard(
   });
 }
 
-export async function openBoardOverlay(roll: PresentedRoll) {
+export async function openBoardOverlay(roll: BoardRoll) {
   const [width, height] = await Promise.all([
     OBR.viewport.getWidth(),
     OBR.viewport.getHeight(),

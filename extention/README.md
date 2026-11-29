@@ -50,6 +50,33 @@ Da sie die bestehende Struktur unverändert lässt, bleiben IndexedDB-Schema v1
 erhalten. Das aktuelle Sicherungsformat ist wegen des Inventars inzwischen v4;
 Sicherungen v1, v2 und v3 werden weiterhin angenommen.
 
+## Kultur- und Berufungswahl (#23)
+
+Die Erstellung beginnt mit einer Kartenübersicht ohne Detailfelder oder
+Würfelaktionen. Ein Klick auf eine verfügbare Karte öffnet einen Dialog mit dem
+Namen der Kultur bzw. Berufung als Titel. Akkordeons gliedern die Auswahl und
+Informationen; jeweils höchstens ein Bereich ist geöffnet. Ein Stern markiert
+jeden Bereich mit Pflichtentscheidungen. Nicht verfügbare Vorschaukarten tragen
+oben rechts ein Badge im Überschriftenrot (#880000).
+Der Attributwurf zeigt genau einen unserer 3D-W6 privat auf dem Spielfeld,
+ohne W12 oder Fertigkeitsauswertung. Derselbe einmal erzeugte Wert bestimmt die
+Attributreihe. Die Popup-Grafik entfällt; bei einem Anzeigeproblem bleiben
+Textergebnis und Auswahl erhalten. Der lokale Wurfvertrag wird separat validiert
+und nicht als öffentlicher Gruppenwurf akzeptiert. Reduzierte Bewegung und
+Grafikfehler behandelt die bestehende Spielfeldanzeige.
+„Übernehmen“ unter der Trennlinie ist erst nach vollständiger Auswahl aktiv.
+Danach zeigt die Übersicht das „Ausgewählt“-Badge wie bei den Gönnern.
+Die Schrittanzeige nennt neben Kultur und Berufung auch den gewählten Gönner,
+die Ausrüstung und die Anfangsbelohnung samt Gegenstand. Griffvarianten werden
+in der Ausrüstungszusammenfassung nur einmal aufgeführt. Allgemeine Vorteile
+bleiben bis zum Regelabgleich ohne Auswahl.
+
+„Abbrechen“, Escape und ein Klick außerhalb des Dialogs verwerfen unbestätigte
+Änderungen. Eine zuvor übernommene Auswahl bleibt erhalten und wird beim erneuten
+Öffnen geladen. Der Dialog führt den Tastaturfokus und gibt ihn beim Schließen an
+die Auswahlkarte zurück. Wechsel und wiederholte Übernahme verwenden dieselbe
+bestehende Logik für Erfahrung und Boni; ungeprüfte Vorschauen bleiben gesperrt.
+
 ## Charaktererstellung: Stand von #7
 
 Kulturelle Merkmale, Berufungsmerkmale und Bevorzugungen werden aus getrennten

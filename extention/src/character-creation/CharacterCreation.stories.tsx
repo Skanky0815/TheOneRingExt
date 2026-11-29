@@ -29,7 +29,7 @@ export const Initial: Story = {
     docs: {
       description: {
         story:
-          "Startet ohne Auswahl. Zum Ausprobieren zunächst bei einer Kultur Attribute, Kampffähigkeiten und Merkmale festlegen und dann die Kulturkarte anklicken.",
+          "Startet ohne Auswahl. Zum Ausprobieren zunächst eine Kulturkarte auswählen, dann Attribute, Kampffähigkeiten und Merkmale festlegen und die Kultur übernehmen.",
       },
     },
   },
@@ -93,6 +93,16 @@ const completeWithWeaponReward = (
     );
     await next();
     await canvas.findByRole("heading", { name: "Anfangsbelohnung" });
+    const equipmentLabel = within(
+      canvas
+        .getByText("Ausrüstung", { exact: true })
+        .closest(".MuiStepLabel-label") as HTMLElement,
+    );
+    await expect(
+      equipmentLabel.getByText("Schwert, Langschwert, Lederwams", {
+        exact: true,
+      }),
+    ).toBeVisible();
     const selectWeaponReward = async (name: string) => {
       await userEvent.click(
         canvas.getByRole("button", { name: `${name} (Weapon)` }),
@@ -120,6 +130,14 @@ const completeWithWeaponReward = (
     await selectWeaponReward(rewardName);
     await next();
     await canvas.findByRole("heading", { name: "Gönner" });
+    const rewardLabel = within(
+      canvas
+        .getByText("Belohnung und Vorteil", { exact: true })
+        .closest(".MuiStepLabel-label") as HTMLElement,
+    );
+    await expect(
+      rewardLabel.getByText(`${rewardName} Langschwert`, { exact: true }),
+    ).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: "Bilbo Beutlin" }),
     );
@@ -132,6 +150,14 @@ const completeWithWeaponReward = (
       await canvas.findByRole("textbox", { name: "Name" }),
       "Alaric",
     );
+    const patronLabel = within(
+      canvas
+        .getByText("Gönner", { exact: true, selector: ".MuiStepLabel-label" })
+        .closest(".MuiStepLabel-label") as HTMLElement,
+    );
+    await expect(
+      patronLabel.getByText("Bilbo Beutlin", { exact: true }),
+    ).toBeVisible();
     await waitFor(() =>
       expect(canvas.getAllByRole("button", { name: "abbrechen" })).toHaveLength(
         1,
@@ -379,10 +405,16 @@ export const CultureCallingSelectionsOnReturn: Story = {
     await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
     await navigate("abbrechen");
     await canvas.findByRole("heading", { name: "Berufungen" });
+    await expect(
+      canvas.getByRole("button", { name: `${calling.name} auswählen` }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(
+      canvas.getByRole("button", { name: `${calling.name} auswählen` }),
+    );
     const callingCard = within(
-      canvas
-        .getByRole("heading", { name: calling.name, level: 2 })
-        .closest(".MuiCard-root") as HTMLElement,
+      await within(canvasElement.ownerDocument.body).findByRole("dialog", {
+        name: calling.name,
+      }),
     );
     await expect(
       callingCard.getByRole("button", { name: new RegExp(calling.name) }),
@@ -395,12 +427,21 @@ export const CultureCallingSelectionsOnReturn: Story = {
         "aria-pressed",
         "true",
       );
+    await userEvent.click(
+      callingCard.getByRole("button", { name: "Abbrechen" }),
+    );
     await navigate("abbrechen");
     await canvas.findByRole("heading", { name: "Heldenhafte Kulturen" });
+    await expect(
+      canvas.getByRole("button", { name: `${culture.name} auswählen` }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(
+      canvas.getByRole("button", { name: `${culture.name} auswählen` }),
+    );
     const cultureCard = within(
-      canvas
-        .getByRole("heading", { name: culture.name, level: 2 })
-        .closest(".MuiCard-root") as HTMLElement,
+      await within(canvasElement.ownerDocument.body).findByRole("dialog", {
+        name: culture.name,
+      }),
     );
     await expect(cultureCard.getAllByRole("checkbox")[0]).toBeChecked();
     await expect(

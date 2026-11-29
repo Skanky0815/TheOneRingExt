@@ -145,3 +145,34 @@ export const ReduzierteBewegung: Story = {
     expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
 };
+
+export const AttributW6: Story = {
+  args: {
+    roll: {
+      version: 1,
+      provider: "native",
+      kind: "attribute",
+      visibility: "self",
+      rollId: "attribute-w6",
+      roomId: "storybook-room",
+      playerId: "hero",
+      playerName: "Charaktererstellung",
+      label: "Attributreihe",
+      timestamp: 1,
+      dice: { featDice: [], successDice: [6] },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toHaveTextContent(
+      "W6: 6 · Attributreihe 6",
+    );
+    await expect(canvas.queryByText(/W12:/)).not.toBeInTheDocument();
+    await waitFor(
+      () => expect(canvas.getByText("Würfel liegen")).toBeVisible(),
+      { timeout: 20000 },
+    );
+    await expect(canvasElement.querySelector("canvas")).toBeInTheDocument();
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+  },
+};

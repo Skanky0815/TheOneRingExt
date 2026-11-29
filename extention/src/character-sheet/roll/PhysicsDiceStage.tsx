@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { describeRoll, evaluateRoll } from "./evaluateRoll";
-import type { PresentedRoll } from "./rollProtocol";
+import { isAttributeRoll, type BoardRoll } from "./rollProtocol";
 import "./diceStage.css";
 import { loadDiceSymbols } from "./diceSymbols";
 
@@ -8,7 +8,7 @@ export function PhysicsDiceStage({
   roll,
   onClose,
 }: {
-  roll: PresentedRoll;
+  roll: BoardRoll;
   onClose: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -17,7 +17,11 @@ export function PhysicsDiceStage({
   );
   const [state, setState] = useState("Würfel werden vorbereitet …");
   const [error, setError] = useState<string | null>(null);
-  const result = evaluateRoll(roll.plan, roll.dice);
+  const attribute = isAttributeRoll(roll);
+  const result = attribute ? null : evaluateRoll(roll.plan, roll.dice);
+  const summary = attribute
+    ? `W6: ${roll.dice.successDice[0]} · Attributreihe ${roll.dice.successDice[0]}`
+    : describeRoll(roll.label, result!);
   useEffect(() => {
     const controller = new AbortController();
     let dispose: (() => void) | undefined;
@@ -98,7 +102,7 @@ export function PhysicsDiceStage({
       </header>
       <div ref={host} className="tor-dice-canvas" aria-hidden="true" />
       <footer className="tor-dice-summary">
-        <p role="status">{describeRoll(roll.label, result)}</p>
+        <p role="status">{summary}</p>
         {error && <p role="alert">{error}</p>}
         <ul aria-label="Einzelwürfel">
           {[
@@ -115,10 +119,11 @@ export function PhysicsDiceStage({
           ].map((die, i) => {
             const ignored =
               die.kind === "d6" &&
+              !attribute &&
               roll.plan.conditions.weary &&
               Number(die.value) <= 3;
             const discarded =
-              die.kind === "d12" && die.index !== result.chosenFeatIndex;
+              die.kind === "d12" && die.index !== result?.chosenFeatIndex;
             const label =
               die.value === "gandalf"
                 ? "Gandalf"

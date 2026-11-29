@@ -4,17 +4,28 @@ import type { PreparedCalling } from "../../assets/PreparedCallings";
 
 export function PreparedCallingCard({ calling }: { calling: PreparedCalling }) {
   return (
-    <Card sx={{ width: 400, maxWidth: "100%" }}>
+    <Card sx={{ width: 400, maxWidth: "100%", position: "relative" }}>
       <SelectionIllustration
         src={calling.image}
         alt={calling.name}
         fit="cover"
       />
+      <Chip
+        label="Noch nicht verfügbar"
+        color="error"
+        size="small"
+        sx={{
+          position: "absolute",
+          top: 8,
+          right: 8,
+          bgcolor: "#880000",
+          color: "#fff",
+        }}
+      />
       <CardContent>
         <Typography variant="h2" sx={{ mb: 1 }}>
           {calling.name}
         </Typography>
-        <Chip label="Noch nicht verfügbar" size="small" sx={{ mb: 1 }} />
         <Typography sx={{ mb: 2 }}>{calling.description}</Typography>
         <Alert severity="info">
           Die Beschreibung ist vorbereitet. Bevorzugte Fertigkeiten,

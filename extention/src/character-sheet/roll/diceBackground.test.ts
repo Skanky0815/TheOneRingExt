@@ -33,7 +33,13 @@ import {
   LOCAL_DICE_CHANNEL,
   DICE_ACK_CHANNEL,
 } from "./boardPresentation";
-import { TOR_ROLL_CHANNEL, type PresentedRoll } from "./rollProtocol";
+import {
+  TOR_ROLL_CHANNEL,
+  type PresentedRoll,
+  type AttributeRoll,
+  parseLocalRoll,
+  parsePublicRoll,
+} from "./rollProtocol";
 const roll: PresentedRoll = {
   version: 1,
   rollId: "one",
@@ -61,6 +67,50 @@ afterEach(() => {
   closePopover.mockClear();
 });
 describe("Würfel-Hintergrund", () => {
+  it("zeigt genau einen privaten Attribut-W6 lokal, bestätigt ihn und ignoriert öffentliche Pakete", async () => {
+    const attribute: AttributeRoll = {
+      version: 1,
+      provider: "native",
+      kind: "attribute",
+      visibility: "self",
+      rollId: "attribute",
+      roomId: "room",
+      playerId: "hero",
+      playerName: "Held",
+      label: "Attributreihe",
+      timestamp: 1,
+      dice: { featDice: [], successDice: [6] },
+    };
+    expect(parseLocalRoll(attribute, "room")).toEqual(attribute);
+    expect(parseLocalRoll(attribute, "other-room")).toBeNull();
+    expect(parsePublicRoll(attribute, "room")).toBeNull();
+    expect(
+      parseLocalRoll({ ...attribute, visibility: "everyone" }, "room"),
+    ).toBeNull();
+    for (const dice of [
+      { featDice: ["gandalf"], successDice: [6] },
+      { featDice: [], successDice: [0] },
+      { featDice: [], successDice: [7] },
+      { featDice: [], successDice: [2.5] },
+      { featDice: [], successDice: [1, 2] },
+    ])
+      expect(parseLocalRoll({ ...attribute, dice }, "room")).toBeNull();
+    const open = vi.fn(async () => {});
+    const stop = startDiceBackground(open);
+    listeners.get(TOR_ROLL_CHANNEL)!({ data: attribute });
+    expect(open).not.toHaveBeenCalled();
+    listeners.get(LOCAL_DICE_CHANNEL)!({ data: attribute });
+    listeners.get(LOCAL_DICE_CHANNEL)!({ data: attribute });
+    await vi.waitFor(() =>
+      expect(open).toHaveBeenCalledExactlyOnceWith(attribute),
+    );
+    expect(sendMessage).toHaveBeenCalledWith(
+      DICE_ACK_CHANNEL,
+      { roomId: "room", rollId: "attribute", ok: true },
+      { destination: "LOCAL" },
+    );
+    stop();
+  });
   it("empfängt Gruppenwürfe ohne Charakterbogen, dedupliziert und entfernt Listener", async () => {
     const open = vi.fn(async () => {});
     const stop = startDiceBackground(open);

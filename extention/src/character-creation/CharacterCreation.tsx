@@ -20,7 +20,26 @@ import { RewardBenefitStep } from "./components/RewardBenefitStep.tsx";
 
 export default function CharacterCreation() {
   const [activeStep, setActiveStep] = useState(0);
-  const { saveCharacter, selectedCalling, selectedCulture } = useCreate();
+  const {
+    saveCharacter,
+    selectedCalling,
+    selectedCulture,
+    character,
+    patronSelection,
+  } = useCreate();
+  const equipmentNames = [
+    ...new Set(
+      [
+        ...character.sheet.weapons
+          .filter((weapon) => weapon.name !== "Waffenlos")
+          .map((weapon) => weapon.name),
+        character.sheet.armor?.name,
+        character.sheet.helm?.name,
+        character.sheet.shield?.name,
+        ...character.sheet.items.map((item) => item.name),
+      ].filter((name): name is string => Boolean(name)),
+    ),
+  ];
 
   const handleNext = () => {
     setActiveStep((prevActiveStep) => prevActiveStep + 1);
@@ -75,19 +94,52 @@ export default function CharacterCreation() {
             </StepContent>
           </Step>
           <Step>
-            <StepLabel>Ausrüstung</StepLabel>
+            <StepLabel>
+              Ausrüstung
+              {equipmentNames.length > 0 && (
+                <Typography
+                  variant="h4"
+                  component="span"
+                  sx={{ display: "block", overflowWrap: "anywhere" }}
+                >
+                  {equipmentNames.join(", ")}
+                </Typography>
+              )}
+            </StepLabel>
             <StepContent>
               <EquipmentStep onNext={handleNext} onBack={handleBack} />
             </StepContent>
           </Step>
           <Step>
-            <StepLabel>Belohnung und Vorteil</StepLabel>
+            <StepLabel>
+              Belohnung und Vorteil
+              {character.sheet.rewards.length > 0 && (
+                <Typography
+                  variant="h4"
+                  component="span"
+                  sx={{ display: "block", overflowWrap: "anywhere" }}
+                >
+                  {character.sheet.rewards.join(", ")}
+                </Typography>
+              )}
+            </StepLabel>
             <StepContent>
               <RewardBenefitStep onNext={handleNext} onBack={handleBack} />
             </StepContent>
           </Step>
           <Step>
-            <StepLabel>Gönner</StepLabel>
+            <StepLabel>
+              Gönner
+              {patronSelection && (
+                <Typography
+                  variant="h4"
+                  component="span"
+                  sx={{ display: "block", overflowWrap: "anywhere" }}
+                >
+                  {character.sheet.patreon}
+                </Typography>
+              )}
+            </StepLabel>
             <StepContent>
               <PatreonStep onNext={handleNext} onBack={handleBack} />
             </StepContent>

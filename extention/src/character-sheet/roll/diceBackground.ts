@@ -9,7 +9,7 @@ import {
   parsePublicRoll,
   RollInbox,
   TOR_ROLL_CHANNEL,
-  type PresentedRoll,
+  type BoardRoll,
 } from "./rollProtocol";
 
 /** Background stays alive when the character popover is closed. */
@@ -18,7 +18,7 @@ export function startDiceBackground(open = openBoardOverlay) {
   let active = true;
   let queue = Promise.resolve();
   const subscriptions: (() => void)[] = [];
-  const enqueue = (roll: PresentedRoll, acknowledge: boolean) => {
+  const enqueue = (roll: BoardRoll, acknowledge: boolean) => {
     if (roll.provider !== "native") return;
     if (!inbox.remember(roll)) return;
     queue = queue

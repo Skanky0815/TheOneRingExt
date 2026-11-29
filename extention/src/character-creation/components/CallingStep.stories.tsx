@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { PREPARED_CALLINGS } from "../../assets/PreparedCallings";
 import { CallingStep } from "./CallingStep";
 import { withCreation } from "../../storybook/decorators";
@@ -33,6 +33,7 @@ export const Default: StoryObj<typeof meta> = {
       canvas.getByRole("heading", { name: "Berufungen" }),
     ).toBeVisible();
     await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
+    await expect(canvas.queryByRole("tab")).not.toBeInTheDocument();
     await expect(canvas.getAllByText("Noch nicht verfügbar")).toHaveLength(4);
     for (const calling of PREPARED_CALLINGS) {
       const heading = canvas.getByRole("heading", { name: calling.name });
@@ -47,5 +48,71 @@ export const Default: StoryObj<typeof meta> = {
         canvas.getByRole("button", { name: "weiter" }),
       ).toBeDisabled();
     }
+  },
+};
+
+export const AuswahlUndWechsel: StoryObj<typeof meta> = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement),
+      body = within(canvasElement.ownerDocument.body);
+    const open = () =>
+      canvas.getByRole("button", { name: "Befehlshaber auswählen" });
+    open().focus();
+    await userEvent.keyboard("[Space]");
+    let dialog = within(
+      await body.findByRole("dialog", { name: "Befehlshaber" }),
+    );
+    await expect(dialog.getAllByLabelText("Pflichtbereich")).toHaveLength(1);
+    await userEvent.click(dialog.getByRole("button", { name: "Ermutigen" }));
+    await expect(
+      dialog.getByRole("button", { name: "Befehlshaber übernehmen" }),
+    ).toBeDisabled();
+    await userEvent.click(dialog.getByRole("button", { name: "Abbrechen" }));
+    await waitFor(() =>
+      expect(body.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    await userEvent.click(open());
+    dialog = within(await body.findByRole("dialog"));
+    await expect(
+      dialog.getByRole("button", { name: "Ermutigen" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(dialog.getByRole("button", { name: "Ermutigen" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Kriegskunst" }));
+    await userEvent.click(
+      dialog.getByRole("button", { name: "Befehlshaber übernehmen" }),
+    );
+    await waitFor(() =>
+      expect(body.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    await expect(open()).toHaveAttribute("aria-pressed", "true");
+    await expect(within(open()).getByText("Ausgewählt")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Bote auswählen" }),
+    );
+    await body.findByRole("dialog", { name: "Bote" });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(body.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    await expect(open()).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("button", { name: "weiter" })).toBeEnabled();
+  },
+};
+
+export const Popup: StoryObj<typeof meta> = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", {
+        name: "Befehlshaber auswählen",
+      }),
+    );
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      "dialog",
+      { name: "Befehlshaber" },
+    );
+    await waitFor(() => expect(dialog).toBeVisible());
+    await expect(
+      within(dialog).getByRole("button", { name: "Befehlshaber übernehmen" }),
+    ).toBeDisabled();
   },
 };

@@ -15,6 +15,18 @@ export type PresentedRoll = RollMetadata & {
   plan: EvaluationPlan;
   dice: TorDice;
 };
+/** Einzelner privater W6 für die Attributreihe, keine Fertigkeitsprobe. */
+export type AttributeRoll = RollMetadata & {
+  version: 1;
+  provider: "native";
+  kind: "attribute";
+  visibility: "self";
+  dice: { featDice: []; successDice: [number] };
+};
+export type BoardRoll = PresentedRoll | AttributeRoll;
+export function isAttributeRoll(roll: BoardRoll): roll is AttributeRoll {
+  return "kind" in roll && roll.kind === "attribute";
+}
 const record = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new Error("Kein Objekt");
@@ -35,6 +47,7 @@ export function parsePublicRoll(
     const raw = record(value);
     if (
       raw.version !== 1 ||
+      raw.kind === "attribute" ||
       raw.roomId !== roomId ||
       raw.visibility !== "everyone" ||
       raw.provider !== "native"
@@ -119,9 +132,41 @@ export class RollInbox {
 export function parseLocalRoll(
   value: unknown,
   roomId: string,
-): PresentedRoll | null {
+): BoardRoll | null {
   try {
     const raw = record(value);
+    if (raw.kind === "attribute") {
+      const dice = record(raw.dice);
+      if (
+        raw.version !== 1 ||
+        raw.provider !== "native" ||
+        raw.roomId !== roomId ||
+        raw.visibility !== "self" ||
+        !Number.isSafeInteger(raw.timestamp) ||
+        Number(raw.timestamp) < 0 ||
+        !Array.isArray(dice.featDice) ||
+        dice.featDice.length !== 0 ||
+        !Array.isArray(dice.successDice) ||
+        dice.successDice.length !== 1 ||
+        !Number.isInteger(dice.successDice[0]) ||
+        dice.successDice[0] < 1 ||
+        dice.successDice[0] > 6
+      )
+        return null;
+      return {
+        version: 1,
+        provider: "native",
+        kind: "attribute",
+        visibility: "self",
+        rollId: text(raw.rollId),
+        roomId: text(raw.roomId),
+        playerId: text(raw.playerId),
+        playerName: text(raw.playerName),
+        label: text(raw.label),
+        timestamp: Number(raw.timestamp),
+        dice: { featDice: [], successDice: [dice.successDice[0]] },
+      };
+    }
     if (raw.visibility === "self") {
       const parsed = parsePublicRoll(
         { ...raw, visibility: "everyone" },

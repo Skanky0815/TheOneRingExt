@@ -1,6 +1,9 @@
+import obr from "../../storybook/obr";
+import { startDiceBackground } from "../../character-sheet/roll/diceBackground";
+import { LOCAL_DICE_CHANNEL } from "../../character-sheet/roll/boardPresentation";
 import { CulturePreview, cultureOptions } from "../../storybook/CardPreviews";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Cultures, type Culture } from "../../assets/Cultuers";
 import { culture } from "../../storybook/fixtures";
 import { selectCulture } from "../../storybook/interactions";
@@ -10,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Kulturkarte mit Beschreibung und Reitern für Attribute, abgeleitete Werte, Fertigkeiten, Kampffähigkeiten und Merkmale. Die Karte lässt sich erst übernehmen, wenn ihre Auswahlbedingungen erfüllt sind. Die Story verwendet die hinterlegten Waldläufer-Daten; der Würfelknopf wählt die Attributreihe mit einem eigenen W6.",
+          "Kulturkarte mit Beschreibung und Akkordeons für Attribute, abgeleitete Werte, Fertigkeiten, Kampffähigkeiten und Merkmale. Die Karte lässt sich erst übernehmen, wenn ihre Auswahlbedingungen erfüllt sind. Die Story verwendet die hinterlegten Waldläufer-Daten; der Würfelknopf wählt die Attributreihe mit einem eigenen W6.",
       },
     },
   },
@@ -103,6 +106,7 @@ export const MissingSections: StoryObj<typeof meta> = {
 };
 
 export const NativeAttributeRoll: StoryObj<typeof meta> = {
+  beforeEach: () => startDiceBackground(async () => {}),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -112,6 +116,45 @@ export const NativeAttributeRoll: StoryObj<typeof meta> = {
       .getAllByRole("checkbox")
       .filter((input) => (input as HTMLInputElement).checked);
     await expect(selected).toHaveLength(1);
+    const result = canvas.getByRole("status").textContent!;
+    const value = Number(result.match(/W6: ([1-6])/)?.[1]);
+    await expect(value).toBeGreaterThanOrEqual(1);
+    await expect(value).toBeLessThanOrEqual(6);
+    await expect(canvas.getAllByRole("checkbox")[value - 1]).toBeChecked();
+    await expect(canvas.queryByRole("figure")).not.toBeInTheDocument();
+    await expect(canvasElement.querySelector("canvas")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(obr.broadcast.sendMessage).toHaveBeenCalledWith(
+        LOCAL_DICE_CHANNEL,
+        expect.objectContaining({
+          kind: "attribute",
+          visibility: "self",
+          dice: { featDice: [], successDice: [value] },
+        }),
+        { destination: "LOCAL" },
+      ),
+    );
     await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+  },
+};
+
+export const AttributeRollDisplayFailure: StoryObj<typeof meta> = {
+  beforeEach: () =>
+    startDiceBackground(async () => {
+      throw new Error("Anzeige nicht verfügbar");
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Attributreihe auswürfeln" }),
+    );
+    const value = Number(
+      canvas.getByRole("status").textContent!.match(/W6: ([1-6])/)?.[1],
+    );
+    await waitFor(() =>
+      expect(canvas.getByRole("alert")).toHaveTextContent("bleiben gültig"),
+    );
+    await expect(canvas.getAllByRole("checkbox")[value - 1]).toBeChecked();
+    await expect(canvas.getByRole("status")).toHaveTextContent(`W6: ${value}`);
   },
 };

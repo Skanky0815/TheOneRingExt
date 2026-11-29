@@ -15,13 +15,24 @@ export function UnavailableCultureCard({
   sourceBook?: string;
 }) {
   return (
-    <Card sx={{ maxWidth: 400 }}>
+    <Card sx={{ maxWidth: 400, position: "relative" }}>
       {illustration}
-      <CardContent>
+      <Chip
+        label="Noch nicht verfügbar"
+        color="error"
+        size="small"
+        sx={{
+          position: "absolute",
+          top: 8,
+          right: 8,
+          bgcolor: "#880000",
+          color: "#fff",
+        }}
+      />
+      <CardContent sx={{ pt: illustration ? 2 : 6 }}>
         <Typography variant="h2" sx={{ mb: 1 }}>
           {name}
         </Typography>
-        <Chip label="Noch nicht verfügbar" size="small" sx={{ mb: 1 }} />
         {sourceBook && (
           <Typography variant="body2" sx={{ mb: 1 }}>
             {sourceBook}

@@ -1,24 +1,12 @@
-import { SelectionIllustration } from "./SelectionIllustration";
-import { CALLING_ILLUSTRATIONS } from "../../assets/illustrations";
-import {
-  Card,
-  CardActionArea,
-  CardContent,
-  Chip,
-  Divider,
-  Stack,
-  Tab,
-  Tabs,
-  Typography,
-} from "@mui/material";
+import { CreationDetails, DetailSection } from "./CreationDetails";
+import { Chip, Stack, Typography } from "@mui/material";
 import type { Calling } from "../../assets/Callings.ts";
 import { useState } from "react";
-import {
-  CardCompletionMarker,
-  type CardRequirement,
-} from "./CardCompletionMarker.tsx";
+import { type CardRequirement } from "./CardCompletionMarker.tsx";
 
 interface CallingCardProps {
+  open?: boolean;
+  onCancel?: () => void;
   calling: Calling;
   selected: boolean;
   initialFavorites?: string[];
@@ -27,11 +15,11 @@ interface CallingCardProps {
 
 export const CallingCard = ({
   calling,
-  selected,
   initialFavorites = [],
   onSelect,
+  open,
+  onCancel,
 }: CallingCardProps) => {
-  const [tab, setTab] = useState(0);
   const [selectedFavoriteSkill, setSelectedFavoriteSkill] =
     useState<string[]>(initialFavorites);
 
@@ -59,90 +47,73 @@ export const CallingCard = ({
   const isComplete = requirements.every((requirement) => requirement.met);
 
   return (
-    <Card
-      sx={{
-        width: 400,
-        maxWidth: "100%",
-        position: "relative",
-        border: selected ? "#880000 solid 1px" : "rgba(0,0,0,0) solid 1px",
-      }}
+    <CreationDetails
+      title={calling.name}
+      open={open}
+      onCancel={onCancel}
+      complete={isComplete}
+      onConfirm={() => onSelect(calling, selectedFavoriteSkill)}
     >
-      <CardCompletionMarker requirements={requirements} />
-      <CardActionArea
-        disabled={!isComplete}
-        sx={{ opacity: isComplete ? 1 : 0.6 }}
-        onClick={() => onSelect(calling, selectedFavoriteSkill)}
+      <DetailSection title="Beschreibung">
+        <Typography sx={{ mb: 2 }}>{calling.description}</Typography>
+      </DetailSection>
+      <DetailSection
+        title="Bevorzugte Fähigkeiten"
+        required={true}
+        initiallyOpen={true}
       >
-        <SelectionIllustration
-          src={CALLING_ILLUSTRATIONS[calling.name]}
-          alt={calling.name}
-          fit="cover"
-        />
-        <CardContent>
-          <Typography variant="h2" sx={{ marginBottom: 1 }}>
-            {calling.name}
+        <>
+          <Typography variant="body1" sx={{ marginBottom: 1 }}>
+            Wähle zwei Fertigkeiten aus, diese sind Bevorzugt.
           </Typography>
-          <Typography variant="body1">{calling.description}</Typography>
-        </CardContent>
-      </CardActionArea>
-      <Divider />
-      <CardContent sx={{ paddingTop: 0 }}>
-        <Tabs
-          value={tab}
-          onChange={(_, value) => setTab(value)}
-          variant="scrollable"
-          scrollButtons
-        >
-          <Tab label="Bevorzugte Fähigkeiten" />
-          <Tab label="Zusätzliches Einzigartiges Merkmal" />
-          <Tab label="Schattenpfad" />
-        </Tabs>
-        {tab === 0 && (
-          <>
-            <Typography variant="body1" sx={{ marginBottom: 1 }}>
-              Wähle zwei Fertigkeiten aus, diese sind Bevorzugt.
-            </Typography>
-            <Stack
-              direction="row"
-              spacing={1}
-              useFlexGap
-              sx={{ flexWrap: "wrap", marginTop: 1 }}
-            >
-              {calling.favoriteSkills.skills.map((item) => (
-                <Chip
-                  key={`${item}-favorite`}
-                  label={item}
-                  aria-pressed={selectedFavoriteSkill.includes(item)}
-                  size="small"
-                  variant={
-                    selectedFavoriteSkill.includes(item) ? "filled" : "outlined"
-                  }
-                  color="primary"
-                  onClick={() => handleFavoriteSkillSelection(item)}
-                />
-              ))}
-            </Stack>
-          </>
-        )}
-        {tab === 1 && (
-          <Stack spacing={1} sx={{ marginTop: 1 }}>
-            <Typography variant="h4">
-              {calling.distinctiveFeature.name}
-            </Typography>
-            <Typography variant="body1">
-              {calling.distinctiveFeature.description}
-            </Typography>
+          <Stack
+            direction="row"
+            spacing={1}
+            useFlexGap
+            sx={{ flexWrap: "wrap", marginTop: 1 }}
+          >
+            {calling.favoriteSkills.skills.map((item) => (
+              <Chip
+                key={`${item}-favorite`}
+                label={item}
+                aria-pressed={selectedFavoriteSkill.includes(item)}
+                size="small"
+                variant={
+                  selectedFavoriteSkill.includes(item) ? "filled" : "outlined"
+                }
+                color="primary"
+                onClick={() => handleFavoriteSkillSelection(item)}
+              />
+            ))}
           </Stack>
-        )}
-        {tab === 2 && (
-          <Stack spacing={1} sx={{ marginTop: 1 }}>
-            <Typography variant="h4">{calling.shadowPath.name}</Typography>
-            <Typography variant="body1">
-              {calling.shadowPath.description}
-            </Typography>
-          </Stack>
-        )}
-      </CardContent>
-    </Card>
+        </>
+      </DetailSection>
+      <DetailSection
+        title="Zusätzliches Einzigartiges Merkmal"
+        required={false}
+        initiallyOpen={false}
+      >
+        <Stack spacing={1} sx={{ marginTop: 1 }}>
+          <Typography variant="h4">
+            {calling.distinctiveFeature.name}
+          </Typography>
+          <Typography variant="body1">
+            {calling.distinctiveFeature.description}
+          </Typography>
+        </Stack>
+      </DetailSection>
+      <DetailSection
+        title="Schattenpfad"
+        required={false}
+        initiallyOpen={false}
+      >
+        <Stack spacing={1} sx={{ marginTop: 1 }}>
+          <Typography variant="h4">{calling.shadowPath.name}</Typography>
+          <Typography variant="body1">
+            {calling.shadowPath.description}
+          </Typography>
+        </Stack>
+      </DetailSection>
+    </CreationDetails>
   );
 };

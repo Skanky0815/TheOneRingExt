@@ -11,7 +11,9 @@ export async function checkStepViewport(canvasElement: HTMLElement) {
   const region = canvas.getByRole("region", { name: /: Auswahl$/ });
   const root = region.parentElement!;
   const heading = root.querySelector("h3")!;
-  const next = within(root).getByRole("button", { name: "weiter" });
+  const next = within(root).getByRole("button", {
+    name: /^(weiter|Charakter speichern)$/,
+  });
   const viewportHeight = canvasElement.ownerDocument.defaultView!.innerHeight;
   await waitFor(() => {
     expect(heading.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);

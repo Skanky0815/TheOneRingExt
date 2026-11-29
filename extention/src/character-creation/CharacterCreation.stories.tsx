@@ -43,7 +43,9 @@ export const Initial: Story = {
   play: async ({ canvasElement }) => {
     await checkStepViewport(canvasElement);
     await expect(
-      within(canvasElement).getByRole("button", { name: "weiter" }),
+      within(canvasElement).getByRole("button", {
+        name: /^(weiter|Charakter speichern)$/,
+      }),
     ).toBeDisabled();
   },
 };
@@ -61,12 +63,16 @@ const completeWithWeaponReward = (
     const canvas = within(canvasElement);
     const next = async () => {
       await waitFor(() =>
-        expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(
-          1,
-        ),
+        expect(
+          canvas.getAllByRole("button", {
+            name: /^(weiter|Charakter speichern)$/,
+          }),
+        ).toHaveLength(1),
       );
       await checkStepViewport(canvasElement);
-      await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+      await userEvent.click(
+        canvas.getByRole("button", { name: /^(weiter|Charakter speichern)$/ }),
+      );
     };
     await selectCulture(canvasElement);
     await next();
@@ -75,9 +81,15 @@ const completeWithWeaponReward = (
     await next();
     await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
     await waitFor(() =>
-      expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(1),
+      expect(
+        canvas.getAllByRole("button", {
+          name: /^(weiter|Charakter speichern)$/,
+        }),
+      ).toHaveLength(1),
     );
-    await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
+    await expect(
+      canvas.getByRole("button", { name: /^(weiter|Charakter speichern)$/ }),
+    ).toBeDisabled();
     const zeroSkill = [
       ...culture.skills.strength,
       ...culture.skills.heart,
@@ -284,11 +296,15 @@ export const ExperienceBudgetOnReturn: Story = {
     const canvas = within(canvasElement);
     const next = async () => {
       await waitFor(() =>
-        expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(
-          1,
-        ),
+        expect(
+          canvas.getAllByRole("button", {
+            name: /^(weiter|Charakter speichern)$/,
+          }),
+        ).toHaveLength(1),
       );
-      await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+      await userEvent.click(
+        canvas.getByRole("button", { name: /^(weiter|Charakter speichern)$/ }),
+      );
     };
     const rating = (name: string, value: number) =>
       within(canvas.getByText(name, { exact: true }).parentElement!).getByRole(
@@ -314,7 +330,11 @@ export const ExperienceBudgetOnReturn: Story = {
     await next();
     await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
     await waitFor(() =>
-      expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(1),
+      expect(
+        canvas.getAllByRole("button", {
+          name: /^(weiter|Charakter speichern)$/,
+        }),
+      ).toHaveLength(1),
     );
     const skills = [
       ...culture.skills.strength,
@@ -340,9 +360,11 @@ export const ExperienceBudgetOnReturn: Story = {
       await userEvent.click(canvas.getByRole("button", { name: "abbrechen" }));
       await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
       await waitFor(() =>
-        expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(
-          1,
-        ),
+        expect(
+          canvas.getAllByRole("button", {
+            name: /^(weiter|Charakter speichern)$/,
+          }),
+        ).toHaveLength(1),
       );
       await expectPoints(0);
       await expect(rating(skills[0].name, 3)).toBeChecked();
@@ -357,7 +379,7 @@ export const ExperienceBudgetOnReturn: Story = {
       await chooseRating(skills[0].name, 2);
       await expectPoints(3);
       await expect(
-        canvas.getByRole("button", { name: "weiter" }),
+        canvas.getByRole("button", { name: /^(weiter|Charakter speichern)$/ }),
       ).toBeDisabled();
       await chooseRating(skills[0].name, 3);
       await expectPoints(0);
@@ -523,7 +545,9 @@ export const Schrittwechsel: Story = {
     expect(page.defaultView!.innerWidth).toBe(390);
     await checkStepViewport(canvasElement);
     await selectCulture(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^(weiter|Charakter speichern)$/ }),
+    );
     const calling = await canvas.findByRole("heading", { name: "Berufungen" });
     await checkStepViewport(canvasElement);
     if (page.defaultView!.innerWidth < 600) {
@@ -535,7 +559,9 @@ export const Schrittwechsel: Story = {
       ).toBeLessThanOrEqual(8);
     }
     await selectCalling(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^(weiter|Charakter speichern)$/ }),
+    );
     const experience = await canvas.findByRole("heading", {
       name: "Bisherige Erfahrung",
     });

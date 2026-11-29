@@ -1,5 +1,6 @@
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import { Button, Stack } from "@mui/material";
 
 interface StepActionsProps {
@@ -7,6 +8,7 @@ interface StepActionsProps {
   onBack: () => void;
   nextDisabled?: boolean;
   backDisabled?: boolean;
+  nextAction?: "continue" | "save";
 }
 
 export const StepActions = ({
@@ -14,9 +16,11 @@ export const StepActions = ({
   onBack,
   nextDisabled,
   backDisabled,
+  nextAction = "continue",
 }: StepActionsProps) => (
   <Stack direction="row" sx={{ justifyContent: "space-between" }}>
     <Button
+      type="button"
       startIcon={<CloseIcon />}
       variant="outlined"
       disabled={backDisabled}
@@ -25,12 +29,15 @@ export const StepActions = ({
       abbrechen
     </Button>
     <Button
-      endIcon={<ArrowForwardIcon />}
+      type="button"
+      aria-label={nextAction === "save" ? "Charakter speichern" : undefined}
+      startIcon={nextAction === "save" ? <SaveOutlinedIcon /> : undefined}
+      endIcon={nextAction === "continue" ? <ArrowForwardIcon /> : undefined}
       variant="contained"
       disabled={nextDisabled}
       onClick={onNext}
     >
-      weiter
+      {nextAction === "save" ? "Speichern" : "weiter"}
     </Button>
   </Stack>
 );

@@ -16,6 +16,11 @@ const meta = {
     onNext: { description: "Aktion beim Fortsetzen." },
     onBack: { description: "Aktion für Zurückgehen oder Schließen." },
     nextDisabled: { description: "Sperrt die Schaltfläche „weiter“." },
+    nextAction: {
+      control: "select",
+      options: ["continue", "save"],
+      description: "Fortsetzen oder den Charakter ausdrücklich speichern.",
+    },
   },
 
   component: StepActions,
@@ -24,6 +29,7 @@ const meta = {
     onBack: fn(),
     nextDisabled: false,
     backDisabled: false,
+    nextAction: "continue",
   },
 } satisfies Meta<typeof StepActions>;
 export default meta;
@@ -39,7 +45,11 @@ export const Enabled: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: args.nextAction === "save" ? "Charakter speichern" : "weiter",
+      }),
+    );
     await expect(args.onNext).toHaveBeenCalledOnce();
     await userEvent.click(canvas.getByRole("button", { name: "abbrechen" }));
     await expect(args.onBack).toHaveBeenCalledOnce();
@@ -58,7 +68,7 @@ export const Disabled: Story = {
   args: { nextDisabled: true },
   play: async ({ canvasElement, args }) => {
     const button = within(canvasElement).getByRole("button", {
-      name: "weiter",
+      name: args.nextAction === "save" ? "Charakter speichern" : "weiter",
     });
     await expect(button).toBeDisabled();
     await expect(args.onNext).not.toHaveBeenCalled();

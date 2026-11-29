@@ -45,9 +45,24 @@ export const Default: StoryObj<typeof meta> = {
       canvas.getByRole("heading", { name: "Persönlichkeit" }),
     ).toBeVisible();
     await userEvent.clear(name);
-    await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
+    await expect(
+      canvas.getByRole("button", { name: "Charakter speichern" }),
+    ).toBeDisabled();
     await userEvent.type(name, "Alaric");
-    await expect(canvas.getByRole("button", { name: "weiter" })).toBeEnabled();
+    expect(args.onNext).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    expect(args.onNext).not.toHaveBeenCalled();
+    expect(
+      canvas.getByRole("button", { name: "Männlich auswählen" }),
+    ).toBeVisible();
+    if (window.innerWidth < 900)
+      expect(
+        parseFloat(window.getComputedStyle(name).fontSize),
+      ).toBeGreaterThanOrEqual(16);
+
+    await expect(
+      canvas.getByRole("button", { name: "Charakter speichern" }),
+    ).toBeEnabled();
     for (const gender of ["männlich", "weiblich"]) {
       const label = gender === "männlich" ? "Männlich" : "Weiblich";
       const portrait = PORTRAIT_LIBRARY.find(
@@ -114,8 +129,12 @@ export const Default: StoryObj<typeof meta> = {
     await waitFor(() =>
       expect(canvas.queryByText("Ausgewählt")).not.toBeInTheDocument(),
     );
-    expect(canvas.getByRole("button", { name: "weiter" })).toBeEnabled();
-    await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+    expect(
+      canvas.getByRole("button", { name: "Charakter speichern" }),
+    ).toBeEnabled();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Charakter speichern" }),
+    );
     await expect(args.onNext).toHaveBeenCalledTimes(1);
   },
 };

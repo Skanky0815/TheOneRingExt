@@ -27,6 +27,7 @@ export const PersonalityStep = ({ onNext, onBack }: PersonalityStepProps) => {
       title="Persönlichkeit"
       actions={
         <StepActions
+          nextAction="save"
           onNext={onNext}
           onBack={onBack}
           backDisabled={isSaving || portraitBusy}
@@ -38,6 +39,13 @@ export const PersonalityStep = ({ onNext, onBack }: PersonalityStepProps) => {
         label="Name"
         value={character.name}
         disabled={isSaving}
+        slotProps={{ htmlInput: { enterKeyHint: "done" } }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            if (event.target instanceof HTMLInputElement) event.target.blur();
+          }
+        }}
         onChange={(e) => addPersonality(e.target.value)}
       />
 

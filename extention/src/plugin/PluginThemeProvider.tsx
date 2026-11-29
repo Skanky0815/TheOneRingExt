@@ -93,6 +93,9 @@ function getTheme(theme?: Theme) {
         styleOverrides: {
           root: {
             fontSize: "0.75rem",
+            "@media (max-width: 899.95px), (pointer: coarse)": {
+              fontSize: "16px",
+            },
           },
         },
       },

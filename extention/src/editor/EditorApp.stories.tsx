@@ -84,11 +84,15 @@ export const VollstaendigeErstellung: Story = {
     );
     const next = async () => {
       await waitFor(() =>
-        expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(
-          1,
-        ),
+        expect(
+          canvas.getAllByRole("button", {
+            name: /^(weiter|Charakter speichern)$/,
+          }),
+        ).toHaveLength(1),
       );
-      await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+      await userEvent.click(
+        canvas.getByRole("button", { name: /^(weiter|Charakter speichern)$/ }),
+      );
     };
     await userEvent.click(
       canvas.getByRole("button", { name: `${culture.name} auswählen` }),
@@ -141,6 +145,21 @@ export const VollstaendigeErstellung: Story = {
       await canvas.findByRole("textbox", { name: "Name" }),
       "Standaloneheld",
     );
+    await userEvent.keyboard("{Enter}");
+    expect(
+      canvas.getByRole("heading", { name: "Persönlichkeit" }),
+    ).toBeVisible();
+    expect(
+      (await store.list()).some((hero) => hero.name === "Standaloneheld"),
+    ).toBe(false);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Weiblich auswählen" }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "Weiblich auswählen" }),
+      ).toHaveAttribute("aria-pressed", "true"),
+    );
     await next();
     await canvas.findByText("Held lokal gespeichert.");
     await canvas.findByRole("heading", { name: "Held bearbeiten" });
@@ -150,6 +169,10 @@ export const VollstaendigeErstellung: Story = {
           ?.roomId,
       ).toBeNull(),
     );
+    expect(
+      (await store.list()).find((hero) => hero.name === "Standaloneheld")
+        ?.portrait?.dataUrl,
+    ).toMatch(/^data:image\/png;base64,/);
     await expect(obr.broadcast.sendMessage).not.toHaveBeenCalled();
     await expect(obr.popover.close).not.toHaveBeenCalled();
     await expect(obr.notification.show).not.toHaveBeenCalled();

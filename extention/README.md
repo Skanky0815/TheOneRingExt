@@ -763,6 +763,12 @@ Bildschirmtastatur; beim Verlassen wird die Seitensperre entfernt.
 Die Desktop-Schrittübersicht bleibt erhalten. Der Storybook-Test
 „Schrittwechsel und Scrollbereich“ prüft dies mit 390 × 844 Pixeln.
 
+Der letzte Schritt wird ausdrücklich über „Speichern“ abgeschlossen. Eingabe
+des Namens oder Enter im Namensfeld speichern nichts; Enter beendet nur die
+Tastatureingabe. Danach können Porträtvorschläge oder ein Upload gewählt werden.
+Mobile und Touch-Eingabefelder verwenden mindestens 16 Pixel Schriftgröße,
+um Fokus-Zoom zu vermeiden. Der normale Seitenzoom bleibt verfügbar.
+
 In der Heldenübersicht stehen Neu, Import und Export als Outline-Buttons mit
 Icons oberhalb der Auswahl; auf kleinen Ansichten bricht die Leiste um.
 Der dauerhafte Speicherhinweis steht unterhalb der Heldenkarten.

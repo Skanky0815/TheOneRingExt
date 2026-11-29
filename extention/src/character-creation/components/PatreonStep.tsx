@@ -67,7 +67,7 @@ export const PatreonStep = ({ onNext, onBack }: PatreonStepProps) => {
         type="number"
         value={base}
         onChange={(event) => setBase(event.target.value)}
-        helperText="Gruppenwert einschließlich anderer Einflüsse, aber ohne den hier addierten Gönnerbonus. Keine automatische Synchronisierung mit anderen Spielern."
+        helperText="Gruppenwert einschließlich anderer Einflüsse (Breeblut: +1 pro Mensch aus Bree), aber ohne den hier addierten Gönnerbonus. Keine automatische Synchronisierung mit anderen Spielern."
         error={
           Boolean(base.trim()) && (!Number.isSafeInteger(value) || value < 0)
         }

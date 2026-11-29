@@ -45,6 +45,7 @@ type CultureCardProps = {
     selectedFeatures: string[],
     selectedCombatCapabilities: CombatCapability[],
     bonusAttribute?: keyof Attribute,
+    favoriteSkill?: string,
   ) => void;
   selected: boolean;
   initialChoices?: CultureChoices | null;
@@ -96,6 +97,9 @@ function AvailableCultureCard({
     `culture:${culture.name}:features`,
     () => initialChoices?.features ?? [],
   );
+  const [selectedFavoriteSkill, setSelectedFavoriteSkill] = useDraftState<
+    string | undefined
+  >(`culture:${culture.name}:favorite`, initialChoices?.favoriteSkill);
   const [selectedCombatCapabilities, setSelectedCombatCapabilities] =
     useDraftState<CombatCapability[]>(
       `culture:${culture.name}:combat`,
@@ -212,7 +216,14 @@ function AvailableCultureCard({
     selectedFeatures.length === culture.distinctiveFeatures.limit;
   const combatComplete =
     selectedCombatCapabilities.length === culture.combatProficiencies.length;
-  const isComplete = attributesComplete && featuresComplete && combatComplete;
+  const favoriteComplete =
+    !culture.favoriteSkillOptions ||
+    culture.favoriteSkillOptions.some((name) => name === selectedFavoriteSkill);
+  const isComplete =
+    attributesComplete &&
+    featuresComplete &&
+    combatComplete &&
+    favoriteComplete;
 
   return (
     <CreationDetails
@@ -227,6 +238,7 @@ function AvailableCultureCard({
           selectedFeatures,
           selectedCombatCapabilities,
           bonusAttribute,
+          ...(culture.favoriteSkillOptions ? [selectedFavoriteSkill] : []),
         )
       }
     >
@@ -341,14 +353,40 @@ function AvailableCultureCard({
           </Table>
         </TableContainer>
       </DetailSection>
-      <DetailSection title="Fähigkeiten" required={false} initiallyOpen={false}>
+      <DetailSection
+        title="Fähigkeiten"
+        required={Boolean(culture.favoriteSkillOptions)}
+        complete={favoriteComplete}
+        initiallyOpen={false}
+      >
+        {culture.favoriteSkillOptions && (
+          <FormControl sx={{ mb: 2 }}>
+            <FormLabel>Bevorzugte Fertigkeit (eine auswählen)</FormLabel>
+            <RadioGroup
+              value={selectedFavoriteSkill ?? ""}
+              onChange={(event) => setSelectedFavoriteSkill(event.target.value)}
+            >
+              {culture.favoriteSkillOptions.map((name) => (
+                <FormControlLabel
+                  key={name}
+                  value={name}
+                  control={<Radio />}
+                  label={name}
+                />
+              ))}
+            </RadioGroup>
+          </FormControl>
+        )}
         <TableContainer>
           <Table size="small">
             <TableBody>
               {[0, 1, 2, 3, 4, 5].map((i) => (
                 <TableRow key={`${i}-attribute-preview`}>
                   <TableCell>
-                    {(culture.skills.strength[i].favorite && (
+                    {((culture.skills.strength[i].favorite ||
+                      culture.favoriteSkillOptions?.includes(
+                        culture.skills.strength[i].name,
+                      )) && (
                       <Typography
                         sx={{
                           textDecoration: "underline",
@@ -365,7 +403,10 @@ function AvailableCultureCard({
                     {culture.skills.strength[i].value}
                   </TableCell>
                   <TableCell>
-                    {(culture.skills.heart[i].favorite && (
+                    {((culture.skills.heart[i].favorite ||
+                      culture.favoriteSkillOptions?.includes(
+                        culture.skills.heart[i].name,
+                      )) && (
                       <Typography
                         sx={{
                           textDecoration: "underline",
@@ -382,7 +423,10 @@ function AvailableCultureCard({
                     {culture.skills.heart[i].value}
                   </TableCell>
                   <TableCell>
-                    {(culture.skills.wits[i].favorite && (
+                    {((culture.skills.wits[i].favorite ||
+                      culture.favoriteSkillOptions?.includes(
+                        culture.skills.wits[i].name,
+                      )) && (
                       <Typography
                         sx={{
                           textDecoration: "underline",

@@ -115,3 +115,88 @@ describe("Inventar in echter Chromium-IndexedDB", () => {
     expect(await store.list("other")).toEqual([]);
   });
 });
+
+it("erhält alte Hobbit-Ausrüstung beim Import und verweigert unzulässiges Anlegen atomar", async () => {
+  const { name, store } = fresh();
+  const oldHero = {
+    ...character,
+    sheet: {
+      ...character.sheet,
+      culture: "Hobbits aus dem Auenland",
+      shield: ALL_SHIELDS[2],
+    },
+  };
+  await store.create("hobbit", oldHero);
+  const [before] = await store.list("hobbit");
+  await expect(
+    store.changeEquipment("hobbit", oldHero.id, {
+      type: "add",
+      id: "forbidden",
+      kind: "Weapon",
+      name: "Langschwert",
+    }),
+  ).rejects.toThrow("Halblinge");
+  expect(await store.list("hobbit")).toEqual([before]);
+  await store.changeEquipment("hobbit", oldHero.id, {
+    type: "unequip",
+    id: "legacy-shield",
+  });
+  await store.changeEquipment("hobbit", oldHero.id, {
+    type: "add",
+    id: "short",
+    kind: "Weapon",
+    name: "Kurzschwert",
+  });
+  await Promise.all([
+    store.changeEquipment("hobbit", oldHero.id, { type: "equip", id: "short" }),
+    store.updateCurrentStats("hobbit", oldHero.id, { hope: 1 }),
+  ]);
+  const [saved] = await createIndexedDbStore(name).list("hobbit");
+  expect(saved.sheet.inventory!.activeWeaponId).toBe("short");
+  expect(saved.sheet.currentStats.hope).toBe(1);
+  expect(
+    saved.sheet.inventory!.items.some(
+      (item) => item.gear.name === "Großes Schild",
+    ),
+  ).toBe(true);
+  expect(saved.sheet.shield).toBeNull();
+  expect(parseCharacters(serializeCharacters([saved]))[0].sheet).toEqual(
+    saved.sheet,
+  );
+});
+
+it("speichert Zwergenrüstung ohne wiederholtes Halbieren und erhält Ressourcen und JSON-Daten", async () => {
+  const { name, store } = fresh();
+  const hero = structuredClone(character);
+  hero.sheet.culture = "Zwerge aus Durins Volk";
+  hero.sheet.weapons = [];
+  hero.sheet.helm = ALL_HELM[0];
+  hero.sheet.inventory = undefined;
+  await store.create("dwarf", hero);
+  const before = (await store.list("dwarf"))[0];
+  const load = equipmentLoad(before.sheet);
+  await expect(
+    store.changeEquipment("dwarf", hero.id, {
+      type: "add",
+      id: "bow",
+      kind: "Weapon",
+      name: "Großbogen",
+    }),
+  ).rejects.toThrow("Naugrim");
+  expect(await store.list("dwarf")).toEqual([before]);
+  await store.changeEquipment("dwarf", hero.id, {
+    type: "unequip",
+    id: "legacy-helm",
+  });
+  await store.changeEquipment("dwarf", hero.id, {
+    type: "equip",
+    id: "legacy-helm",
+  });
+  const [saved] = await createIndexedDbStore(name).list("dwarf");
+  expect(equipmentLoad(saved.sheet)).toBe(load);
+  expect(saved.sheet.helm!.load).toBe(4);
+  expect(saved.sheet.currentStats).toEqual(before.sheet.currentStats);
+  const roundtrip = parseCharacters(serializeCharacters([saved]))[0];
+  expect(roundtrip.sheet).toEqual(saved.sheet);
+  expect(equipmentLoad(roundtrip.sheet)).toBe(load);
+});

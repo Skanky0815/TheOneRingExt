@@ -7,6 +7,7 @@ import type {
 
 export type CultureChoices = {
   attributeRow: number;
+  favoriteSkill?: string;
   bonusAttribute?: keyof Attribute;
   features: string[];
   combatCapabilities: CombatCapability[];
@@ -38,6 +39,7 @@ export function applyCreationSources(
   culturalFeatures: string[],
   calling: Calling | null,
   callingFavorites: string[],
+  culturalFavorite?: string,
 ): Sheet {
   const skills = { ...sheet.skills };
   for (const category of ["strength", "heart", "wits"] as const) {
@@ -47,7 +49,12 @@ export function applyCreationSources(
         Boolean(
           culture?.skills[category].find((base) => base.name === skill.name)
             ?.favorite,
-        ) || Boolean(calling && callingFavorites.includes(skill.name)),
+        ) ||
+        Boolean(
+          culture?.favoriteSkillOptions?.includes(skill.name) &&
+          culturalFavorite === skill.name,
+        ) ||
+        Boolean(calling && callingFavorites.includes(skill.name)),
     }));
   }
   return {

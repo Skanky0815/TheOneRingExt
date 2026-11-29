@@ -50,6 +50,12 @@ export async function selectCulture(canvasElement: HTMLElement) {
   await userEvent.click(card.getAllByRole("checkbox")[0]);
   if (culture.attributeBonus)
     await userEvent.click(card.getByRole("radio", { name: "Kraft" }));
+  if (culture.favoriteSkillOptions) {
+    await userEvent.click(card.getByRole("button", { name: /^Fähigkeiten/ }));
+    await userEvent.click(
+      card.getByRole("radio", { name: culture.favoriteSkillOptions[0] }),
+    );
+  }
   await userEvent.click(card.getByRole("button", { name: /Kampffähigkeiten/ }));
   const used = new Set<string>();
   for (const row of within(

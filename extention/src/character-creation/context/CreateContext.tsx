@@ -1,3 +1,4 @@
+import { cultureEquipmentProblem } from "../../assets/cultureEquipment";
 import { useDraftState, DraftContext } from "../drafts/context";
 import { useUnsavedChanges } from "../../hook/useUnsavedChanges";
 import type { Portrait } from "../../portraits/portrait";
@@ -62,6 +63,7 @@ interface CreateContextValue {
     selectedFeatures: string[],
     selectedCombatCapabilities: CombatCapability[],
     bonusAttribute?: keyof Attribute,
+    favoriteSkill?: string,
   ) => void;
   selectedCalling: Calling | null;
   addCalling: (calling: Calling, selectedFavoriteSkill: string[]) => void;
@@ -246,6 +248,7 @@ export function CreateContextProvider({
         cultureChoices?.features ?? [],
         selectedCalling,
         callingFavorites,
+        cultureChoices?.favoriteSkill,
       ),
       selectedReward,
     );
@@ -330,12 +333,15 @@ export function CreateContextProvider({
       selectedFeatures: string[],
       selectedCombatCapabilities: CombatCapability[],
       bonusAttribute?: keyof Attribute,
+      favoriteSkill?: string,
     ) => {
       if (
         cultureProblems(culture).length > 0 ||
         !culture.attributeTables[selectedAttributeRow] ||
         !culture.culturalBlessing.length ||
-        (culture.attributeBonus && !bonusAttribute)
+        (culture.attributeBonus && !bonusAttribute) ||
+        (culture.favoriteSkillOptions &&
+          !culture.favoriteSkillOptions.some((name) => name === favoriteSkill))
       ) {
         setCreationError("Die ausgewählte Kultur ist noch unvollständig.");
         if (!standalone)
@@ -367,6 +373,7 @@ export function CreateContextProvider({
       setCultureChoices({
         attributeRow: selectedAttributeRow,
         bonusAttribute,
+        ...(culture.favoriteSkillOptions ? { favoriteSkill } : {}),
         features: [...selectedFeatures],
         combatCapabilities: selectedCombatCapabilities.map((value) => ({
           ...value,
@@ -485,6 +492,15 @@ export function CreateContextProvider({
 
   const addWeapon = useCallback(
     (weapon: Weapon) => {
+      const problem = cultureEquipmentProblem(selectedCulture, weapon);
+      if (
+        problem &&
+        !character.sheet.weapons.some((entry) => entry.name === weapon.name)
+      ) {
+        setCreationError(problem);
+        return;
+      }
+      setCreationError(null);
       setCharacter((prev) => {
         return {
           ...prev,
@@ -495,7 +511,7 @@ export function CreateContextProvider({
         };
       });
     },
-    [setCharacter],
+    [setCharacter, selectedCulture, character.sheet.weapons],
   );
 
   const addArmor = useCallback(
@@ -512,6 +528,13 @@ export function CreateContextProvider({
   );
   const addShield = useCallback(
     (shield: Shield | null) => {
+      const problem =
+        shield && cultureEquipmentProblem(selectedCulture, shield);
+      if (problem && character.sheet.shield?.name !== shield?.name) {
+        setCreationError(problem);
+        return;
+      }
+      setCreationError(null);
       setCharacter((prev) => ({
         ...prev,
         sheet: {
@@ -520,7 +543,7 @@ export function CreateContextProvider({
         },
       }));
     },
-    [setCharacter],
+    [setCharacter, selectedCulture, character.sheet.shield],
   );
   const addHelm = useCallback(
     (helm: Helm | null) => {

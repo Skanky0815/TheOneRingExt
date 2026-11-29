@@ -1,3 +1,4 @@
+import { cultureEquipmentProblem } from "../../assets/cultureEquipment";
 import type { Culture } from "../../assets/Cultuers";
 import type { Calling } from "../../assets/Callings";
 import type { Character } from "../../character-sheet/context/CharacterSheetContext";
@@ -28,6 +29,10 @@ export function creationProblems(
     !cultureChoices ||
     !culture.attributeTables[cultureChoices.attributeRow] ||
     (culture.attributeBonus && !cultureChoices.bonusAttribute) ||
+    (culture.favoriteSkillOptions &&
+      !culture.favoriteSkillOptions.some(
+        (name) => name === cultureChoices.favoriteSkill,
+      )) ||
     cultureChoices.features.length !== culture.distinctiveFeatures.limit ||
     cultureChoices.combatCapabilities.length !==
       culture.combatProficiencies.length ||
@@ -61,6 +66,16 @@ export function creationProblems(
     )
   )
     problems.push("Bitte die Berufungswahl vervollständigen.");
+  if (
+    culture &&
+    [
+      ...character.sheet.weapons,
+      ...(character.sheet.shield ? [character.sheet.shield] : []),
+    ].some((gear) => cultureEquipmentProblem(culture, gear))
+  )
+    problems.push(
+      "Die Ausrüstung ist für diese Kultur nicht erlaubt. Bitte unzulässige Waffen oder Schilde abwählen.",
+    );
   const triangle = (value: number) => (value * (value + 1)) / 2;
   const entries = [
     ...Object.values(character.sheet.skills)

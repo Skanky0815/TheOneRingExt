@@ -23,6 +23,23 @@ describe("lokale Charakterentwürfe", () => {
     expect(restored.get("culture:Bardinger:features")).toEqual(["Kühn"]);
     expect(restored.get("activeStep")).toBe(5);
   });
+  it.each(Cultures.filter((culture) => culture.favoriteSkillOptions))(
+    "restores a cultural favourite for $name and rejects invalid choices",
+    (culture) => {
+      const session = createDraftSession(localStorage, key, null);
+      const field = `culture:${culture.name}:favorite`;
+      session.set(field, culture.favoriteSkillOptions![0]);
+      const raw = localStorage.getItem(key)!;
+      expect(parseDraft(raw).fields[field]).toBe(
+        culture.favoriteSkillOptions![0],
+      );
+      const invalid = JSON.parse(raw);
+      invalid.fields[field] = "unbekannt";
+      expect(() => parseDraft(JSON.stringify(invalid))).toThrow();
+      invalid.fields[field] = 5;
+      expect(() => parseDraft(JSON.stringify(invalid))).toThrow();
+    },
+  );
   it("isolates modes, players and rooms", () => {
     expect(
       new Set([

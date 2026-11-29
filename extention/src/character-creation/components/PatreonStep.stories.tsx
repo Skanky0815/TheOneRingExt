@@ -32,6 +32,7 @@ export const Default: StoryObj<typeof meta> = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Gönner" })).toBeVisible();
+    expect(canvas.getByText(/Breeblut: \+1 pro Mensch aus Bree/)).toBeVisible();
     await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
     await expect(canvas.getAllByText("Noch nicht verfügbar")).toHaveLength(
       PREPARED_PATRONS.length,

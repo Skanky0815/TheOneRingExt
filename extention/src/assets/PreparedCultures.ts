@@ -1,7 +1,3 @@
-import cultureImage0 from "./img/illustrations/durins-folk.webp";
-import cultureImage1 from "./img/illustrations/elves-lindon.webp";
-import cultureImage2 from "./img/illustrations/hobbits-shire.webp";
-import cultureImage3 from "./img/illustrations/bree-folk.webp";
 import cultureImage4 from "./img/illustrations/beornings.webp";
 import cultureImage5 from "./img/illustrations/elves-mirkwood.webp";
 import cultureImage6 from "./img/illustrations/woodmen-wilderland.webp";
@@ -22,34 +18,6 @@ export type PreparedCulture = {
 // Kulturübersicht und Seiten: offizielle TOR-2e-Leseprobe (370267-sample.pdf).
 // Hintergrund: Free-League-Vorstellung auf D&D Beyond (nur Hintergrund, keine 5e-Regeln).
 export const PREPARED_CULTURES: readonly PreparedCulture[] = [
-  {
-    name: "Zwerge aus Durins Volk",
-    image: cultureImage0,
-    description:
-      "Durins Volk ist für seine Handwerkskunst und seine standhaften Krieger bekannt. Seine Heimat sind die Hallen unter den Bergen. Ein Held dieser Kultur bringt zwergische Entschlossenheit in die Gemeinschaft ein.",
-    rulebookPage: 34,
-  },
-  {
-    name: "Elben aus Lindon",
-    image: cultureImage1,
-    description:
-      "Die unsterblichen Elben aus Lindon bewahren die schwindende Schönheit Mittelerdes. Ihre lange Verbundenheit mit der Welt prägt ihren Blick auf das Abenteuer und auf die vergänglichen Leben ihrer Gefährten.",
-    rulebookPage: 36,
-  },
-  {
-    name: "Hobbits aus dem Auenland",
-    image: cultureImage2,
-    description:
-      "Die Hobbits des Auenlands sind ein kleines, bescheidenes Volk. Hinter ihrem unscheinbaren Auftreten kann überraschender Mut stecken. Ein Hobbit auf Abenteuerfahrt zeigt, dass Heldentum nicht von der Körpergröße abhängt.",
-    rulebookPage: 38,
-  },
-  {
-    name: "Menschen aus Bree",
-    image: cultureImage3,
-    description:
-      "Die Menschen aus dem Breeland sind bodenständig und unabhängig. Ihre Standfestigkeit macht sie zu verlässlichen Gefährten. Wer aus Bree aufbricht, kann der Gemeinschaft den Blick eines gewöhnlichen Menschen auf ungewöhnliche Gefahren mitgeben.",
-    rulebookPage: 40,
-  },
   {
     name: "Beorninger",
     image: cultureImage4,

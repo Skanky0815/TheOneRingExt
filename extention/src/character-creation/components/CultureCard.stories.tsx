@@ -4,6 +4,7 @@ import { LOCAL_DICE_CHANNEL } from "../../character-sheet/roll/boardPresentation
 import { CulturePreview, cultureOptions } from "../../storybook/CardPreviews";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { CombatCapabilities } from "../../assets/CombatCapabilities";
 import { Cultures, type Culture } from "../../assets/Cultuers";
 import { culture } from "../../storybook/fixtures";
 import { selectCulture } from "../../storybook/interactions";
@@ -74,13 +75,20 @@ export const Default: StoryObj<typeof meta> = {
         ),
       ),
       "strength",
+      "Jagen",
     );
   },
 };
 
 export const IncompleteCulture: StoryObj<typeof meta> = {
   name: "Unvollständige Kultur",
-  args: { culture: Cultures.find((item) => item.name === "Bardinger")! },
+  args: {
+    culture: {
+      ...culture,
+      name: "Unvollständige Testkultur",
+      skills: { strength: [], heart: [], wits: [] },
+    },
+  },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Noch nicht verfügbar")).toBeVisible();
@@ -170,5 +178,277 @@ export const AttributeRollDisplayFailure: StoryObj<typeof meta> = {
     );
     await expect(canvas.getAllByRole("checkbox")[value - 1]).toBeChecked();
     await expect(canvas.getByRole("status")).toHaveTextContent(`W6: ${value}`);
+  },
+};
+
+export const Bardinger: StoryObj<typeof meta> = {
+  name: "Bardinger: bevorzugte Fertigkeit wählen",
+  args: { culture: "Bardinger" },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const confirm = canvas.getByRole("button", {
+      name: /Bardinger übernehmen/,
+    });
+    await userEvent.click(canvas.getAllByRole("checkbox")[0]);
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Kampffähigkeiten/ }),
+    );
+    const combat = within(
+      canvas.getByRole("region", { name: /Kampffähigkeiten/ }),
+    );
+    await userEvent.click(
+      within(combat.getAllByRole("row")[0]).getByRole("button", {
+        name: "Bögen",
+      }),
+    );
+    await userEvent.click(
+      within(combat.getAllByRole("row")[1]).getByRole("button", {
+        name: "Schwerter",
+      }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: /Einzigartige Merkmale/ }),
+    );
+    for (const name of ["Eifrig", "Großzügig"]) {
+      await userEvent.click(
+        canvas.getByText(name, { exact: true }).closest("[role=button]")!,
+      );
+    }
+    expect(confirm).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: /^Fähigkeiten/ }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Ermutigen" }));
+    expect(canvas.getByRole("radio", { name: "Athletik" })).not.toBeChecked();
+    expect(confirm).toBeEnabled();
+    await userEvent.click(confirm);
+    expect(args.onSelect).toHaveBeenCalledWith(
+      Cultures.find((item) => item.name === "Bardinger"),
+      0,
+      ["Eifrig", "Großzügig"],
+      [
+        { name: CombatCapabilities.BOWS, value: 2 },
+        { name: CombatCapabilities.SWORDS, value: 1 },
+      ],
+      undefined,
+      "Ermutigen",
+    );
+  },
+};
+export const BardingerAuswahlErhalten: StoryObj<typeof meta> = {
+  name: "Bardinger: gespeicherte Auswahl",
+  args: {
+    culture: "Bardinger",
+    initialChoices: {
+      attributeRow: 0,
+      features: ["Eifrig", "Großzügig"],
+      combatCapabilities: [
+        { name: CombatCapabilities.BOWS, value: 2 },
+        { name: CombatCapabilities.SWORDS, value: 1 },
+      ],
+      favoriteSkill: "Athletik",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(
+      canvas.getByRole("button", { name: /Bardinger übernehmen/ }),
+    ).toBeEnabled();
+    await userEvent.click(canvas.getByRole("button", { name: /^Fähigkeiten/ }));
+    expect(canvas.getByRole("radio", { name: "Athletik" })).toBeChecked();
+  },
+};
+
+export const Hobbits: StoryObj<typeof meta> = {
+  name: "Hobbits: bevorzugte Fertigkeit wählen",
+  args: {
+    culture: "Hobbits aus dem Auenland",
+    initialChoices: {
+      attributeRow: 0,
+      features: ["Ehrenhaft", "Eifrig"],
+      combatCapabilities: [
+        { name: CombatCapabilities.BOWS, value: 2 },
+        { name: CombatCapabilities.SWORDS, value: 1 },
+      ],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const confirm = canvas.getByRole("button", {
+      name: "Hobbits aus dem Auenland übernehmen",
+    });
+    expect(confirm).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: /^Fähigkeiten/ }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Auftreten" }));
+    expect(confirm).toBeEnabled();
+    await userEvent.click(canvas.getByRole("radio", { name: "Heimlichkeit" }));
+    expect(canvas.getByRole("radio", { name: "Auftreten" })).not.toBeChecked();
+    await userEvent.click(confirm);
+    expect(args.onSelect).toHaveBeenCalledWith(
+      Cultures.find((item) => item.name === "Hobbits aus dem Auenland"),
+      0,
+      ["Ehrenhaft", "Eifrig"],
+      [
+        { name: CombatCapabilities.BOWS, value: 2 },
+        { name: CombatCapabilities.SWORDS, value: 1 },
+      ],
+      undefined,
+      "Heimlichkeit",
+    );
+  },
+};
+
+export const Bree: StoryObj<typeof meta> = {
+  name: "Bree: bevorzugte Fertigkeit wählen",
+  args: {
+    culture: "Menschen aus Bree",
+    initialChoices: {
+      attributeRow: 0,
+      features: ["Geduldig", "Gerissen"],
+      combatCapabilities: [
+        { name: CombatCapabilities.AXES, value: 2 },
+        { name: CombatCapabilities.SPEARS, value: 1 },
+      ],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const confirm = canvas.getByRole("button", {
+      name: "Menschen aus Bree übernehmen",
+    });
+    expect(confirm).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: /^Fähigkeiten/ }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Rätseln" }));
+    expect(confirm).toBeEnabled();
+    await userEvent.click(canvas.getByRole("radio", { name: "Verständnis" }));
+    expect(canvas.getByRole("radio", { name: "Rätseln" })).not.toBeChecked();
+    await userEvent.click(confirm);
+    expect(args.onSelect).toHaveBeenCalledWith(
+      Cultures.find((item) => item.name === "Menschen aus Bree"),
+      0,
+      ["Geduldig", "Gerissen"],
+      [
+        { name: CombatCapabilities.AXES, value: 2 },
+        { name: CombatCapabilities.SPEARS, value: 1 },
+      ],
+      undefined,
+      "Verständnis",
+    );
+  },
+};
+
+export const WaldlaeuferFertigkeit: StoryObj<typeof meta> = {
+  name: "Waldläufer: bevorzugte Fertigkeit wählen",
+  args: {
+    culture: "Waldläufer des Nordens",
+    initialChoices: {
+      attributeRow: 0,
+      bonusAttribute: "strength",
+      features: ["Ehrenhaft", "Ehrlich"],
+      combatCapabilities: [
+        { name: CombatCapabilities.SPEARS, value: 2 },
+        { name: CombatCapabilities.SWORDS, value: 1 },
+      ],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const confirm = canvas.getByRole("button", {
+      name: "Waldläufer des Nordens übernehmen",
+    });
+    expect(confirm).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: /^Fähigkeiten/ }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Jagen" }));
+    expect(confirm).toBeEnabled();
+    await userEvent.click(canvas.getByRole("radio", { name: "Wissen" }));
+    expect(canvas.getByRole("radio", { name: "Jagen" })).not.toBeChecked();
+    await userEvent.click(confirm);
+    expect(args.onSelect).toHaveBeenCalledWith(
+      Cultures.find((item) => item.name === "Waldläufer des Nordens"),
+      0,
+      ["Ehrenhaft", "Ehrlich"],
+      [
+        { name: CombatCapabilities.SPEARS, value: 2 },
+        { name: CombatCapabilities.SWORDS, value: 1 },
+      ],
+      "strength",
+      "Wissen",
+    );
+  },
+};
+
+export const Zwerge: StoryObj<typeof meta> = {
+  name: "Zwerge: bevorzugte Fertigkeit wählen",
+  args: {
+    culture: "Zwerge aus Durins Volk",
+    initialChoices: {
+      attributeRow: 0,
+      features: ["Ernst", "Gerissen"],
+      combatCapabilities: [
+        { name: CombatCapabilities.AXES, value: 2 },
+        { name: CombatCapabilities.SWORDS, value: 1 },
+      ],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const confirm = canvas.getByRole("button", {
+      name: "Zwerge aus Durins Volk übernehmen",
+    });
+    expect(confirm).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: /^Fähigkeiten/ }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Handwerk" }));
+    expect(confirm).toBeEnabled();
+    await userEvent.click(canvas.getByRole("radio", { name: "Reisen" }));
+    expect(canvas.getByRole("radio", { name: "Handwerk" })).not.toBeChecked();
+    await userEvent.click(confirm);
+    expect(args.onSelect).toHaveBeenCalledWith(
+      Cultures.find((item) => item.name === "Zwerge aus Durins Volk"),
+      0,
+      ["Ernst", "Gerissen"],
+      [
+        { name: CombatCapabilities.AXES, value: 2 },
+        { name: CombatCapabilities.SWORDS, value: 1 },
+      ],
+      undefined,
+      "Reisen",
+    );
+  },
+};
+
+export const Elben: StoryObj<typeof meta> = {
+  name: "Elben: bevorzugte Fertigkeit wählen",
+  args: {
+    culture: "Elben aus Lindon",
+    initialChoices: {
+      attributeRow: 0,
+      features: ["Feinsinnig", "Flink"],
+      combatCapabilities: [
+        { name: CombatCapabilities.BOWS, value: 2 },
+        { name: CombatCapabilities.SPEARS, value: 1 },
+      ],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const confirm = canvas.getByRole("button", {
+      name: "Elben aus Lindon übernehmen",
+    });
+    expect(confirm).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: /^Fähigkeiten/ }));
+    await userEvent.click(canvas.getByRole("radio", { name: "Musizieren" }));
+    expect(confirm).toBeEnabled();
+    await userEvent.click(canvas.getByRole("radio", { name: "Wissen" }));
+    expect(canvas.getByRole("radio", { name: "Musizieren" })).not.toBeChecked();
+    await userEvent.click(confirm);
+    expect(args.onSelect).toHaveBeenCalledWith(
+      Cultures.find((item) => item.name === "Elben aus Lindon"),
+      0,
+      ["Feinsinnig", "Flink"],
+      [
+        { name: CombatCapabilities.BOWS, value: 2 },
+        { name: CombatCapabilities.SPEARS, value: 1 },
+      ],
+      undefined,
+      "Wissen",
+    );
   },
 };

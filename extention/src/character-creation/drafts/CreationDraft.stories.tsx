@@ -36,6 +36,7 @@ function Prepare() {
             { name: CombatCapabilities.BOWS, value: 1 },
           ],
           "strength",
+          "Jagen",
         );
         context.addCalling(
           calling,

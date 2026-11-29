@@ -1,3 +1,8 @@
+import {
+  cultureEquipmentProblem,
+  culturalEquipmentLoad,
+  equipmentRestrictions,
+} from "../../assets/cultureEquipment";
 import { useAutoDismiss } from "../../hook/useAutoDismiss";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
@@ -158,6 +163,11 @@ export default function EquipmentManager({
                 Diese Anzeigevorschau speichert keine Ausrüstungsänderungen.
               </Alert>
             )}
+            {equipmentRestrictions(character.sheet.culture) && (
+              <Alert severity="info">
+                {equipmentRestrictions(character.sheet.culture)!.description}
+              </Alert>
+            )}
             {error && <Alert severity="error">{error}</Alert>}
             {message && <Alert severity="success">{message}</Alert>}
             {busy && (
@@ -197,7 +207,13 @@ export default function EquipmentManager({
                 {catalogs[kind]
                   .filter((item) => item.name !== "Waffenlos")
                   .map((item) => (
-                    <option key={item.name} value={item.name}>
+                    <option
+                      key={item.name}
+                      value={item.name}
+                      disabled={Boolean(
+                        cultureEquipmentProblem(character.sheet.culture, item),
+                      )}
+                    >
                       {item.name}
                     </option>
                   ))}
@@ -205,7 +221,16 @@ export default function EquipmentManager({
               <Button
                 startIcon={<AddIcon />}
                 variant="contained"
-                disabled={busy || !saveEquipment}
+                disabled={
+                  busy ||
+                  !saveEquipment ||
+                  Boolean(
+                    cultureEquipmentProblem(character.sheet.culture, {
+                      type: kind,
+                      name: selected,
+                    }),
+                  )
+                }
                 onClick={() =>
                   void run({
                     type: "add",
@@ -235,6 +260,10 @@ export default function EquipmentManager({
               {inventory.items.map((item, index) => {
                 const equipped = isEquipped(inventory, item);
                 const weapon = item.gear.type === "Weapon";
+                const restriction = cultureEquipmentProblem(
+                  character.sheet.culture,
+                  item.gear,
+                );
                 return (
                   <Card
                     variant="outlined"
@@ -273,7 +302,11 @@ export default function EquipmentManager({
                               : "parry" in item.gear
                                 ? `Parade +${item.gear.parry} · `
                                 : `Schutz ${item.gear.protection} · `}
-                            Belastung {item.gear.load}
+                            Belastung{" "}
+                            {culturalEquipmentLoad(
+                              character.sheet.culture,
+                              item.gear,
+                            )}
                           </Typography>
                           {item.rewards.length > 0 && (
                             <Typography variant="body2">
@@ -298,6 +331,12 @@ export default function EquipmentManager({
                         />
                       </Stack>
                     </CardContent>
+                    {restriction && (
+                      <Alert severity="warning">
+                        {restriction} Der Gegenstand bleibt erhalten und kann
+                        abgelegt oder zurückgelassen werden.
+                      </Alert>
+                    )}
                     <SelectionIllustration
                       src={item.gear.image}
                       alt={item.gear.name}
@@ -333,6 +372,7 @@ export default function EquipmentManager({
                                 disabled={
                                   busy ||
                                   !saveEquipment ||
+                                  Boolean(restriction) ||
                                   (equipped && item.hands === hands)
                                 }
                                 onClick={() =>
@@ -352,7 +392,12 @@ export default function EquipmentManager({
                             <Button
                               variant="contained"
                               size="small"
-                              disabled={busy || !saveEquipment || equipped}
+                              disabled={
+                                busy ||
+                                !saveEquipment ||
+                                equipped ||
+                                Boolean(restriction)
+                              }
                               onClick={() =>
                                 void run({ type: "equip", id: item.id })
                               }

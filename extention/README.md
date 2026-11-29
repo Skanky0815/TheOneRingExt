@@ -323,11 +323,11 @@ während des Würfelns geänderte Werte wirken erst auf weitere Proben.
 
 ## Vorbereitete Kulturen
 
-Die Kulturübersicht enthält die sechs Kulturen des Grundregelwerks. Zwerge aus
-Durins Volk, Elben aus Lindon, Hobbits aus dem Auenland und Menschen aus Bree
-sind als Beschreibungskarten in `src/assets/PreparedCultures.ts` vorbereitet.
-Sie enthalten bewusst keine erfundenen Startwerte und sind nicht auswählbar.
-Nach dem GRW-Abgleich werden sie in die regulären Kulturdaten übernommen.
+Die sechs Kulturen des Grundregelwerks sind nach dem Abgleich der bereitgestellten
+Fotos vollständig mit Startdaten auswählbar: Bardinger, Elben aus Lindon, Hobbits
+aus dem Auenland, Menschen aus Bree, Waldläufer des Nordens und Zwerge aus Durins
+Volk. Die Erweiterungskulturen bleiben als Beschreibungskarten in
+`src/assets/PreparedCultures.ts` vorbereitet, bis ihre Spielwerte bestätigt sind.
 
 Die deutschen Einführungstexte sind eigene Kurzfassungen. Quellen:
 
@@ -391,11 +391,11 @@ Watch-Modi: `test:watch` und `test:stories:watch`.
 isolierte Mocks aus `src/storybook/`. Jede Story erhält zurückgesetzte Beispieldaten
 und einen eigenen React-Query-Client. Die Vorschau verändert keine echten Helden
 oder Owlbear-Popover. Die vollständige Erstellung verwendet den echten
-`CreateContextProvider`. Die Fixtures verwenden Waldläufer des Nordens, weil die
-Bardinger-Daten noch unvollständig sind.
+`CreateContextProvider`. Die Standard-Fixtures verwenden Waldläufer des Nordens. Zusätzliche
+Stories prüfen die Bardinger und ihre kulturelle Fertigkeitswahl.
 
 Kulturen werden vor Darstellung, Übernahme und Speichern auf vollständige
-Erstellungsdaten geprüft. Unvollständige Kulturen (derzeit Bardinger) erscheinen
+Erstellungsdaten geprüft. Unvollständige Kulturen erscheinen
 mit einem Hinweis auf die fehlenden Bereiche und sind nicht auswählbar. Die
 Prüfung ersetzt keinen Abgleich der Spielwerte am GRW; fehlende Werte werden
 nicht ergänzt oder durch Nullwerte ersetzt.
@@ -566,7 +566,7 @@ Ausrüstungsbilder werden vollständig eingepasst, Personenmotive füllen die
 Bildfläche. Alle haben Alternativtexte, verzögertes Laden und eine sichtbare
 Ersatzdarstellung mit Saurons Auge bei fehlendem/defektem Bild. Berufungsbilder sind reine
 Darstellungsdaten; Charaktere und JSON-Sicherungen behalten ihr Format. Die
-Bardinger werden durch das neue Bild nicht freigeschaltet. Logo, Icons und
+Bilder allein schalten unvollständige Kulturen nicht frei. Logo, Icons und
 nutzerseitige Porträts bleiben separate Aufgaben. Storybook enthält unter
 `Charaktererstellung/Illustrationen` die 54 Szenen- und Ausrüstungsbilder sowie alle 144 Porträts in den
 Kategorien Kulturen, Berufungen, Ausrüstung, Gönner und Porträts sowie Fehlerfälle. Jede
@@ -841,3 +841,158 @@ Owlbear-Popovers hängt vom Host und Browser ab. Dieser Schutz speichert keine
 Entwürfe automatisch und ändert das Sicherungsformat nicht.
 Auch das Porträtmenü kennzeichnet Bildauswahl, Upload, Verknüpfung und Löschen
 mit Icons. Reine Spielwert- und Gegenstandsauswahlen behalten ihre Darstellung.
+
+
+### Bardinger: Abgleich anhand bereitgestellter Regelbuchfotos
+
+Die vom Nutzer bereitgestellten drei Fotos bestätigen die sechs Attributreihen,
+Ausdauer = Kraft + 20, Hoffnung = Mut + 8 und Parade = Verstand + 12. Die 18
+Fertigkeitswerte, Bögen oder Schwerter auf Rang 2 sowie eine weitere
+Kampffähigkeit auf Rang 1 sind übernommen. Zwei Merkmale werden aus Eifrig, Groß,
+Großzügig, Kühn, Stolz, Stur und Wild gewählt. Die Merkmals-Kurzbeschreibungen der
+neu angelegten Einträge sind eigene Zusammenfassungen, keine neuen Regeleffekte.
+Der bereits vorhandene Lebensstandard „Wohlhabend“ wurde nicht verändert; dieser
+steht nicht im fotografierten Ausschnitt.
+
+Genau eine der unterstrichenen Fertigkeiten Athletik oder Ermutigen wird als
+kulturell bevorzugt gewählt. Die Entscheidung ist Pflicht, wird beim Zurückgehen
+und im Erstellungsentwurf erhalten und getrennt von der Berufung ausgewertet.
+Überschneidungen erzeugen keine doppelten Boni. Im gespeicherten Bogen bleiben
+wie bisher die `favorite`-Markierungen maßgeblich; das Sicherungsformat ändert
+sich dadurch nicht. Bestehende Helden werden nicht rückwirkend umgeschrieben.
+
+Die kulturelle Gabe „Standhaft“ ist mit ihrer bestätigten Wirkung hinterlegt:
+Tapferkeitswürfe sind bevorzugt. Die automatische Tapferkeitsprobe gehört nicht
+zum vorhandenen Fertigkeitsdialog und wird durch diese Datenergänzung nicht
+neu eingeführt. Die Fotos enthalten keine lesbare Seitenzahl. Allgemeine Vorteile
+und die übrigen offenen Regelabgleiche aus #7 bleiben davon unabhängig.
+
+
+### Hobbits: Regelbuchfotos und Namensgenerator
+
+Die bereitgestellten Fotos der deutschen GRW-Seiten 36–37 bestätigen die
+Hobbits aus dem Auenland: sechs Attributreihen, alle Fertigkeiten,
+Ausdauer = Kraft + 18, Hoffnung = Mut + 10, Parade = Verstand + 12 und
+Lebensstandard „Gewöhnlich“. Die Kultur ist für die Erstellung freigeschaltet.
+Genau eine Fertigkeit, Auftreten oder Heimlichkeit, wird kulturell bevorzugt;
+die Kampffähigkeiten und zwei Merkmale werden gemäß den fotografierten Optionen
+gewählt. Die Kurzbeschreibungen sind eigene Zusammenfassungen.
+
+„Hobbitverstand“ ist als Gabe hinterlegt: bevorzugte Weisheitswürfe und ein
+zusätzlicher Erfolgswürfel bei Schattenproben gegen Gier. Eine automatische
+Weisheits- oder Schattenprobe wird damit noch nicht eingeführt.
+
+„Halblinge“ erlaubt Axt, Bogen, Dolch, Keule, Knüppel, Kurzschwert, Kurzspeer
+und Speer sowie weiterhin waffenlose Angriffe; ein Großes Schild ist verboten.
+Bogen und zweihändig geführter Speer bleiben erlaubt. Die Einschränkungen gelten
+in den Auswahlschaltflächen, bei der Übernahme in den Erstellungszustand, beim
+abschließenden Speichern und in den atomaren Inventaränderungen. Bestehende oder
+importierte Gegenstände werden nicht gelöscht: unzulässige Altbestände werden
+gekennzeichnet und können abgelegt oder zurückgelassen, aber nicht erneut
+ausgerüstet werden.
+
+Im Namensschritt erzeugt „Namen auswürfeln“ einen Vor- und Familiennamen aus
+einer Auswahl sicher lesbarer Namen auf Seite 37. Die Liste ist keine
+vollständige Abschrift. Männlich, weiblich oder zufällig ist wählbar. Nur ein
+ausdrücklicher Klick ersetzt den aktuellen Namen; ein Wechsel der Liste lässt
+ihren Inhalt unverändert. Der Name bleibt ein gewöhnlicher Text im bestehenden
+Erstellungsentwurf und Charakterbogen. Datenbank- und JSON-Version bleiben
+unverändert. Regel-, Storybook- und Chromium-Speichertests decken die neuen
+Kulturdaten, Auswahl, Ausrüstungsbeschränkungen und Namensauswahl ab.
+
+
+### Menschen aus Bree: Regelbuchfotos S. 38–39
+
+Die Kultur ist mit allen sechs Attributreihen, 18 Fertigkeiten, Lebensstandard
+„Gewöhnlich“ und den fotografierten Auswahlmöglichkeiten freigeschaltet.
+Ausdauer = Kraft + 20, Hoffnung = Mut + 10, Parade = Verstand + 10. Genau eine
+von Rätseln und Verständnis wird kulturell bevorzugt. Äxte oder Speere beginnen
+auf Rang 2, eine andere Kampffähigkeit auf Rang 1. Zwei Merkmale werden aus
+Ehrlich, Geduldig, Gerissen, Großzügig, Höflich, Rustikal, Treu und Wissbegierig
+gewählt. Die Hintergrund- und Merkmalsbeschreibungen sind eigene Kurzfassungen.
+Die Vorlieben für einfache Waffen im Hintergrundtext sind keine harte
+Ausrüstungsbeschränkung; Bree erhält nicht die Einschränkungen der Halblinge.
+
+„Breeblut“ ist als Gabe hinterlegt: Jeder Mensch aus Bree in der Gemeinschaft
+erhöht ihren Gemeinschaftswert um 1. Der gemeinsame Gruppenwert wird weiterhin
+manuell ohne Gönnerbonus eingegeben, einschließlich aller Breeblut-Boni. Ein
+Hinweis am Feld nennt dies ausdrücklich. Der Gönnerbonus wird wie bisher einmal
+addiert. Die App kennt keine vollständige Gruppenaufstellung und addiert daher
+keinen weiteren Breeblut-Bonus auf den bereits eingetragenen Gruppenwert.
+
+Der Namensgenerator verwendet nun auch gut lesbare Vor- und Familiennamen aus
+der Bree-Tabelle auf Seite 39. Wie bei den Hobbits überschreibt erst ein Klick
+auf „Namen auswürfeln“ den Namen. Die Namensliste ist eine Auswahl, keine
+vollständige Abschrift. Kulturdaten, bevorzugte Fertigkeitswahl und beide
+Namenslisten werden durch Regel- und Storybook-Tests geprüft. Bestehende Helden,
+IndexedDB-Schema und Sicherungsformat bleiben unverändert.
+
+
+### Waldläufer des Nordens: Abgleich der GRW-Fotos S. 40–41
+
+Die neuen Fotos korrigieren die erste Attributreihe auf Kraft 7, Mut 5, Verstand 2
+und den Lebensstandard auf „Bescheiden“. Die übrigen Attributreihen,
+Ausdauer = Kraft + 20, Hoffnung = Mut + 6, Parade = Verstand + 14,
+die Fertigkeitsränge und Merkmalsauswahl wurden bestätigt. Die Gabe „Könige der
+Menschen“ verleiht weiterhin +1 auf ein frei gewähltes Attribut.
+Genau eine von Jagen und Wissen muss als kulturell bevorzugt gewählt werden;
+beide sind nicht mehr pauschal bevorzugt. Die Wahl bleibt von Berufungsboni
+getrennt. Speere oder Schwerter beginnen auf Rang 2, eine weitere Kampffähigkeit
+auf Rang 1. Die Merkmals-Kurzbeschreibungen sind eigene Zusammenfassungen.
+
+„Treuepflicht der Dúnedain“ ist beschrieben: Außerhalb des Julfests werden in
+einer Gefährtenphase höchstens aufgerundet Mut / 2 Hoffnung zurückgewonnen.
+Es gibt noch keinen automatischen Gefährtenphasen-Ablauf; manuelle Änderungen
+der aktuellen Hoffnung werden deshalb nicht beschränkt.
+
+Die fotografierte Namensliste enthält Vornamen ohne Familiennamen. Der
+Namensgenerator unterstützt nun auch diese Form und bietet eine Auswahl gut
+lesbarer männlicher und weiblicher Waldläufernamen. Hobbit- und Bree-Namen
+behalten ihre Familiennamen. Tests prüfen die Kulturdaten, die einzelne
+Fertigkeitswahl und die Namensauswahl.
+
+Bestehende Helden werden nicht umgeschrieben. Bereits begonnene Erstellungsentwürfe
+übernehmen wie bisher die aktuellen Katalogdaten und müssen vor dem Speichern
+eine gültige bevorzugte Fertigkeit auswählen; gekaufte Werte werden weiterhin
+bei geänderten kulturellen Startwerten neu geprüft. Das Speicherformat bleibt
+unverändert.
+
+Die Entwurfsvalidierung akzeptiert und prüft jetzt auch die einzelne kulturelle
+Fertigkeitswahl (`culture:…:favorite`). Damit lassen sich Entwürfe mit dieser
+Auswahl wieder fortsetzen; ungültige Fertigkeiten werden weiterhin abgewiesen.
+Chromium-Tests prüfen dies für alle auswählbaren Kulturen mit Fertigkeitswahl.
+
+
+### Zwerge und Elben: GRW-Fotos S. 34–35 und 42–43
+
+Zwerge aus Durins Volk und Elben aus Lindon sind mit sechs Attributreihen, allen
+Fertigkeitsrängen, Lebensstandard, Kampffähigkeiten, zwei Merkmalen und genau einer
+kulturell bevorzugten Fertigkeit freigeschaltet. Für Zwerge sind Handwerk oder
+Reisen, für Elben Musizieren oder Wissen wählbar. Die Beschreibungen sind eigene
+Kurzfassungen; der Namensgenerator verwendet eine Auswahl gut lesbarer Vor-
+namen aus den fotografierten Tabellen, ohne erfundene Familiennamen.
+
+Naugrim verhindert Langbogen, Langspeer und großen Schild in Erstellung und
+Inventar. „Langbogen“ entspricht hier dem Katalogeintrag „Großbogen“. Andere
+Zweihandwaffen bleiben erlaubt. Unnachgiebig halbiert die Belastung jeder
+getragenen Rüstung und jedes getragenen Helms einzeln, jeweils aufgerundet;
+Waffen und Schilde zählen unverändert. Die Berechnung gilt für alte Bögen und
+das neue Inventar, einschließlich der Prüfung auf „Erschöpft“. Ablegen von
+Rüstung/Helm entfernt deren Beitrag wie bisher vollständig. Katalog- und
+gespeicherte Belastungswerte werden nicht umgeschrieben; erneutes Anlegen,
+Neuladen oder JSON-Import halbiert sie daher nicht nochmals. Bereits
+angewandte Belohnungen bleiben in den gespeicherten Gegenstandswerten erhalten;
+die kulturelle Berechnung verwendet diese Werte.
+
+Elbengeschick ist mit der bestätigten Regel hinterlegt: Außerhalb des Zustands
+„Verzweifelt“ kann 1 Hoffnung für einen magischen Erfolg bei einem Fertigkeitswurf
+ausgegeben werden. Ein eigener Ablauf für magische Erfolge ist noch offen;
+der bestehende Hoffnungsbonus im Würfeldialog wird dadurch nicht verändert.
+„Die lange Niederlage“ begrenzt geistige Erholung in der Gefährtenphase auf
+höchstens einen entfernten Schattenpunkt. Da es noch keinen Gefährtenphasen-
+Ablauf gibt, bleibt dies ein Regelhinweis und beschränkt keine manuellen
+Schattenkorrekturen.
+
+Gezielte Regel-, Storybook- und Chromium-Speichertests prüfen die neuen Daten,
+Fertigkeits- und Namensauswahl, Ausrüstungsverbote, Rundung, An-/Ablegen und
+JSON-Erhalt. Das Sicherungsformat und das IndexedDB-Schema bleiben unverändert.

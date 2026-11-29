@@ -60,6 +60,22 @@ export function cultureProblems(culture: Culture): string[] {
     )
       problems.push(`Fertigkeiten (${label})`);
   }
+  if (
+    culture.favoriteSkillOptions !== undefined &&
+    (!Array.isArray(culture.favoriteSkillOptions) ||
+      culture.favoriteSkillOptions.length === 0 ||
+      new Set(culture.favoriteSkillOptions).size !==
+        culture.favoriteSkillOptions.length ||
+      culture.favoriteSkillOptions.some(
+        (name) =>
+          ![
+            ...StrengthSkillsList,
+            ...HeartSkillsList,
+            ...WitsSkillsList,
+          ].includes(name),
+      ))
+  )
+    problems.push("Bevorzugte Fertigkeitsauswahl");
   const combat = culture.combatProficiencies;
   if (
     !Array.isArray(combat) ||

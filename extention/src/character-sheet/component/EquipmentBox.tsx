@@ -1,3 +1,4 @@
+import { culturalEquipmentLoad } from "../../assets/cultureEquipment";
 import EquipmentManager from "../equipment/EquipmentManager";
 import { Box, Stack, Typography } from "@mui/material";
 import useCharacterSheet from "../hook/useCharacterSheet.ts";
@@ -8,6 +9,7 @@ interface EquipmentBoxProps extends EmptyEquipmentRow {
 }
 
 function EquipmentRow({ name, typeName, equipment }: EquipmentBoxProps) {
+  const { character } = useCharacterSheet();
   const value = "parry" in equipment ? equipment.parry : equipment.protection;
 
   return (
@@ -21,7 +23,9 @@ function EquipmentRow({ name, typeName, equipment }: EquipmentBoxProps) {
         <Typography variant="body2">{typeName}</Typography>
       </Box>
       <Box sx={{ flex: 1 }}>
-        <Box sx={{ borderBottom: "solid 1px #2e2424" }}>{equipment.load}</Box>
+        <Box sx={{ borderBottom: "solid 1px #2e2424" }}>
+          {culturalEquipmentLoad(character?.sheet.culture, equipment)}
+        </Box>
         <Typography variant="body2">Belastung</Typography>
       </Box>
     </Stack>

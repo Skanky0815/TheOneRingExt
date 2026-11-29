@@ -1,4 +1,8 @@
 import {
+  cultureEquipmentProblem,
+  culturalEquipmentLoad,
+} from "../../assets/cultureEquipment";
+import {
   ALL_ARMORS,
   ALL_HELM,
   ALL_SHIELDS,
@@ -140,7 +144,7 @@ export function inventoryFor(sheet: Sheet): Inventory {
   // Old sheets have no reliable active-weapon information. Do not guess one.
   return inventory;
 }
-export function inventoryLoad(inventory: Inventory): number {
+export function inventoryLoad(inventory: Inventory, culture?: string): number {
   return inventory.items.reduce((sum, item) => {
     if (item.location === "ground") return sum;
     if (
@@ -148,7 +152,7 @@ export function inventoryLoad(inventory: Inventory): number {
       !isEquipped(inventory, item)
     )
       return sum;
-    return sum + item.gear.load;
+    return sum + culturalEquipmentLoad(culture, item.gear);
   }, 0);
 }
 export function weaponInHand(item: InventoryItem): Weapon {
@@ -193,6 +197,8 @@ export function applyEquipmentCommand(
       (gear) => gear.name === command.name,
     );
     if (!standard) throw new Error("Ausrüstung nicht im Katalog gefunden.");
+    const problem = cultureEquipmentProblem(sheet.culture, standard);
+    if (problem) throw new Error(problem);
     const item: InventoryItem = {
       id: command.id,
       gear: structuredClone(standard) as InventoryItem["gear"],
@@ -226,6 +232,8 @@ export function applyEquipmentCommand(
       item.location = command.location;
     }
     if (command.type === "equip") {
+      const problem = cultureEquipmentProblem(sheet.culture, item.gear);
+      if (problem) throw new Error(problem);
       if (item.location !== "carried")
         throw new Error("Den Gegenstand zuerst wieder aufnehmen.");
       if (item.gear.type === "Weapon") {

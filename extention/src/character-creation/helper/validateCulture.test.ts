@@ -13,19 +13,23 @@ describe("Vollständigkeit der Kulturdaten", () => {
     expect(complete).toEqual(before);
   });
 
-  it("nennt alle fehlenden Bereiche der Bardinger", () => {
+  it("akzeptiert die anhand der Fotos vervollständigten Bardinger", () => {
     expect(
       cultureProblems(
         Cultures.find((culture) => culture.name === "Bardinger")!,
       ),
-    ).toEqual([
-      "Kulturelle Gabe",
-      "Fertigkeiten (Kraft)",
-      "Fertigkeiten (Mut)",
-      "Fertigkeiten (Verstand)",
-      "Kampffähigkeiten",
-      "Einzigartige Merkmale",
-    ]);
+    ).toEqual([]);
+  });
+  it("weist ungültige kulturelle Fertigkeitsoptionen zurück", () => {
+    expect(
+      cultureProblems({ ...complete, favoriteSkillOptions: [] }),
+    ).toContain("Bevorzugte Fertigkeitsauswahl");
+    expect(
+      cultureProblems({
+        ...complete,
+        favoriteSkillOptions: ["Athletik", "Athletik"],
+      }),
+    ).toContain("Bevorzugte Fertigkeitsauswahl");
   });
 
   it.each([

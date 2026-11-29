@@ -27,6 +27,7 @@ const selection = {
   hasPatron: true,
   cultureChoices: {
     attributeRow: 0,
+    favoriteSkill: "Jagen",
     bonusAttribute: "strength" as const,
     features: culture.distinctiveFeatures.features
       .slice(0, culture.distinctiveFeatures.limit)

@@ -1,3 +1,8 @@
+import {
+  cultureEquipmentProblem,
+  culturalEquipmentLoad,
+  equipmentRestrictions,
+} from "../../assets/cultureEquipment";
 import AddIcon from "@mui/icons-material/Add";
 import { DetailSection, DetailSections } from "./CreationDetails";
 import { CreationCardGrid } from "./CreationCardGrid";
@@ -96,6 +101,12 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
   };
 
   const weapons = ALL_WEAPONS.slice(1);
+  const cultureName = selectedCulture ?? character.sheet.culture;
+  const restrictions = equipmentRestrictions(cultureName);
+  const invalidEquipment = [
+    ...character.sheet.weapons,
+    ...(character.sheet.shield ? [character.sheet.shield] : []),
+  ].some((gear) => cultureEquipmentProblem(cultureName, gear));
 
   const itemLimit: Record<StandardOfLiving, number> = {
     Arm: 0,
@@ -128,10 +139,22 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
     <CreationStepLayout
       title="Anfängliche Ausrüstung"
       actions={
-        <StepActions onNext={onNext} onBack={onBack} nextDisabled={false} />
+        <StepActions
+          onNext={onNext}
+          onBack={onBack}
+          nextDisabled={invalidEquipment}
+        />
       }
     >
       <Stack spacing={0}>
+        {restrictions && (
+          <Alert severity="info">{restrictions.description}</Alert>
+        )}
+        {invalidEquipment && (
+          <Alert severity="warning">
+            Bitte die für diese Kultur nicht erlaubte Ausrüstung abwählen.
+          </Alert>
+        )}
         <DetailSections>
           <DetailSection title="Waffen" initiallyOpen>
             <Stack spacing={2}>
@@ -200,6 +223,14 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
                     >
                       <CardActionArea
                         aria-label={`${weapon.name} auswählen`}
+                        disabled={
+                          Boolean(
+                            cultureEquipmentProblem(cultureName, weapon),
+                          ) &&
+                          !character.sheet.weapons.some(
+                            (entry) => entry.name === weapon.name,
+                          )
+                        }
                         onClick={() => addWeapon(weapon)}
                       >
                         <CardHeader
@@ -285,7 +316,9 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
                           </Stack>
                           <Stack spacing={1}>
                             <Typography>{armor.protection}</Typography>
-                            <Typography>{armor.load}</Typography>
+                            <Typography>
+                              {culturalEquipmentLoad(cultureName, armor)}
+                            </Typography>
                           </Stack>
                         </Stack>
                       </CardContent>
@@ -328,7 +361,9 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
                           </Stack>
                           <Stack spacing={1}>
                             <Typography>{helm.protection}</Typography>
-                            <Typography>{helm.load}</Typography>
+                            <Typography>
+                              {culturalEquipmentLoad(cultureName, helm)}
+                            </Typography>
                           </Stack>
                         </Stack>
                       </CardContent>
@@ -356,6 +391,10 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
                   >
                     <CardActionArea
                       aria-label={`${shield.name} auswählen`}
+                      disabled={
+                        Boolean(cultureEquipmentProblem(cultureName, shield)) &&
+                        character.sheet.shield?.name !== shield.name
+                      }
                       onClick={() => addShield(shield)}
                     >
                       <CardHeader

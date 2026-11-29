@@ -3,12 +3,13 @@ import {
   creationArgTypes,
   type CreationStoryArgs,
 } from "../../storybook/decorators";
+import { character } from "../../storybook/fixtures";
 import { Box } from "@mui/material";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, within, userEvent } from "storybook/test";
 import { EquipmentStep } from "./EquipmentStep";
 import { withPreparedCreation } from "../../storybook/decorators";
-const meta = {
+const meta: Meta<CreationStoryArgs<typeof EquipmentStep>> = {
   title: "Charaktererstellung/Schritte/Ausrüstung",
   id: "charaktererstellung-schritte-equipmentstep",
   parameters: {
@@ -31,7 +32,7 @@ const meta = {
   component: EquipmentStep,
   decorators: [withPreparedCreation],
   args: { ...creationArgs, onNext: fn(), onBack: fn() },
-} satisfies Meta<CreationStoryArgs<typeof EquipmentStep>>;
+};
 export default meta;
 export const Default: StoryObj<typeof meta> = {
   name: "Interaktiv",
@@ -81,5 +82,94 @@ export const Narrow: StoryObj<typeof meta> = {
       );
       await expect(image.getBoundingClientRect().width).toBeGreaterThan(200);
     }
+  },
+};
+
+export const HobbitAusrüstung: StoryObj<typeof meta> = {
+  name: "Halblinge: Ausrüstungsbeschränkungen",
+  args: {
+    hero: {
+      ...character,
+      sheet: {
+        ...character.sheet,
+        culture: "Hobbits aus dem Auenland",
+        weapons: [],
+        shield: null,
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of [
+      "Schwert",
+      "Langschwert",
+      "Langspeer",
+      "Großbogen",
+      "Langaxt",
+      "Zweihandaxt",
+      "Zweihandhacke",
+    ])
+      expect(
+        canvas.getByRole("button", { name: `${name} auswählen` }),
+      ).toBeDisabled();
+    for (const name of [
+      "Axt",
+      "Bogen",
+      "Dolch",
+      "Keule",
+      "Knüppel",
+      "Kurzschwert",
+      "Kurzspeer",
+      "Speer",
+    ])
+      expect(
+        canvas.getByRole("button", { name: `${name} auswählen` }),
+      ).toBeEnabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Schilde" }));
+    expect(
+      canvas.getByRole("button", { name: "Großes Schild auswählen" }),
+    ).toBeDisabled();
+    expect(
+      canvas.getByRole("button", { name: "Faustschild auswählen" }),
+    ).toBeEnabled();
+  },
+};
+
+export const Zwergenausruestung: StoryObj<typeof meta> = {
+  name: "Naugrim und Unnachgiebig",
+  args: {
+    hero: {
+      ...character,
+      sheet: {
+        ...character.sheet,
+        culture: "Zwerge aus Durins Volk",
+        weapons: [],
+        shield: null,
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const name of ["Großbogen", "Langspeer"])
+      expect(
+        canvas.getByRole("button", { name: `${name} auswählen` }),
+      ).toBeDisabled();
+    expect(
+      canvas.getByRole("button", { name: "Zweihandaxt auswählen" }),
+    ).toBeEnabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Schilde" }));
+    expect(
+      canvas.getByRole("button", { name: "Großes Schild auswählen" }),
+    ).toBeDisabled();
+    expect(
+      canvas.getByRole("button", { name: "Schild auswählen" }),
+    ).toBeEnabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Rüstung" }));
+    const card = within(
+      canvas
+        .getByRole("button", { name: "Lederwams auswählen" })
+        .closest(".MuiCard-root") as HTMLElement,
+    );
+    expect(card.getByText("2")).toBeVisible();
   },
 };

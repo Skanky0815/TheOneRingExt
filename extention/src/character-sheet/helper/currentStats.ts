@@ -1,3 +1,4 @@
+import { culturalEquipmentLoad } from "../../assets/cultureEquipment";
 import { inventoryLoad } from "../equipment/inventory";
 import type { Sheet } from "../context/CharacterSheetContext";
 
@@ -28,16 +29,17 @@ export function initialCurrentStats(
 
 /** Mehrere Einträge derselben Waffe sind Griffvarianten, keine weiteren Waffen. */
 export function equipmentLoad(
-  sheet: Pick<Sheet, "weapons" | "armor" | "helm" | "shield" | "inventory">,
+  sheet: Pick<Sheet, "weapons" | "armor" | "helm" | "shield" | "inventory"> &
+    Partial<Pick<Sheet, "culture">>,
 ): number {
-  if (sheet.inventory) return inventoryLoad(sheet.inventory);
+  if (sheet.inventory) return inventoryLoad(sheet.inventory, sheet.culture);
   const weapons = new Map(
     sheet.weapons.map((weapon) => [weapon.name, weapon.load]),
   );
   return (
     [...weapons.values()].reduce((total, load) => total + load, 0) +
-    (sheet.armor?.load ?? 0) +
-    (sheet.helm?.load ?? 0) +
+    (sheet.armor ? culturalEquipmentLoad(sheet.culture, sheet.armor) : 0) +
+    (sheet.helm ? culturalEquipmentLoad(sheet.culture, sheet.helm) : 0) +
     (sheet.shield?.load ?? 0)
   );
 }

@@ -22,6 +22,7 @@ describe("Herkunft der Erstellungsdaten", () => {
       ["Ehrenhaft", "Ehrlich"],
       Callings[0],
       ["Ermutigen", "Kriegskunst"],
+      "Jagen",
     );
     const second = applyCreationSources(
       first,
@@ -29,6 +30,7 @@ describe("Herkunft der Erstellungsdaten", () => {
       ["Ehrenhaft", "Ehrlich"],
       Callings[1],
       ["Auftreten", "Musizieren"],
+      "Jagen",
     );
     expect(second.features).toEqual([
       "Ehrenhaft",
@@ -55,6 +57,7 @@ describe("Herkunft der Erstellungsdaten", () => {
         ["Ehrenhaft", "Ehrlich"],
         Callings[1],
         ["Auftreten", "Musizieren"],
+        "Jagen",
       ),
     ).toEqual(second);
   });

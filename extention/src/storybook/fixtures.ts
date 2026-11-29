@@ -4,8 +4,8 @@ import { Callings } from "../assets/Callings";
 import { ALL_WEAPONS, ALL_ARMORS, ALL_SHIELDS } from "../assets/WarGear";
 import { CombatCapabilities } from "../assets/CombatCapabilities";
 
-// Eine vollständig hinterlegte Kultur verwenden; Bardinger-Daten sind noch unvollständig.
-export const culture = Cultures.find((c) => c.culturalBlessing.length > 0)!;
+// Explizite Standard-Fixture, unabhängig von neu vervollständigten Kulturen.
+export const culture = Cultures.find((c) => c.name === "Waldläufer des Nordens")!;
 export const calling = Callings[0];
 export const character: Character = {
   id: "storybook-hero",

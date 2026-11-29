@@ -4,9 +4,10 @@ import { Alert, Button, Stack } from "@mui/material";
 import useCreate from "../hook/useCreate";
 import { withCreation } from "../../storybook/decorators";
 import { culture } from "../../storybook/fixtures";
+import { Cultures } from "../../assets/Cultuers";
 import { Callings } from "../../assets/Callings";
 import { CombatCapabilities } from "../../assets/CombatCapabilities";
-import { ALL_WEAPONS } from "../../assets/WarGear";
+import { ALL_WEAPONS, ALL_SHIELDS } from "../../assets/WarGear";
 import { ALL_REWARDS } from "../../assets/Rewards";
 import store, { requests } from "../../storybook/characterStore";
 import obr from "../../storybook/obr";
@@ -25,7 +26,7 @@ const zeroSkill = Object.values(culture.skills)
 function Controls() {
   const context = useCreate();
   const chooseCulture = (attribute: "strength" | "heart" | "wits") =>
-    context.addCulture(culture, 0, features, combat, attribute);
+    context.addCulture(culture, 0, features, combat, attribute, "Jagen");
   const chooseCalling = (index: number) =>
     context.addCalling(
       Callings[index],
@@ -53,11 +54,70 @@ function Controls() {
       <Button
         onClick={() =>
           context.addCulture(
+            Cultures.find(
+              (entry) => entry.name === "Hobbits aus dem Auenland",
+            )!,
+            0,
+            ["Ehrenhaft", "Eifrig"],
+            combat,
+            undefined,
+            "Heimlichkeit",
+          )
+        }
+      >
+        Hobbit wählen
+      </Button>
+      {["Schwert", "Kurzschwert"].map((name) => (
+        <Button
+          key={name}
+          onClick={() =>
+            context.addWeapon(ALL_WEAPONS.find((entry) => entry.name === name)!)
+          }
+        >
+          {name} übernehmen
+        </Button>
+      ))}
+      <Button
+        onClick={() =>
+          context.addShield(
+            ALL_SHIELDS.find((entry) => entry.name === "Großes Schild")!,
+          )
+        }
+      >
+        Großes Schild übernehmen
+      </Button>
+      {["Athletik", "Ermutigen"].map((favorite) => (
+        <Button
+          key={favorite}
+          onClick={() => {
+            const bardings = Cultures.find(
+              (item) => item.name === "Bardinger",
+            )!;
+            context.addCulture(
+              bardings,
+              0,
+              ["Eifrig", "Groß"],
+              [
+                { name: CombatCapabilities.BOWS, value: 2 },
+                { name: CombatCapabilities.SWORDS, value: 1 },
+              ],
+              undefined,
+              favorite,
+            );
+          }}
+        >
+          Bardinger mit {favorite}
+        </Button>
+      ))}
+      <Button
+        onClick={() =>
+          context.addCulture(
             { ...culture, skills: { ...culture.skills, heart: [] } },
             0,
             features,
             combat,
             "strength",
+            "Jagen",
           )
         }
       >
@@ -78,6 +138,7 @@ function Controls() {
               .map((feature) => feature.name),
             combat,
             "strength",
+            "Jagen",
           )
         }
       >
@@ -302,6 +363,95 @@ export const NotificationFailureStillCloses: Story = {
       expect(obr.popover.close).toHaveBeenCalledWith("character-create"),
     );
     expect(requests.filter((r) => r.method === "post")).toHaveLength(1);
+    expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+  },
+};
+
+export const BardingerFertigkeit: Story = {
+  name: "Bardinger: kulturelle Fertigkeitswahl übernehmen",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Bardinger mit Athletik" }),
+    );
+    let hero = read(canvasElement);
+    expect(hero.sheet).toMatchObject({
+      culture: "Bardinger",
+      blessing: "Standhaft",
+      strength: 5,
+      heart: 7,
+      wits: 2,
+      endurance: 25,
+      hope: 15,
+      parry: 14,
+    });
+    expect(
+      hero.sheet.skills.strength.find((skill) => skill.name === "Athletik")!
+        .favorite,
+    ).toBe(true);
+    expect(
+      hero.sheet.skills.heart.find((skill) => skill.name === "Ermutigen")!
+        .favorite,
+    ).toBe(false);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Bardinger mit Ermutigen" }),
+    );
+    hero = read(canvasElement);
+    expect(
+      hero.sheet.skills.strength.find((skill) => skill.name === "Athletik")!
+        .favorite,
+    ).toBe(false);
+    expect(
+      hero.sheet.skills.heart.find((skill) => skill.name === "Ermutigen")!
+        .favorite,
+    ).toBe(true);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Befehlshaber wählen" }),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Bardinger mit Athletik" }),
+    );
+    hero = read(canvasElement);
+    expect(
+      hero.sheet.skills.strength.find((skill) => skill.name === "Athletik")!
+        .favorite,
+    ).toBe(true);
+    expect(
+      hero.sheet.skills.heart.find((skill) => skill.name === "Ermutigen")!
+        .favorite,
+    ).toBe(true);
+    expect(hero.sheet.features).toEqual(["Eifrig", "Groß", "Führung"]);
+  },
+};
+
+export const HobbitEquipmentGuard: Story = {
+  name: "Hobbit: Ausrüstung im echten Kontext prüfen",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Hobbit wählen" }),
+    );
+    const before = read(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Schwert übernehmen" }),
+    );
+    expect(await canvas.findByRole("alert")).toHaveTextContent("Halblinge");
+    expect(read(canvasElement)).toEqual(before);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Großes Schild übernehmen" }),
+    );
+    expect(await canvas.findByRole("alert")).toHaveTextContent(
+      "kein großes Schild",
+    );
+    expect(read(canvasElement)).toEqual(before);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Kurzschwert übernehmen" }),
+    );
+    expect(
+      read(canvasElement).sheet.weapons.some(
+        (item) => item.name === "Kurzschwert",
+      ),
+    ).toBe(true);
     expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
 };

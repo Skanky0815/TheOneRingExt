@@ -1,3 +1,5 @@
+import { DWARF_NAMES, ELF_NAMES } from "../../assets/CoreCultureNames";
+import { RANGER_NAMES } from "../../assets/RangerNames";
 import {
   creationArgs,
   creationArgTypes,
@@ -8,9 +10,11 @@ import { expect, fn, spyOn, within, userEvent, waitFor } from "storybook/test";
 import { PersonalityStep } from "./PersonalityStep";
 import { withPreparedCreation } from "../../storybook/decorators";
 import { portraitFile } from "../../storybook/portraitFixture";
-import { culture, calling } from "../../storybook/fixtures";
+import { BREE_NAMES } from "../../assets/BreeNames";
+import { HOBBIT_NAMES } from "../../assets/HobbitNames";
+import { character, culture, calling } from "../../storybook/fixtures";
 import { PORTRAIT_LIBRARY } from "../../portraits/library";
-const meta = {
+const meta: Meta<CreationStoryArgs<typeof PersonalityStep>> = {
   title: "Charaktererstellung/Schritte/Persönlichkeit",
   id: "charaktererstellung-schritte-personalitystep",
   parameters: {
@@ -34,7 +38,7 @@ const meta = {
   component: PersonalityStep,
   decorators: [withPreparedCreation],
   args: { ...creationArgs, onNext: fn(), onBack: fn() },
-} satisfies Meta<CreationStoryArgs<typeof PersonalityStep>>;
+};
 export default meta;
 export const Default: StoryObj<typeof meta> = {
   name: "Interaktiv",
@@ -136,5 +140,163 @@ export const Default: StoryObj<typeof meta> = {
       canvas.getByRole("button", { name: "Charakter speichern" }),
     );
     await expect(args.onNext).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const HobbitNamen: StoryObj<typeof meta> = {
+  name: "Hobbitnamen auswürfeln",
+  args: {
+    hero: {
+      ...character,
+      sheet: { ...character.sheet, culture: "Hobbits aus dem Auenland" },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const name = canvas.getByRole("textbox", { name: "Name" });
+    await userEvent.clear(name);
+    await userEvent.type(name, "Mein eigener Name");
+    await userEvent.selectOptions(canvas.getByLabelText("Namensliste"), "male");
+    expect(name).toHaveValue("Mein eigener Name");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Namen auswürfeln" }),
+    );
+    const male = (name as HTMLInputElement).value;
+    expect(
+      HOBBIT_NAMES.male.some((first) =>
+        HOBBIT_NAMES.family.some((last) => male === `${first} ${last}`),
+      ),
+    ).toBe(true);
+    await userEvent.selectOptions(
+      canvas.getByLabelText("Namensliste"),
+      "female",
+    );
+    expect(name).toHaveValue(male);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Namen auswürfeln" }),
+    );
+    const female = (name as HTMLInputElement).value;
+    expect(
+      HOBBIT_NAMES.female.some((first) =>
+        HOBBIT_NAMES.family.some((last) => female === `${first} ${last}`),
+      ),
+    ).toBe(true);
+    expect(
+      canvas.getByRole("button", { name: "Charakter speichern" }),
+    ).toBeEnabled();
+  },
+};
+
+export const BreeNamen: StoryObj<typeof meta> = {
+  name: "Bree-Namen auswürfeln",
+  args: {
+    hero: {
+      ...character,
+      sheet: { ...character.sheet, culture: "Menschen aus Bree" },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const name = canvas.getByRole("textbox", { name: "Name" });
+    await userEvent.clear(name);
+    await userEvent.type(name, "Mein eigener Name");
+    await userEvent.selectOptions(canvas.getByLabelText("Namensliste"), "male");
+    expect(name).toHaveValue("Mein eigener Name");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Namen auswürfeln" }),
+    );
+    const male = (name as HTMLInputElement).value;
+    expect(
+      BREE_NAMES.male.some((first) =>
+        BREE_NAMES.family.some((last) => male === `${first} ${last}`),
+      ),
+    ).toBe(true);
+    await userEvent.selectOptions(
+      canvas.getByLabelText("Namensliste"),
+      "female",
+    );
+    expect(name).toHaveValue(male);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Namen auswürfeln" }),
+    );
+    const female = (name as HTMLInputElement).value;
+    expect(
+      BREE_NAMES.female.some((first) =>
+        BREE_NAMES.family.some((last) => female === `${first} ${last}`),
+      ),
+    ).toBe(true);
+    expect(
+      canvas.getByRole("button", { name: "Charakter speichern" }),
+    ).toBeEnabled();
+  },
+};
+
+export const WaldlaeuferNamen: StoryObj<typeof meta> = {
+  name: "Waldläufer: nur Vornamen auswürfeln",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const name = canvas.getByRole("textbox", { name: "Name" });
+    for (const gender of ["male", "female"] as const) {
+      const before = (name as HTMLInputElement).value;
+      await userEvent.selectOptions(
+        canvas.getByLabelText("Namensliste"),
+        gender,
+      );
+      expect(name).toHaveValue(before);
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Namen auswürfeln" }),
+      );
+      expect(RANGER_NAMES[gender]).toContain((name as HTMLInputElement).value);
+    }
+  },
+};
+
+export const Zwergennamen: StoryObj<typeof meta> = {
+  args: {
+    hero: {
+      ...character,
+      sheet: { ...character.sheet, culture: "Zwerge aus Durins Volk" },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const name = canvas.getByRole("textbox", { name: "Name" });
+    for (const gender of ["male", "female"] as const) {
+      const before = (name as HTMLInputElement).value;
+      await userEvent.selectOptions(
+        canvas.getByLabelText("Namensliste"),
+        gender,
+      );
+      expect(name).toHaveValue(before);
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Namen auswürfeln" }),
+      );
+      expect(DWARF_NAMES[gender]).toContain((name as HTMLInputElement).value);
+    }
+  },
+};
+
+export const Elbennamen: StoryObj<typeof meta> = {
+  args: {
+    hero: {
+      ...character,
+      sheet: { ...character.sheet, culture: "Elben aus Lindon" },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const name = canvas.getByRole("textbox", { name: "Name" });
+    for (const gender of ["male", "female"] as const) {
+      const before = (name as HTMLInputElement).value;
+      await userEvent.selectOptions(
+        canvas.getByLabelText("Namensliste"),
+        gender,
+      );
+      expect(name).toHaveValue(before);
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Namen auswürfeln" }),
+      );
+      expect(ELF_NAMES[gender]).toContain((name as HTMLInputElement).value);
+    }
   },
 };

@@ -7,7 +7,7 @@ import WarGearBox from "../component/WarGearBox";
 import WitsBox from "../component/WitsBox";
 import { character } from "../../storybook/fixtures";
 import { resetStore, failStore } from "../../storybook/characterStore";
-import { ALL_HELM, ALL_SHIELDS } from "../../assets/WarGear";
+import { ALL_WEAPONS, ALL_HELM, ALL_SHIELDS } from "../../assets/WarGear";
 import { applyEquipmentCommand } from "./inventory";
 
 function Example() {
@@ -155,5 +155,63 @@ export const AlleWaffenErreichbar: Story = {
         6,
       ),
     );
+  },
+};
+
+export const HobbitAltbestand: Story = {
+  name: "Hobbit: unzulässigen Altbestand erhalten",
+  beforeEach: () =>
+    resetStore([
+      {
+        ...character,
+        sheet: {
+          ...character.sheet,
+          culture: "Hobbits aus dem Auenland",
+          weapons: [
+            {
+              ...ALL_WEAPONS.find((item) => item.name === "Schwert")!,
+              injury: 16,
+            },
+          ],
+          shield: ALL_SHIELDS[2],
+        },
+      },
+    ]),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement),
+      body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Ausrüstung verwalten" }),
+    );
+    const element = await body.findByRole("dialog");
+    await waitFor(() => expect(element).toBeVisible());
+    const dialog = within(element);
+    expect(dialog.getByRole("option", { name: "Schwert" })).toBeDisabled();
+    expect(
+      dialog.getByRole("option", { name: "Kurzschwert" }),
+    ).not.toBeDisabled();
+    const sword = within(
+      dialog.getByRole("region", { name: /Schwert – Gegenstand/ }),
+    );
+    expect(
+      sword.getByRole("button", { name: "Einhändig führen" }),
+    ).toBeDisabled();
+    expect(sword.getByRole("button", { name: "Zurücklassen" })).toBeEnabled();
+    const shield = within(
+      dialog.getByRole("region", { name: /Großes Schild – Gegenstand/ }),
+    );
+    await userEvent.click(shield.getByRole("button", { name: "Ablegen" }));
+    await waitFor(() =>
+      expect(shield.getByRole("button", { name: "Anlegen" })).toBeDisabled(),
+    );
+    expect(shield.getByText("Mitgeführt")).toBeVisible();
+    await userEvent.selectOptions(
+      dialog.getByLabelText("Neuer Gegenstand"),
+      "Kurzschwert",
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Hinzufügen" }));
+    expect(
+      await dialog.findByRole("region", { name: /Kurzschwert – Gegenstand/ }),
+    ).toBeVisible();
   },
 };

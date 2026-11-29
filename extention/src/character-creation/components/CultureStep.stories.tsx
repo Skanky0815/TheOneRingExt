@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Erster Schritt der Charaktererstellung: zuerst eine Kulturkarte auswählen, danach im Popup ihre Detailentscheidungen treffen und übernehmen. „weiter“ bleibt bis zur Übernahme gesperrt. Unvollständige Kulturen wie die Bardinger werden mit einem Hinweis angezeigt und sind nicht auswählbar.",
+          "Erster Schritt der Charaktererstellung: zuerst eine Kulturkarte auswählen, danach im Popup ihre Detailentscheidungen treffen und übernehmen. „weiter“ bleibt bis zur Übernahme gesperrt. Unvollständige Vorschaukulturen werden mit einem Hinweis angezeigt und sind nicht auswählbar.",
       },
     },
   },
@@ -41,7 +41,12 @@ export const Default: StoryObj<typeof meta> = {
     await expect(
       canvas.queryByRole("button", { name: "Attributreihe auswürfeln" }),
     ).not.toBeInTheDocument();
-    await expect(canvas.getAllByText("Noch nicht verfügbar")).toHaveLength(11);
+    await expect(canvas.getAllByText("Noch nicht verfügbar")).toHaveLength(
+      PREPARED_CULTURES.length,
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Bardinger auswählen" }),
+    ).toBeEnabled();
     for (const culture of PREPARED_CULTURES) {
       const heading = canvas.getByRole("heading", {
         name: culture.name,
@@ -78,7 +83,7 @@ export const AuswahlUndRueckkehr: StoryObj<typeof meta> = {
     await expect(
       dialog.getByRole("button", { name: /Waldläufer des Nordens übernehmen/ }),
     ).toBeDisabled();
-    await expect(dialog.getAllByLabelText("Pflichtbereich")).toHaveLength(3);
+    await expect(dialog.getAllByLabelText("Pflichtbereich")).toHaveLength(4);
     await userEvent.click(dialog.getAllByRole("checkbox")[0]);
     await userEvent.click(dialog.getByRole("button", { name: "Abbrechen" }));
     await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();

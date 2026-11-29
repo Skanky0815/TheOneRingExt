@@ -72,6 +72,13 @@ function validField(key: string, value: unknown): boolean {
     return (
       record(value) &&
       integer(value.attributeRow) &&
+      (value.favoriteSkill === undefined ||
+        (typeof value.favoriteSkill === "string" &&
+          Cultures.some((culture) =>
+            culture.favoriteSkillOptions?.some(
+              (name) => name === value.favoriteSkill,
+            ),
+          ))) &&
       (value.bonusAttribute === undefined ||
         ["strength", "heart", "wits"].includes(String(value.bonusAttribute))) &&
       strings(value.features) &&
@@ -95,6 +102,14 @@ function validField(key: string, value: unknown): boolean {
     key.startsWith("experienceCombat:")
   )
     return ratings(value);
+  if (key.startsWith("culture:") && key.endsWith(":favorite")) {
+    const culture = Cultures.find((entry) => entry.name === key.slice(8, -9));
+    return (
+      Boolean(culture) &&
+      (value === undefined ||
+        culture!.favoriteSkillOptions?.some((name) => name === value) === true)
+    );
+  }
   if (key.endsWith(":combat")) return capabilities(value);
   if (key.endsWith(":row") || key.endsWith(":roll"))
     return integer(value) && Number(value) <= 6;

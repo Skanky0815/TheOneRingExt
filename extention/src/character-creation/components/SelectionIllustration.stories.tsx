@@ -36,20 +36,21 @@ import image19 from "../../assets/img/illustrations/ShortSpear.webp";
 import image20 from "../../assets/img/illustrations/Spear.webp";
 import image21 from "../../assets/img/illustrations/GreatSpear.webp";
 import image22 from "../../assets/img/illustrations/Helm.webp";
-import image23 from "../../assets/img/illustrations/rangers-of-the-north.webp";
-import image24 from "../../assets/img/illustrations/bardings.webp";
+import { Cultures as PLAYABLE_CULTURES } from "../../assets/Cultuers";
 import image25 from "../../assets/img/illustrations/captain.webp";
 import image26 from "../../assets/img/illustrations/messenger.webp";
 type Illustration = { name: string; src?: string };
 const byName = (a: Illustration, b: Illustration) =>
   a.name.localeCompare(b.name, "de");
 const cultures: Illustration[] = [
-  { name: "Bardinger", src: image24 },
+  ...PLAYABLE_CULTURES.map((culture) => ({
+    name: culture.name,
+    src: culture.image,
+  })),
   ...PREPARED_CULTURES.map((culture) => ({
     name: culture.name,
     src: culture.image,
   })),
-  { name: "Waldläufer des Nordens", src: image23 },
 ].sort(byName);
 const callings: Illustration[] = [
   { name: "Befehlshaber", src: image25 },

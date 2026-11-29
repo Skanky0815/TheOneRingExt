@@ -91,7 +91,7 @@ describe("Helden-Tokens", () => {
         [HERO_TOKEN_KEY]: { characterId: character.id, playerId: "player" },
       },
       grid: { dpi: 256, offset: { x: 128, y: 128 } },
-      image: { url: "https://example.test/token.svg" },
+      image: { url: "https://example.test/token.png" },
       text: { plainText: character.name },
     });
     expect(callbacks.size).toBe(0);

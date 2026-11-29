@@ -28,6 +28,7 @@ await access(join(dist, ".nojekyll"));
 await access(join(dist, "icon.svg"));
 await access(join(dist, "logo.svg"));
 await access(join(dist, "token.svg"));
+await access(join(dist, "token.png"));
 for (const page of [
   "index.html",
   "charater-create.html",

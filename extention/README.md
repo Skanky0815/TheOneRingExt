@@ -482,7 +482,8 @@ hinter dem vorhandenen Ring, in der Heldenübersicht erscheint es als Avatar.
 Ein Klick auf den Namen oder Avatar in der Heldenkarte übernimmt die lokale Auswahl auch dann, wenn
 keine Szene geöffnet ist oder die Token-Aktion scheitert. Die Oberfläche zeigt
 in diesem Fall eine Warnung und erlaubt dieselbe Auswahl erneut. Ohne Porträt
-wird ein mitgelieferter runder Ersatz-Token verwendet. Neue Tokens erscheinen in
+wird ein mitgelieferter runder PNG-Ersatz-Token verwendet. Dieser wird mit
+`node scripts/generate-token-icon.mjs` ohne zusätzliche Abhängigkeiten erzeugt. Neue Tokens erscheinen in
 der Mitte des sichtbaren Kartenausschnitts auf der Charakterebene, sind sichtbar,
 unverriegelt und ein Rasterfeld groß. Raumrechte werden geprüft und weiterhin
 durch Owlbear durchgesetzt. Beim Wechsel bleibt der bisherige Token stehen.
@@ -501,8 +502,12 @@ Platzieren eines Bildes muss der Nutzer das vorbereitete runde PNG im Owlbear-
 Ordnerdialog speichern und danach im Bilddialog das neue TOR-Porträt auswählen.
 Die API liefert beim Upload keine direkte Bildadresse zurück. Verwendet werden
 anschließend gemeinsam erreichbare HTTPS-Bildadressen aus diesem Dialog, keine
-lokalen Blob-URLs oder Base64-Szenenbilder. Größe, Erreichbarkeit und transparente
-Ecken des ausgewählten Bildes werden geprüft. Eine lokale, separate IndexedDB
+lokalen Blob-URLs oder Base64-Szenenbilder. Die tatsächlich geladenen Bilddaten werden auf PNG/WebP, Größe, Erreichbarkeit
+und transparente Ecken geprüft. Editierbare Dateinamen sowie abweichende Größen-
+oder MIME-Angaben des Bilddialogs sind kein Identitätsnachweis und werden nicht
+zum Ablehnen eines gültigen Porträts verwendet. Ein abgebrochener Dialog, ein
+unpassendes Bild und eine nicht gemeinsam erreichbare Adresse erhalten jeweils
+eine eigene Fehlermeldung. Eine lokale, separate IndexedDB
 `the-one-ring-token-assets` (v1) cached die Zuordnung pro Spieler und Bildinhalt;
 sie ist nicht Teil der JSON-Sicherung. Bei nicht mehr erreichbaren Bildern wird
 der Cacheeintrag entfernt und eine erneute Verknüpfung angeboten. Nach Import oder

@@ -9,6 +9,7 @@ import type { Character } from "../character-sheet/context/CharacterSheetContext
 import { EXTENSION_ID } from "../libs/extension";
 import { getPlayerScope } from "../libs/playerScope";
 import { portraitBlob, roundPortrait } from "./portrait";
+import { checkSharedPortrait } from "./sharedPortrait";
 import { tokenAssetCache } from "./tokenAssetCache";
 
 export const HERO_TOKEN_KEY = `${EXTENSION_ID}/hero-token`;
@@ -34,39 +35,6 @@ function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
   });
 }
 
-async function checkSharedImage(image: ImageContent) {
-  try {
-    const response = await fetch(image.url, {
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error("Bild nicht erreichbar.");
-    const bitmap = await createImageBitmap(await response.blob());
-    try {
-      if (bitmap.width !== 256 || bitmap.height !== 256)
-        throw new Error("Falsche Bildgröße.");
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 256;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Keine Bildprüfung verfügbar.");
-      ctx.drawImage(bitmap, 0, 0);
-      for (const [x, y] of [
-        [0, 0],
-        [255, 0],
-        [0, 255],
-        [255, 255],
-      ])
-        if (ctx.getImageData(x, y, 1, 1).data[3] !== 0)
-          throw new Error("Bild ist nicht rund.");
-    } finally {
-      bitmap.close();
-    }
-  } catch {
-    throw new Error(
-      "Das runde Owlbear-Tokenbild konnte nicht geladen werden. Bitte den Helden erneut auswählen und das Bild neu verknüpfen.",
-    );
-  }
-}
-
 async function portraitImage(
   hero: Character,
   playerId: string,
@@ -76,9 +44,9 @@ async function portraitImage(
     return {
       width: 256,
       height: 256,
-      mime: "image/svg+xml",
+      mime: "image/png",
       url: new URL(
-        `${import.meta.env.BASE_URL}token.svg`,
+        `${import.meta.env.BASE_URL}token.png`,
         window.location.origin,
       ).href,
     };
@@ -99,8 +67,7 @@ async function portraitImage(
   await guard();
   if (cached) {
     try {
-      await checkSharedImage(cached);
-      return cached;
+      return await checkSharedPortrait(cached);
     } catch (error) {
       await tokenAssetCache(key, null);
       throw error;
@@ -118,19 +85,13 @@ async function portraitImage(
   const images = await OBR.assets.downloadImages(false, name, "CHARACTER");
   await guard();
   const selected = images[0];
-  if (
-    !selected ||
-    selected.name !== name ||
-    selected.image.width !== 256 ||
-    selected.image.height !== 256 ||
-    !selected.image.url.startsWith("https://")
-  )
+  if (!selected?.image)
     throw new Error(
-      "Bitte das gerade gespeicherte runde TOR-Porträt auswählen. Du kannst die Platzierung danach erneut starten.",
+      "Die Owlbear-Bildauswahl wurde abgebrochen. Bitte ein gespeichertes rundes Porträt auswählen.",
     );
-  await checkSharedImage(selected.image);
-  await tokenAssetCache(key, selected.image);
-  return selected.image;
+  const image = await checkSharedPortrait(selected.image);
+  await tokenAssetCache(key, image);
+  return image;
 }
 
 async function place(

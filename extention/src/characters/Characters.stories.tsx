@@ -204,9 +204,7 @@ export const PortraitAndToken: Story = {
       }),
     );
     // Cancelling the required asset picker keeps the hero selected without a token.
-    await canvas.findByText(
-      /Bitte das gerade gespeicherte runde TOR-Porträt auswählen/,
-    );
+    await canvas.findByText(/Die Owlbear-Bildauswahl wurde abgebrochen/);
     expect(obr.scene.items.addItems).not.toHaveBeenCalled();
     const { roundPortrait, portraitBlob } =
       await import("../portraits/portrait");
@@ -219,14 +217,14 @@ export const PortraitAndToken: Story = {
           ? Promise.resolve(new Response(portraitBlob(portrait)))
           : original(input, init),
     );
-    obr.assets.downloadImages.mockImplementation(async (_multiple, name) => [
+    obr.assets.downloadImages.mockImplementation(async () => [
       {
-        name: name!,
+        name: "Vom Spieler umbenannt.png",
         image: {
           url: "https://example.test/token.png",
           mime: "image/png",
-          width: 256,
-          height: 256,
+          width: 1024,
+          height: 1024,
         },
       },
     ]);

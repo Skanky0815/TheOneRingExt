@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { portraitFile } from "../storybook/portraitFixture";
 import { roundPortrait, portraitBlob, validatePortrait } from "./portrait";
 import { createIndexedDbStore } from "../storage/indexedDb";
@@ -95,4 +95,82 @@ it("persistiert nur die separate Owlbear-Bildzuordnung und kann sie nach Bildfeh
   expect(await tokenAssetCache(key)).toEqual(image);
   await tokenAssetCache(key, null);
   expect(await tokenAssetCache(key)).toBeUndefined();
+});
+
+it("prüft die tatsächlichen PNG-Daten statt Name, Pickergröße oder HTTP-MIME", async () => {
+  const { checkSharedPortrait } = await import("./sharedPortrait");
+  const portrait = await roundPortrait(await portraitFile());
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(
+      new Response(portraitBlob(portrait), {
+        headers: { "Content-Type": "application/octet-stream" },
+      }),
+    );
+  try {
+    expect(
+      await checkSharedPortrait({
+        url: "https://example.test/umbenannt",
+        width: 1024,
+        height: 1024,
+        mime: "application/octet-stream",
+      }),
+    ).toEqual({
+      url: "https://example.test/umbenannt",
+      width: 256,
+      height: 256,
+      mime: "image/png",
+    });
+    await expect(
+      checkSharedPortrait({
+        url: "blob:lokal",
+        width: 256,
+        height: 256,
+        mime: "image/png",
+      }),
+    ).rejects.toThrow("HTTPS");
+    fetchMock.mockResolvedValueOnce(new Response(await portraitFile()));
+    await expect(
+      checkSharedPortrait({
+        url: "https://example.test/rechteck",
+        width: 256,
+        height: 256,
+        mime: "image/png",
+      }),
+    ).rejects.toThrow("400 × 200");
+    const square = document.createElement("canvas");
+    square.width = square.height = 256;
+    const ctx = square.getContext("2d")!;
+    ctx.fillRect(0, 0, 256, 256);
+    const blob = await new Promise<Blob>((resolve) =>
+      square.toBlob((blob) => resolve(blob!), "image/png"),
+    );
+    fetchMock.mockResolvedValueOnce(new Response(blob));
+    await expect(
+      checkSharedPortrait({
+        url: "https://example.test/eckig",
+        width: 256,
+        height: 256,
+        mime: "image/png",
+      }),
+    ).rejects.toThrow("transparenten Ecken");
+  } finally {
+    fetchMock.mockRestore();
+  }
+});
+
+it("liefert einen runden PNG-Ersatz-Token mit transparenten Ecken aus", async () => {
+  const response = await fetch("/token.png");
+  expect(response.ok).toBe(true);
+  const bitmap = await createImageBitmap(await response.blob());
+  expect(bitmap.width).toBe(256);
+  expect(bitmap.height).toBe(256);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  expect(ctx.getImageData(0, 0, 1, 1).data[3]).toBe(0);
+  expect(ctx.getImageData(255, 255, 1, 1).data[3]).toBe(0);
+  expect(ctx.getImageData(128, 128, 1, 1).data[3]).toBe(255);
 });

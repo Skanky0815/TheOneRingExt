@@ -1,6 +1,6 @@
 {
   "name": "The One Ring",
-  "version": "0.1.29",
+  "version": "0.1.30",
   "manifest_version": 1,
   "description": "Charaktererstellung, Heldenverwaltung und Würfelproben für Der Eine Ring (2. Edition). Mit lokaler Speicherung.",
   "icon": "/logo.svg",

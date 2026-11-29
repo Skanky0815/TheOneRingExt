@@ -82,14 +82,17 @@ Rechtehinweise benennen KI-generierte Illustrationen, Free League Publishing und
 Middle-earth Enterprises ohne offizielle Verbindung oder Lizenz zu behaupten.
 Alle Hinweise sind aus jeder Editoransicht über den Footer erreichbar.
 
-Die öffentliche Anwendung verwendet für Überschriften und Würfelbeschriftungen
-Georgia mit Serif-Fallback aus den Systemschriften des Geräts. Schriftdateien
-werden nicht ausgeliefert. Aniron wurde entfernt, weil die
-[Originalbedingungen von Pete Klassen](https://www.thehutt.de/tolkien/fonts/aniron/liesmich.html)
-nur private Nutzung und kostenlose Weitergabe mit vollständigem Originalarchiv
-nennen; eine ausdrückliche Webfont-Freigabe liegt damit nicht vor. Eine kostenlose
-öffentliche Fan-Anwendung wird hier nicht mit privater Nutzung gleichgesetzt.
-
+Die Anwendung verwendet auf ausdrücklichen Nutzerwunsch weiterhin Aniron
+Regular von Pete Klassen (© 2004). Die Schrift bleibt unverändert und wird lokal
+ausgeliefert. Das vollständige, unveränderte
+[Originalarchiv](https://www.thehutt.de/tolkien/fonts/aniron.zip) liegt unter
+`public/licenses/aniron-original.zip` und ist aus den Rechtehinweisen verlinkt.
+Archiv-SHA256: `94c1786551df15e94c031928aedb62b2c1317c2896e409ad8b93c3338cee253d`.
+Die eingebundene `anirm___.ttf` stimmt bytegenau mit der Archivdatei überein.
+Die [Originalbedingungen](https://www.thehutt.de/tolkien/fonts/aniron/liesmich.html)
+nennen private Nutzung und kostenlose Weitergabe mit vollständigem Archiv;
+gewerbliche Nutzung und Änderungen sind ausgeschlossen. Daraus wird keine
+zusätzliche ausdrückliche Webfont-Freigabe für das öffentliche Fanprojekt abgeleitet.
 
 `editor/repository.browser.ts` prüft reale IndexedDB-Trennung, parallele
 Inventar-/Ressourcenänderungen, Importkopien, ältere Sicherungen und Fehlerfälle.

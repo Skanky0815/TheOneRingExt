@@ -84,22 +84,30 @@ export function LegalPages({
         >
           Bildnachweise im Repository
         </Link>
-        <Typography variant="h3">Schriftarten</Typography>
+        <Typography variant="h3">Schriftart Aniron</Typography>
         <Typography>
-          Für Überschriften und Würfelbeschriftungen verwenden wir die auf
-          deinem Gerät verfügbare Systemschrift Georgia beziehungsweise eine
-          Serifenschrift als Ersatz. Fließtext nutzt ebenfalls vorhandene
-          Systemschriften. Es werden keine Schriftdateien mitgeliefert und keine
-          externen Schriftendienste aufgerufen.
+          Für Überschriften und Würfelbeschriftungen verwenden wir Aniron
+          Regular von Pete Klassen, © 2004. Die unveränderte Schriftdatei wird
+          mit der Anwendung ausgeliefert und nicht von einem externen
+          Schriftendienst geladen. Aniron orientiert sich an der Schrift im Vor-
+          und Abspann der „The Lord of the Rings“-Filmtrilogie; entsprechende
+          Filmrechte liegen bei New Line Cinema und Wingnut Films, © 2001–2003.
         </Typography>
         <Typography>
-          Frühere Versionen verwendeten Aniron von Pete Klassen, © 2004. Dessen
-          Lizenz erlaubt ausschließlich private Nutzung und die kostenfreie
-          Weitergabe mit dem vollständigen Originalarchiv; gewerbliche Nutzung
-          und Änderungen sind nicht gestattet. Da eine ausdrückliche Freigabe
-          für die öffentliche Webfont-Einbindung fehlt, wird Aniron hier bis zur
-          Klärung nicht eingesetzt oder ausgeliefert.
+          Laut den Lizenzhinweisen des Urhebers ist die Nutzung ausschließlich
+          im privaten Rahmen erlaubt. Gewerbliche Nutzung und Änderungen an der
+          Schrift sind nicht gestattet. Eine Weitergabe ist nur kostenfrei und
+          mit dem vollständigen Inhalt des Originalarchivs erlaubt. Das
+          vollständige, unveränderte Archiv ist unten verfügbar. Diese
+          Namensnennung ersetzt keine darüber hinaus erforderliche
+          Nutzungserlaubnis und behauptet keine gesonderte Webfont-Freigabe.
         </Typography>
+        <Link
+          href={`${import.meta.env.BASE_URL}licenses/aniron-original.zip`}
+          download
+        >
+          Aniron: vollständiges Originalarchiv mit Lizenzhinweisen
+        </Link>
         <Link
           href="https://www.thehutt.de/tolkien/fonts/aniron/liesmich.html"
           rel="noreferrer"
@@ -170,10 +178,10 @@ export function LegalPages({
       </Link>
       <Typography>
         Die Anwendung setzt keine Analyse-, Werbe- oder Trackingdienste und
-        keine Tracking-Cookies ein. Schriften stammen vom Gerät; eingebaute
-        Bilder werden mit der Anwendung ausgeliefert. Externe Webseiten werden
-        nur über ausdrücklich angeklickte Links geöffnet. Bei Kontakt per E-Mail
-        werden deine Nachricht und Kontaktdaten zur Bearbeitung deiner Anfrage
+        keine Tracking-Cookies ein. Schriftarten und eingebaute Bilder werden
+        mit der Anwendung ausgeliefert. Externe Webseiten werden nur über
+        ausdrücklich angeklickte Links geöffnet. Bei Kontakt per E-Mail werden
+        deine Nachricht und Kontaktdaten zur Bearbeitung deiner Anfrage
         verwendet.
       </Typography>
       <Typography variant="h3">

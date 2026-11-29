@@ -178,8 +178,16 @@ export const Rechtliches: Story = {
       canvas.getByRole("link", { name: "Middle-earth Enterprises" }),
     ).toBeVisible();
     await expect(
-      canvas.getByRole("heading", { name: "Schriftarten" }),
+      canvas.getByRole("heading", { name: "Schriftart Aniron" }),
     ).toBeVisible();
+    await expect(
+      canvas.getByRole("link", {
+        name: "Aniron: vollständiges Originalarchiv mit Lizenzhinweisen",
+      }),
+    ).toHaveAttribute(
+      "href",
+      `${import.meta.env.BASE_URL}licenses/aniron-original.zip`,
+    );
     await expect(
       canvas.getByRole("link", {
         name: "Aniron: Originalbeschreibung und Lizenzhinweise von Pete Klassen",

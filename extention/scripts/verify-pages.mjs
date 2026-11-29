@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
-import { readFile, access, readdir } from "node:fs/promises";
+import { readFile, access } from "node:fs/promises";
 import { resolve, join } from "node:path";
 
 const base = process.env.VITE_BASE_PATH || "/TheOneRingExt/";
 assert(base.startsWith("/") && base.endsWith("/"), "Ungültiger Basispfad");
 const dist = resolve("dist");
-const files = await readdir(dist, { recursive: true });
-assert(
-  !files.some((file) => /\.(?:ttf|otf|woff2?)$/i.test(file)),
-  "Das öffentliche Pages-Artefakt darf keine Schriftdateien enthalten",
-);
+await access(join(dist, "licenses/aniron-original.zip"));
 const manifest = JSON.parse(
   await readFile(join(dist, "manifest.json"), "utf8"),
 );

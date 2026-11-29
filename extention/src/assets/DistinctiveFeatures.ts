@@ -5,20 +5,20 @@ export type DistinctiveFeature = {
 
 export const Ehrenhaft: DistinctiveFeature = {
   name: "Ehrenhaft",
-  description: "Du handelst nach deinen Grundsätzen und stehst zu deinem Wort.",
+  description:
+    "Du willst gerecht handeln und das tun, was du für richtig hältst.",
 };
 export const Ehrlich: DistinctiveFeature = {
   name: "Ehrlich",
-  description: "Du sprichst offen und hältst dich an die Wahrheit.",
+  description: "Deine Worte und Taten spiegeln deine aufrichtigen Absichten.",
 };
 export const Ernst: DistinctiveFeature = {
   name: "Ernst",
-  description:
-    "Du begegnest deinen Aufgaben mit Bedacht und Verantwortungsgefühl.",
+  description: "Deine ernste Haltung prägt deine Worte und dein Auftreten.",
 };
 export const Feinsinnig: DistinctiveFeature = {
   name: "Feinsinnig",
-  description: "Du hast Gespür für Stimmungen und feine Unterschiede.",
+  description: "Du erreichst deine Ziele mit List und gewitztem Vorgehen.",
 };
 export const Flink: DistinctiveFeature = {
   name: "Flink",
@@ -26,7 +26,7 @@ export const Flink: DistinctiveFeature = {
 };
 export const Groß: DistinctiveFeature = {
   name: "Groß",
-  description: "Deine stattliche Körpergröße fällt anderen auf.",
+  description: "Du überragst die meisten Angehörigen deines Volkes.",
 };
 export const Kühn: DistinctiveFeature = {
   name: "Kühn",
@@ -34,17 +34,19 @@ export const Kühn: DistinctiveFeature = {
 };
 export const Verschwiegen: DistinctiveFeature = {
   name: "Verschwiegen",
-  description: "Du bewahrst Geheimnisse und wählst deine Worte mit Bedacht.",
+  description: "Du hältst deine Gedanken und wahren Absichten gern für dich.",
 };
 
-// Eigene Kurzbeschreibungen; die Auswahl stammt aus den bereitgestellten Bardinger-Fotos.
+// Eigene Kurzbeschreibungen; Bedeutung zusätzlich anhand der bereitgestellten Merkmalsseiten abgeglichen.
 export const Eifrig: DistinctiveFeature = {
   name: "Eifrig",
-  description: "Du gehst Aufgaben mit Tatendrang und Ausdauer an.",
+  description:
+    "Unternehmungen, die dich reizen, erfüllen dich mit Vorfreude und Ungeduld.",
 };
 export const Großzügig: DistinctiveFeature = {
   name: "Großzügig",
-  description: "Du teilst bereitwillig mit anderen.",
+  description:
+    "Du teilst bereitwillig und achtest auf die Bedürfnisse anderer.",
 };
 export const Stolz: DistinctiveFeature = {
   name: "Stolz",
@@ -56,13 +58,15 @@ export const Stur: DistinctiveFeature = {
 };
 export const Wild: DistinctiveFeature = {
   name: "Wild",
-  description: "Du begegnest Gefahren mit ungebändigtem Temperament.",
+  description:
+    "Wenn du verärgert bist, fällt es dir schwer, deine wilde Seite zu zügeln.",
 };
 
 // Eigene Kurzbeschreibungen, keine zusätzlichen Spielregeln (Hobbits, GRW-Fotos S. 37).
 export const Fröhlich: DistinctiveFeature = {
   name: "Fröhlich",
-  description: "Du begegnest dem Leben mit Heiterkeit.",
+  description:
+    "Du lässt dich schwer entmutigen und findest auch in dunklen Zeiten Zuversicht.",
 };
 export const Höflich: DistinctiveFeature = {
   name: "Höflich",
@@ -70,7 +74,8 @@ export const Höflich: DistinctiveFeature = {
 };
 export const Rustikal: DistinctiveFeature = {
   name: "Rustikal",
-  description: "Du bist mit dem einfachen Leben auf dem Land vertraut.",
+  description:
+    "Deine Art ist schlicht und direkt, und du lässt dich nicht vom äußeren Schein blenden.",
 };
 export const ScharfeAugen: DistinctiveFeature = {
   name: "Scharfe Augen",
@@ -82,29 +87,29 @@ export const Treu: DistinctiveFeature = {
 };
 export const Wissbegierig: DistinctiveFeature = {
   name: "Wissbegierig",
-  description: "Du gehst Fragen und neuen Entdeckungen neugierig nach.",
+  description:
+    "Du stellst viele Fragen und nimmst scheinbar offensichtliche Antworten nicht einfach hin.",
 };
 
 // Eigene Kurzbeschreibungen; Auswahl gemäß den Bree-Fotos, GRW S. 39.
 export const Geduldig: DistinctiveFeature = {
   name: "Geduldig",
-  description: "Du lässt dir Zeit und bewahrst auch beim Warten die Ruhe.",
+  description: "Du erträgst Verzögerungen und Widrigkeiten mit Gelassenheit.",
 };
 export const Gerissen: DistinctiveFeature = {
   name: "Gerissen",
-  description:
-    "Du findest mit Einfallsreichtum einen Weg durch schwierige Situationen.",
+  description: "Du setzt deinen scharfen Verstand zu deinem Vorteil ein.",
 };
 
 // Eigene Kurzbeschreibungen, keine zusätzlichen Regelboni.
 export const Gebieterisch: DistinctiveFeature = {
   name: "Gebieterisch",
-  description:
-    "Du trittst bestimmt auf und erwartest, dass man dir Gehör schenkt.",
+  description: "Dein würdevolles Auftreten weckt Achtung bei anderen.",
 };
 export const Vorsichtig: DistinctiveFeature = {
   name: "Vorsichtig",
-  description: "Du wägest Gefahren ab, bevor du handelst.",
+  description:
+    "Du behältst deine Umgebung, deine Schritte und mögliche Gegner aufmerksam im Blick.",
 };
 export const Schön: DistinctiveFeature = {
   name: "Schön",

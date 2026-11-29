@@ -77,6 +77,14 @@ export default function EquipmentManager({
     };
   }, []);
   if (!character) return null;
+  const available = catalogs[kind].filter(
+    (item) =>
+      item.name !== "Waffenlos" &&
+      !cultureEquipmentProblem(character.sheet.culture, item),
+  );
+  const selectedName = available.some((item) => item.name === selected)
+    ? selected
+    : (available[0]?.name ?? "");
   const inventory = inventoryFor(character.sheet);
   const run = async (command: EquipmentCommand) => {
     if (locked.current || !saveEquipment) return;
@@ -158,6 +166,11 @@ export default function EquipmentManager({
                 Belohnungstexte bleiben im Bogen erhalten.
               </Alert>
             )}
+            <Alert severity="info">
+              Kettenhemd und Schild ab Lebensstandard Gewöhnlich; Kettenrüstung
+              und großer Schild ab Wohlhabend. Nicht erlaubte Gegenstände
+              bleiben ablegbar.
+            </Alert>
             {!saveEquipment && (
               <Alert severity="info">
                 Diese Anzeigevorschau speichert keine Ausrüstungsänderungen.
@@ -199,24 +212,16 @@ export default function EquipmentManager({
                 select
                 label="Neuer Gegenstand"
                 slotProps={{ select: { native: true } }}
-                value={selected}
+                value={selectedName}
                 disabled={busy || !saveEquipment}
                 onChange={(e) => setSelected(e.target.value)}
                 sx={{ flex: 1 }}
               >
-                {catalogs[kind]
-                  .filter((item) => item.name !== "Waffenlos")
-                  .map((item) => (
-                    <option
-                      key={item.name}
-                      value={item.name}
-                      disabled={Boolean(
-                        cultureEquipmentProblem(character.sheet.culture, item),
-                      )}
-                    >
-                      {item.name}
-                    </option>
-                  ))}
+                {available.map((item) => (
+                  <option key={item.name} value={item.name}>
+                    {item.name}
+                  </option>
+                ))}
               </TextField>
               <Button
                 startIcon={<AddIcon />}
@@ -224,10 +229,11 @@ export default function EquipmentManager({
                 disabled={
                   busy ||
                   !saveEquipment ||
+                  !selectedName ||
                   Boolean(
                     cultureEquipmentProblem(character.sheet.culture, {
                       type: kind,
-                      name: selected,
+                      name: selectedName,
                     }),
                   )
                 }
@@ -236,7 +242,7 @@ export default function EquipmentManager({
                     type: "add",
                     id: crypto.randomUUID(),
                     kind,
-                    name: selected,
+                    name: selectedName,
                   })
                 }
               >

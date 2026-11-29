@@ -181,3 +181,52 @@ export const AttributW6: Story = {
     await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
   },
 };
+
+export const MagischerErfolg: Story = {
+  args: {
+    roll: {
+      ...roll,
+      plan: {
+        ...roll.plan,
+        magical: true,
+        featDice: { count: 0, keep: "none" },
+        successDice: 2,
+      },
+      dice: { featDice: [], successDice: [6, 6] },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const ui = within(canvasElement);
+    await expect(ui.getByRole("status")).toHaveTextContent(
+      "Magischer Erfolg: automatisches Gelingen",
+    );
+    await expect(ui.getByRole("status")).toHaveTextContent(
+      "Außergewöhnlicher Erfolg",
+    );
+    await expect(ui.getAllByRole("listitem")).toHaveLength(2);
+    await expect(ui.queryByText(/W12:/)).not.toBeInTheDocument();
+  },
+};
+export const MagischerErfolgOhneWuerfel: Story = {
+  args: {
+    roll: {
+      ...roll,
+      plan: {
+        ...roll.plan,
+        magical: true,
+        featDice: { count: 0, keep: "none" },
+        successDice: 0,
+      },
+      dice: { featDice: [], successDice: [] },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const ui = within(canvasElement);
+    await expect(ui.getByRole("status")).toHaveTextContent(
+      "Magischer Erfolg: automatisches Gelingen",
+    );
+    await expect(ui.getByText("Keine Würfel nötig")).toBeVisible();
+    await expect(ui.queryByRole("alert")).not.toBeInTheDocument();
+    await expect(canvasElement.querySelector("canvas")).not.toBeInTheDocument();
+  },
+};

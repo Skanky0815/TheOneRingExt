@@ -45,9 +45,11 @@ export function migrateWeaponData(sheet: Sheet): Sheet {
       const reward = ALL_REWARDS.find(
         (reward) =>
           reward.equipmentTypes.includes("Weapon") &&
-          text === `${reward.name} Langspeer`,
+          [reward.name, ...(reward.aliases ?? [])].some(
+            (name) => text === `${name} Langspeer`,
+          ),
       );
-      return reward ? `${reward.name} Großbogen` : text;
+      return reward ? `${text.slice(0, -"Langspeer".length)}Großbogen` : text;
     }),
   };
 }

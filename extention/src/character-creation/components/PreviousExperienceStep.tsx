@@ -1,3 +1,10 @@
+import {
+  experienceCost,
+  experienceSpent,
+  STARTING_EXPERIENCE,
+  SKILL_RANK_LIMIT,
+  COMBAT_RANK_LIMIT,
+} from "../helper/experienceCosts";
 import { useContext } from "react";
 import { DraftContext, useDraftState } from "../drafts/context";
 import { CreationStepLayout } from "./CreationStepLayout";
@@ -6,6 +13,8 @@ import {
   useUnsavedChanges,
 } from "../../hook/useUnsavedChanges";
 import {
+  Alert,
+  Button,
   Box,
   Card,
   CardContent,
@@ -28,7 +37,7 @@ interface PreviousExperienceStepProps {
   onBack: () => void;
 }
 
-const TOTAL_POINTS = 10;
+const TOTAL_POINTS = STARTING_EXPERIENCE;
 
 export const PreviousExperienceStep = ({
   onNext,
@@ -69,22 +78,10 @@ export const PreviousExperienceStep = ({
     ),
   );
 
-  const spent = allSkills.reduce(
-    (sum, { name }) =>
-      sum + skillCost(baseValues[name] ?? 0, draftValues[name] ?? 0),
-    0,
-  );
-
-  const spentCombatCapabilities = character.sheet.combatCapabilities.reduce(
-    (sum, { name }) =>
-      sum +
-      combatCapabilityCost(
-        baseCombatCapabilities[name] ?? 0,
-        draftCombatCapabilities[name] ?? 0,
-      ),
-    0,
-  );
-  const totalSpent = spent + spentCombatCapabilities;
+  const totalSpent = experienceSpent(experienceBase, {
+    skills: draftValues,
+    combatCapabilities: draftCombatCapabilities,
+  });
   const points = TOTAL_POINTS - totalSpent;
   const draftChanged =
     allSkills.some((skill) => draftValues[skill.name] !== skill.value) ||
@@ -102,8 +99,12 @@ export const PreviousExperienceStep = ({
       return;
     }
 
-    const nextSpent = totalSpent + skillCost(current, target);
-    if (nextSpent > TOTAL_POINTS) {
+    if (!Number.isSafeInteger(target) || target > SKILL_RANK_LIMIT) return;
+    const nextSpent = experienceSpent(experienceBase, {
+      skills: { ...draftValues, [name]: target },
+      combatCapabilities: draftCombatCapabilities,
+    });
+    if (nextSpent > TOTAL_POINTS && target >= current) {
       return; // nicht genug Punkte übrig
     }
 
@@ -122,8 +123,12 @@ export const PreviousExperienceStep = ({
       return;
     }
 
-    const nextSpent = totalSpent + combatCapabilityCost(current, target);
-    if (nextSpent > TOTAL_POINTS) {
+    if (!Number.isSafeInteger(target) || target > COMBAT_RANK_LIMIT) return;
+    const nextSpent = experienceSpent(experienceBase, {
+      skills: draftValues,
+      combatCapabilities: { ...draftCombatCapabilities, [name]: target },
+    });
+    if (nextSpent > TOTAL_POINTS && target >= current) {
       return; // nicht genug Punkte übrig
     }
 
@@ -164,11 +169,43 @@ export const PreviousExperienceStep = ({
         />
       }
     >
+      {totalSpent > TOTAL_POINTS && (
+        <Alert severity="warning">
+          <Typography>
+            Diese Verteilung überschreitet das Budget oder die erlaubten
+            Erstellungsränge. Bitte Steigerungen zurücknehmen oder die
+            Verteilung zurücksetzen. Deine Kulturwahl bleibt erhalten.
+          </Typography>
+          <Button
+            color="inherit"
+            sx={{ mt: 1, maxWidth: "100%" }}
+            onClick={() => {
+              setDraftValues(
+                Object.fromEntries(
+                  allSkills.map(({ name }) => [name, baseValues[name] ?? 0]),
+                ),
+              );
+              setDraftCombatCapabilities(
+                Object.fromEntries(
+                  character.sheet.combatCapabilities.map(({ name }) => [
+                    name,
+                    baseCombatCapabilities[name] ?? 0,
+                  ]),
+                ),
+              );
+            }}
+          >
+            Erfahrungsverteilung zurücksetzen
+          </Button>
+        </Alert>
+      )}
       <Card>
         <CardHeader
           title={
             <Typography variant="h2">
-              {points} / {TOTAL_POINTS} Punkte übrig
+              {Number.isFinite(points)
+                ? `${points} / ${TOTAL_POINTS} Punkte übrig`
+                : "Ungültige Erfahrungsverteilung"}
             </Typography>
           }
         />
@@ -177,6 +214,8 @@ export const PreviousExperienceStep = ({
             Du erhältst {TOTAL_POINTS} Punkte, mit denen du deine Fertigkeiten
             und Kampffähigkeiten steigern kannst. Bereits vorhandene Werte (z.
             B. aus deiner Kultur) sind ausgegraut und bleiben erhalten.
+            Fertigkeiten können bis Rang 4, Kampffähigkeiten bis Rang 3
+            gesteigert werden.
           </Typography>
         </CardContent>
         <Divider />
@@ -243,7 +282,7 @@ export const PreviousExperienceStep = ({
                   return;
                 }
 
-                const cost = combatCapabilityCost(current, hoverValue);
+                const cost = experienceCost(current, hoverValue, "combat");
                 setCombatCapabilityTooltip(
                   `Kosten für die Steigerung von ${current} auf ${hoverValue}: ${cost} Punkte`,
                 );
@@ -271,6 +310,7 @@ export const PreviousExperienceStep = ({
                   <Tooltip title={combatCapabilityTooltip}>
                     <span>
                       <Rating
+                        max={COMBAT_RANK_LIMIT}
                         value={
                           draftCombatCapabilities[combatCapability.name] ?? 0
                         }
@@ -310,7 +350,7 @@ const SkillRow = ({ skill, value, baseValue, onChange }: SkillRowProps) => {
       return;
     }
 
-    const cost = skillCost(value, hoverValue);
+    const cost = experienceCost(value, hoverValue, "skill");
     setTooltip(
       `Kosten für die Steigerung von ${value} auf ${hoverValue}: ${cost} Punkte`,
     );
@@ -334,6 +374,7 @@ const SkillRow = ({ skill, value, baseValue, onChange }: SkillRowProps) => {
       <Tooltip title={tooltip}>
         <span>
           <Rating
+            max={SKILL_RANK_LIMIT}
             value={value}
             baseValue={baseValue}
             onChange={onChange}
@@ -344,22 +385,3 @@ const SkillRow = ({ skill, value, baseValue, onChange }: SkillRowProps) => {
     </Stack>
   );
 };
-
-// Summe 1 + 2 + ... + n (Dreieckszahl) – die kumulierten Kosten,
-// um eine Fertigkeit von 0 auf n zu steigern.
-function triangular(n: number) {
-  return (n * (n + 1)) / 2;
-}
-
-// Kosten (positiv) bzw. Erstattung (negativ), um eine Fertigkeit von
-// `from` auf `to` zu ändern.
-// 0->1 = 1, 1->2 = 2, 2->3 = 3, 3->4 = 4 ...
-function skillCost(from: number, to: number) {
-  return triangular(to) - triangular(from);
-}
-
-// Kampffähigkeiten kosten das Doppelte.
-// 0->1 = 2, 1->2 = 4, 2->3 = 6 ...
-function combatCapabilityCost(from: number, to: number) {
-  return 2 * (triangular(to) - triangular(from));
-}

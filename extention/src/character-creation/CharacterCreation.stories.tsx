@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import CharacterCreation from "./CharacterCreation";
 import { withCreation } from "../storybook/decorators";
 import {
+  spendStartingExperience,
   selectCulture,
   selectCalling,
   checkStepViewport,
@@ -98,16 +99,7 @@ const completeWithWeaponReward = (
     await expect(
       canvas.getByRole("button", { name: /^(weiter|Charakter speichern)$/ }),
     ).toBeDisabled();
-    const zeroSkill = [
-      ...culture.skills.strength,
-      ...culture.skills.heart,
-      ...culture.skills.wits,
-    ].find((s) => s.value === 0)!;
-    const row = canvas.getByText(zeroSkill.name, {
-      exact: true,
-    }).parentElement!;
-    within(row).getByRole("radio", { name: "4 Stars" }).focus();
-    await userEvent.keyboard("[Space]");
+    await spendStartingExperience(canvasElement);
     await expect(canvas.getByText("0 / 10 Punkte übrig")).toBeVisible();
     await next();
     await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
@@ -123,6 +115,9 @@ const completeWithWeaponReward = (
     );
     await next();
     await canvas.findByRole("heading", { name: "Anfangsbelohnung" });
+    await userEvent.click(
+      canvas.getByRole("radio", { name: "Zielsicherheit" }),
+    );
     const equipmentLabel = within(
       canvas
         .getByText("Ausrüstung", { exact: true })
@@ -261,6 +256,9 @@ const completeWithWeaponReward = (
         },
       }),
     );
+    await expect(
+      requests.find((request) => request.method === "post")?.data,
+    ).toMatchObject({ dataVersion: 1 });
     // Portrait data must remain in IndexedDB, not in a size-limited SDK broadcast.
     await expect(
       obr.broadcast.sendMessage.mock.calls.some(([channel]) =>
@@ -410,6 +408,9 @@ export const ExperienceBudgetOnReturn: Story = {
     await next();
     await canvas.findByRole("heading", { name: "Anfangsbelohnung" });
     await userEvent.click(
+      canvas.getByRole("radio", { name: "Zielsicherheit" }),
+    );
+    await userEvent.click(
       canvas.getByRole("button", { name: "Scharf (Weapon)" }),
     );
     await userEvent.click(
@@ -469,10 +470,7 @@ export const CultureCallingSelectionsOnReturn: Story = {
     const skill = Object.values(culture.skills)
       .flat()
       .find((skill) => skill.value === 0)!;
-    within(canvas.getByText(skill.name, { exact: true }).parentElement!)
-      .getByRole("radio", { name: "4 Stars" })
-      .focus();
-    await userEvent.keyboard("[Space]");
+    await spendStartingExperience(canvasElement);
     await navigate("weiter");
     await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
     await navigate("abbrechen");
@@ -534,7 +532,7 @@ export const CultureCallingSelectionsOnReturn: Story = {
     await expect(
       within(
         canvas.getByText(skill.name, { exact: true }).parentElement!,
-      ).getByRole("radio", { name: "4 Stars" }),
+      ).getByRole("radio", { name: "3 Stars" }),
     ).toBeChecked();
   },
 };

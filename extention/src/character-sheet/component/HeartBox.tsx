@@ -1,3 +1,4 @@
+import { getSheetAttributeTargetNumber } from "../helper/attributeCheck";
 import useCharacterSheet from "../hook/useCharacterSheet.ts";
 import Attribute from "./Attribute.tsx";
 
@@ -10,6 +11,7 @@ export default function HeartBox() {
 
   return (
     <Attribute
+      targetNumber={getSheetAttributeTargetNumber(character?.sheet, "heart")}
       title="mut"
       value={character?.sheet.heart || 0}
       derivedValue={character?.sheet.hope || 0}

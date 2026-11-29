@@ -1,5 +1,5 @@
 import type { Attribute, Culture } from "../../assets/Cultuers";
-import type { Calling } from "../../assets/Callings";
+import { callingFeatureName, type Calling } from "../../assets/Callings";
 import type {
   Sheet,
   CombatCapability,
@@ -40,6 +40,7 @@ export function applyCreationSources(
   calling: Calling | null,
   callingFavorites: string[],
   culturalFavorite?: string,
+  callingSpecialization?: string,
 ): Sheet {
   const skills = { ...sheet.skills };
   for (const category of ["strength", "heart", "wits"] as const) {
@@ -65,7 +66,9 @@ export function applyCreationSources(
     features: [
       ...new Set([
         ...culturalFeatures,
-        ...(calling ? [calling.distinctiveFeature.name] : []),
+        ...(calling
+          ? [callingFeatureName(calling, callingSpecialization)]
+          : []),
       ]),
     ],
   };

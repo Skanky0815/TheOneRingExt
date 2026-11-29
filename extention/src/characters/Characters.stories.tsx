@@ -440,3 +440,17 @@ export const InvalidPortraitBackup: Story = {
     expect(requests.some((request) => request.method === "import")).toBe(false);
   },
 };
+
+export const UnversionierterCharakter: Story = {
+  beforeEach: () => resetStore([{ ...character, dataVersion: undefined }]),
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByText(/Unversionierter Charakter:/),
+    ).toBeVisible();
+    await expect(
+      within(canvasElement).getByRole("button", {
+        name: `Held ${character.name} auswählen`,
+      }),
+    ).toBeEnabled();
+  },
+};

@@ -122,3 +122,28 @@ describe("Anfangsbelohnung", () => {
     ).toBe(0);
   });
 });
+
+it("zieht die Belastungsbelohnung vom Gegenstand ab und halbiert Zwergenrüstung anschließend aufgerundet", async () => {
+  const { equipmentLoad } =
+    await import("../../character-sheet/helper/currentStats");
+  const sheet = {
+    ...base,
+    culture: "Zwerge aus Durins Volk",
+    weapons: [],
+    shield: null,
+    helm: null,
+    armor: ALL_ARMORS[0],
+  };
+  const light = applyInitialReward(sheet, {
+    reward: reward("load"),
+    equipment: ALL_ARMORS[0],
+  });
+  expect(light.armor?.load).toBe(1);
+  expect(equipmentLoad(light)).toBe(1);
+  const shield = applyInitialReward(
+    { ...sheet, armor: null, shield: ALL_SHIELDS[0] },
+    { reward: reward("load"), equipment: ALL_SHIELDS[0] },
+  );
+  expect(shield.shield?.load).toBe(0);
+  expect(equipmentLoad(shield)).toBe(0);
+});

@@ -405,7 +405,7 @@ export const NoMatchingItem: Story = {
       within(canvasElement).getByRole("button", { name: "Athletik" }),
     );
     const item = body.getByRole("checkbox", {
-      name: "Passenden Gegenstand verwenden (+1W6)",
+      name: "Passenden Gegenstand verwenden (+1W6, außerhalb des Kampfes)",
     });
     await expect(item).toBeDisabled();
     await expect(item).not.toBeChecked();

@@ -10,6 +10,7 @@ export type RewardType =
 
 export type Reward = {
   name: string;
+  aliases?: readonly string[];
   description: string;
   effect: string;
   equipmentTypes: EquipmentType[];
@@ -19,8 +20,9 @@ export type Reward = {
 export const ALL_REWARDS: Reward[] = [
   {
     name: "Gut sitzend",
+    aliases: ["Gutsitzend"],
     description:
-      "Ein geschickter Schmied hat dafür gesorgt, dass es noch schwieriger geworden ist, diesen Schutz zu mit einem Durchbohrenden Treffer zu durchdringen.",
+      "Ein geschickter Schmied hat dafür gesorgt, dass es noch schwieriger geworden ist, diesen Schutz mit einem Durchbohrenden Treffer zu durchdringen.",
     effect:
       "Wenn du einen Wurf auf SCHUTZ ablegst, während du einen Gut sitzenden Panzer oder Helm trägst, addierst du +2 auf das Ergebnis.",
     equipmentTypes: ["Armor", "Helm"],
@@ -30,16 +32,17 @@ export const ALL_REWARDS: Reward[] = [
     name: "Meisterlich gearbeitet",
     description:
       "Ein geschickter Handwerker hat diesen Ausrüstungsgegenstand leichter und weniger sperrig gemacht als seine geringeren Gegenstücke.",
-    effect: "Verringert die Belastung des ausgewählten gegenstands um 2",
+    effect:
+      "Verringert die Belastung des ausgewählten Gegenstands um 2 (mindestens 0)",
     equipmentTypes: ["Armor", "Helm", "Shield"],
     type: "load",
   },
   {
     name: "Scharf",
     description:
-      "Diese Waffe ist besser geschärft oder ausbalanciert und wird eher einem Durchbohrenden Treffer erzielen, wenn se ihr Ziel trifft.",
+      "Diese Waffe ist besser geschärft oder ausbalanciert und wird eher einen Durchbohrenden Treffer erzielen, wenn sie ihr Ziel trifft.",
     effect:
-      "Angriffswürfe, die mit einer Scharfen Waffe durchgeführt werden, erzielen einen Durchbohrenden Treffer auch bei einem Ergebnis von 9 auf dem Heldenwürfel",
+      "Angriffswürfe, die mit einer Scharfen Waffe durchgeführt werden, erzielen einen Durchbohrenden Treffer bei 9 oder mehr auf dem Heldenwürfel",
     equipmentTypes: ["Weapon"],
     type: "pierce",
   },
@@ -53,8 +56,8 @@ export const ALL_REWARDS: Reward[] = [
   },
   {
     name: "Tödlich",
-    description:
-      "Eine Tödliche Waffe ist besonders hard und stabil und lässt sich nicht so leicht von einem Panzer aufhalten.",
+    aliases: ["Durchbohrend"],
+    description: "Diese Waffe durchdringt Schutz besonders wirkungsvoll.",
     effect:
       "Füge dem Verletzungswert der ausgewählten Waffe 2 hinzu. Eine Waffe, die ein- oder zweihändig geführt werden kann, erhält den Bonus auf beide Verletzungen.",
     equipmentTypes: ["Weapon"],

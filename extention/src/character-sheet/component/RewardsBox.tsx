@@ -29,7 +29,11 @@ export default function RewardsBox() {
             belohnungen
           </Typography>
         </Box>
-        <ValueInput label="tapferkeit" value={1} />
+        <ValueInput
+          label="tapferkeit"
+          value={character?.sheet.valour ?? 1}
+          disabled
+        />
       </Stack>
 
       {character?.sheet.rewards?.map((reward, index) => (

@@ -1,3 +1,6 @@
+import { ALL_REWARDS } from "../../assets/Rewards";
+import { ALL_WEAPONS } from "../../assets/WarGear";
+import { Callings } from "../../assets/Callings";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDraftSession, draftKey, parseDraft } from "./storage";
 import { Cultures } from "../../assets/Cultuers";
@@ -92,4 +95,59 @@ describe("lokale Charakterentwürfe", () => {
     session.retry();
     expect(localStorage.getItem(key)).toBeNull();
   });
+});
+
+it("erhält die gewählte Feindart nach Neuladen und weist ungültige Werte zurück", () => {
+  const session = createDraftSession(localStorage, key, null);
+  session.set(
+    "selectedCalling",
+    Callings.find((item) => item.name === "Streiter"),
+  );
+  session.set("calling:Streiter:specialization", "Orks");
+  session.set("callingSpecialization", "Orks");
+  const raw = localStorage.getItem(key)!;
+  const restored = createDraftSession(localStorage, key, parseDraft(raw));
+  expect(restored.get("callingSpecialization")).toBe("Orks");
+  expect(restored.get("calling:Streiter:specialization")).toBe("Orks");
+  for (const field of [
+    "calling:Streiter:specialization",
+    "callingSpecialization",
+  ]) {
+    for (const value of ["Drachen", 1]) {
+      const invalid = JSON.parse(raw);
+      invalid.fields[field] = value;
+      expect(() => parseDraft(JSON.stringify(invalid))).toThrow();
+    }
+  }
+});
+
+it("erhält vollständige und teilweise Vorteilswahlen und migriert alte Belohnungsnamen", () => {
+  const session = createDraftSession(localStorage, key, null);
+  session.set("virtueMode", "mastery");
+  session.set("virtueSkills", ["Wissen"]);
+  session.set("selectedVirtue", null);
+  expect(parseDraft(localStorage.getItem(key)!).fields.virtueSkills).toEqual([
+    "Wissen",
+  ]);
+  session.set("virtueSkills", ["Wissen", "Heilen"]);
+  session.set("selectedVirtue", {
+    id: "mastery",
+    skills: ["Wissen", "Heilen"],
+  });
+  expect(parseDraft(localStorage.getItem(key)!).fields.selectedVirtue).toEqual({
+    id: "mastery",
+    skills: ["Wissen", "Heilen"],
+  });
+  const reward = ALL_REWARDS.find((reward) => reward.type === "injury_score")!;
+  session.set("selectedReward", {
+    reward: { ...reward, name: "Durchbohrend" },
+    equipment: ALL_WEAPONS.find((weapon) => weapon.name === "Schwert"),
+  });
+  session.set("rewardName", "Durchbohrend");
+  const restored = parseDraft(localStorage.getItem(key)!);
+  expect(restored.fields.rewardName).toBe("Tödlich");
+  expect(
+    (restored.fields.selectedReward as { reward: { name: string } }).reward
+      .name,
+  ).toBe("Tödlich");
 });

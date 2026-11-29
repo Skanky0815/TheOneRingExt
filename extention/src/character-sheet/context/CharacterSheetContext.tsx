@@ -27,6 +27,9 @@ import type {
 } from "../../assets/Skills.ts";
 
 export type Sheet = {
+  initialVirtue?: import("../../assets/Virtues").InitialVirtue | null;
+  wisdom?: number;
+  valour?: number;
   inventory?: import("../equipment/inventory").Inventory;
   currentStats: CurrentStats;
   treasure: number;
@@ -86,6 +89,7 @@ export type Skill = {
 };
 
 export type Character = {
+  dataVersion?: number;
   portrait?: Portrait | null;
   id: string;
   roomId: string | null;
@@ -170,7 +174,7 @@ export function CharacterSheetProvider({ children, rollDice = nativeDiceProvider
     if (pendingRolls.current.size > 0) throw new Error("Es läuft bereits eine Probe. Bitte deren Ergebnis abwarten.");
     const controller = new AbortController();
     pendingRolls.current.add(controller);
-    let charged = false;
+    let charged: 0 | 1 | 2 = 0;
     let sent = false;
     try {
       if (!OBR.isReady) throw new RollStartError("Owlbear Rodeo ist noch nicht bereit.");
@@ -185,11 +189,11 @@ export function CharacterSheetProvider({ children, rollDice = nativeDiceProvider
       if (plan.successDice > MAX_SUCCESS_DICE) throw new RollStartError(`Die Würfelanzeige unterstützt bis zu ${MAX_SUCCESS_DICE} Erfolgswürfel pro Probe.`);
       if (controller.signal.aborted) throw new DOMException("Wurf abgebrochen.", "AbortError");
       if (plan.hopeCost) {
-        const updated = await changeHope(latest.id, -1);
-        charged = true;
+        const updated = await changeHope(latest.id, plan.hopeCost === 2 ? -2 : -1);
+        charged = plan.hopeCost;
         // Die Transaktion liefert den aktuellen Stand; für diese Probe gilt Hoffnung VOR den Kosten.
         const beforeCost = { ...updated, sheet: { ...updated.sheet, currentStats: {
-          ...updated.sheet.currentStats, hope: updated.sheet.currentStats.hope + 1,
+          ...updated.sheet.currentStats, hope: updated.sheet.currentStats.hope + charged,
         } } };
         const updatedSkill = findSkill(beforeCost);
         if (!updatedSkill) throw new RollStartError("Fertigkeit nicht gefunden.");
@@ -208,6 +212,7 @@ export function CharacterSheetProvider({ children, rollDice = nativeDiceProvider
       const outcome = evaluateRoll(plan, dice);
       if (showResults) {
         presentRoll({ ...metadata, version: 1, provider: "native", dice, plan: {
+          ...(plan.magical ? { magical: true } : {}),
           featDice: { ...plan.featDice }, successDice: plan.successDice, targetNumber: plan.targetNumber, conditions: { ...plan.conditions },
         } });
         void OBR.notification.show(describeRoll(label, outcome), outcome.successful ? "SUCCESS" : "ERROR");
@@ -215,10 +220,10 @@ export function CharacterSheetProvider({ children, rollDice = nativeDiceProvider
     } catch (error) {
       if (charged && character) {
         if (!sent || error instanceof RollStartError) {
-          try { await changeHope(character.id, 1); }
+          try { await changeHope(character.id, charged); }
           catch { throw new Error("Wurfstart fehlgeschlagen. Die Hoffnung konnte nicht zurückgebucht werden; bitte den Wert im Bogen prüfen."); }
         } else {
-          throw new Error(`${error instanceof Error ? error.message : "Der Wurf ist fehlgeschlagen."} Der Hoffnungspunkt bleibt verbraucht, da der Wurf bereits gestartet sein kann. Vor einem neuen Wurf bitte das Ergebnis prüfen.`, { cause: error });
+          throw new Error(`${error instanceof Error ? error.message : "Der Wurf ist fehlgeschlagen."} ${charged === 2 ? "Die beiden Hoffnungspunkte bleiben verbraucht" : "Der Hoffnungspunkt bleibt verbraucht"}, da der Wurf bereits gestartet sein kann. Vor einem neuen Wurf bitte das Ergebnis prüfen.`, { cause: error });
         }
       }
       throw error;

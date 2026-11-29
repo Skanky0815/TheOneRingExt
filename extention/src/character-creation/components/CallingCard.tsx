@@ -1,6 +1,15 @@
 import { useDraftState } from "../drafts/context";
 import { CreationDetails, DetailSection } from "./CreationDetails";
-import { Chip, Stack, Typography } from "@mui/material";
+import {
+  Chip,
+  Stack,
+  Typography,
+  FormControl,
+  FormLabel,
+  RadioGroup,
+  FormControlLabel,
+  Radio,
+} from "@mui/material";
 import type { Calling } from "../../assets/Callings.ts";
 
 interface CallingCardProps {
@@ -9,12 +18,18 @@ interface CallingCardProps {
   calling: Calling;
   selected: boolean;
   initialFavorites?: string[];
-  onSelect: (calling: Calling, selectedFavoriteSkill: string[]) => void;
+  initialSpecialization?: string;
+  onSelect: (
+    calling: Calling,
+    selectedFavoriteSkill: string[],
+    specialization?: string,
+  ) => void;
 }
 
 export const CallingCard = ({
   calling,
   initialFavorites = [],
+  initialSpecialization,
   onSelect,
   open,
   onCancel,
@@ -23,6 +38,13 @@ export const CallingCard = ({
     string[]
   >(`calling:${calling.name}:favorites`, initialFavorites);
 
+  const [specialization, setSpecialization] = useDraftState<string | undefined>(
+    `calling:${calling.name}:specialization`,
+    initialSpecialization,
+  );
+  const featureComplete =
+    !calling.distinctiveFeatureOptions ||
+    calling.distinctiveFeatureOptions.includes(specialization ?? "");
   const handleFavoriteSkillSelection = (feature: string) => {
     setSelectedFavoriteSkill((prev) => {
       if (prev.includes(feature)) {
@@ -37,8 +59,9 @@ export const CallingCard = ({
     });
   };
 
-  const isComplete =
+  const favoritesComplete =
     selectedFavoriteSkill.length === calling.favoriteSkills.limit;
+  const isComplete = favoritesComplete && featureComplete;
 
   return (
     <CreationDetails
@@ -46,12 +69,18 @@ export const CallingCard = ({
       open={open}
       onCancel={onCancel}
       complete={isComplete}
-      onConfirm={() => onSelect(calling, selectedFavoriteSkill)}
+      onConfirm={() =>
+        onSelect(
+          calling,
+          selectedFavoriteSkill,
+          ...(calling.distinctiveFeatureOptions ? [specialization] : []),
+        )
+      }
     >
       <DetailSection
         title="Bevorzugte Fähigkeiten"
         required={true}
-        complete={isComplete}
+        complete={favoritesComplete}
         initiallyOpen={true}
       >
         <>
@@ -82,10 +111,29 @@ export const CallingCard = ({
       </DetailSection>
       <DetailSection
         title="Zusätzliches Einzigartiges Merkmal"
-        required={false}
+        required={Boolean(calling.distinctiveFeatureOptions)}
+        complete={featureComplete}
         initiallyOpen={false}
       >
         <Stack spacing={1} sx={{ marginTop: 1 }}>
+          {calling.distinctiveFeatureOptions && (
+            <FormControl>
+              <FormLabel>Feindart für Feindwissen</FormLabel>
+              <RadioGroup
+                value={specialization ?? ""}
+                onChange={(event) => setSpecialization(event.target.value)}
+              >
+                {calling.distinctiveFeatureOptions.map((name) => (
+                  <FormControlLabel
+                    key={name}
+                    value={name}
+                    control={<Radio />}
+                    label={name}
+                  />
+                ))}
+              </RadioGroup>
+            </FormControl>
+          )}
           <Typography variant="h4">
             {calling.distinctiveFeature.name}
           </Typography>

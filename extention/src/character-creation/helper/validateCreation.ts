@@ -1,3 +1,5 @@
+import { isInitialVirtue } from "../../assets/Virtues";
+import { experienceSpent, STARTING_EXPERIENCE } from "./experienceCosts";
 import { cultureEquipmentProblem } from "../../assets/cultureEquipment";
 import type { Culture } from "../../assets/Cultuers";
 import type { Calling } from "../../assets/Callings";
@@ -12,6 +14,7 @@ export function creationProblems(
     cultureChoices: CultureChoices | null;
     calling: Calling | null;
     callingFavorites: string[];
+    callingSpecialization?: string;
     hasPatron: boolean;
     base: {
       skills: Record<string, number>;
@@ -59,6 +62,10 @@ export function creationProblems(
     problems.push("Bitte die Kulturwahl vervollständigen.");
   if (
     !calling ||
+    (calling.distinctiveFeatureOptions &&
+      !calling.distinctiveFeatureOptions.includes(
+        selection.callingSpecialization ?? "",
+      )) ||
     callingFavorites.length !== calling.favoriteSkills.limit ||
     new Set(callingFavorites).size !== calling.favoriteSkills.limit ||
     callingFavorites.some(
@@ -70,40 +77,33 @@ export function creationProblems(
     culture &&
     [
       ...character.sheet.weapons,
+      ...(character.sheet.armor ? [character.sheet.armor] : []),
       ...(character.sheet.shield ? [character.sheet.shield] : []),
     ].some((gear) => cultureEquipmentProblem(culture, gear))
   )
     problems.push(
-      "Die Ausrüstung ist für diese Kultur nicht erlaubt. Bitte unzulässige Waffen oder Schilde abwählen.",
+      "Die Ausrüstung ist für diese Kultur oder ihren Lebensstandard nicht erlaubt. Bitte unzulässige Gegenstände abwählen.",
     );
-  const triangle = (value: number) => (value * (value + 1)) / 2;
-  const entries = [
-    ...Object.values(character.sheet.skills)
-      .flat()
-      .map((skill) => ({
-        ...skill,
-        base: base.skills[skill.name] ?? 0,
-        factor: 1,
-      })),
-    ...character.sheet.combatCapabilities.map((skill) => ({
-      ...skill,
-      base: base.combatCapabilities[skill.name] ?? 0,
-      factor: 2,
-    })),
-  ];
   if (
-    entries.some(
-      (entry) => !Number.isSafeInteger(entry.value) || entry.value < entry.base,
-    ) ||
-    entries.reduce(
-      (sum, entry) =>
-        sum + entry.factor * (triangle(entry.value) - triangle(entry.base)),
-      0,
-    ) !== 10
+    experienceSpent(base, {
+      skills: Object.fromEntries(
+        Object.values(character.sheet.skills)
+          .flat()
+          .map(({ name, value }) => [name, value]),
+      ),
+      combatCapabilities: Object.fromEntries(
+        character.sheet.combatCapabilities.map(({ name, value }) => [
+          name,
+          value,
+        ]),
+      ),
+    }) !== STARTING_EXPERIENCE
   )
     problems.push(
-      "Bitte genau 10 Erfahrungspunkte verteilen; kulturelle Startwerte dürfen nicht unterschritten werden.",
+      "Bitte genau 10 Erfahrungspunkte verteilen; Fertigkeiten dürfen höchstens Rang 4 und Kampffähigkeiten höchstens Rang 3 erreichen; kulturelle Startwerte dürfen nicht unterschritten werden.",
     );
+  if (!isInitialVirtue(character.sheet.initialVirtue))
+    problems.push("Bitte einen gültigen Anfangsvorteil wählen.");
   if (character.sheet.rewards.length !== 1)
     problems.push(
       "Bitte eine gültige Anfangsbelohnung für deine Ausrüstung wählen.",

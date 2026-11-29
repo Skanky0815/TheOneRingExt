@@ -1,3 +1,4 @@
+import { getSheetAttributeTargetNumber } from "../helper/attributeCheck";
 import useCharacterSheet from "../hook/useCharacterSheet.ts";
 import Attribute from "./Attribute.tsx";
 
@@ -10,6 +11,7 @@ export default function StrengthBox() {
 
   return (
     <Attribute
+      targetNumber={getSheetAttributeTargetNumber(character?.sheet, "strength")}
       title="kraft"
       value={character?.sheet.strength || 0}
       derivedValue={character?.sheet.endurance || 0}

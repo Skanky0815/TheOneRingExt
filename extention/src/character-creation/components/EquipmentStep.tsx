@@ -105,6 +105,7 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
   const restrictions = equipmentRestrictions(cultureName);
   const invalidEquipment = [
     ...character.sheet.weapons,
+    ...(character.sheet.armor ? [character.sheet.armor] : []),
     ...(character.sheet.shield ? [character.sheet.shield] : []),
   ].some((gear) => cultureEquipmentProblem(cultureName, gear));
 
@@ -152,9 +153,15 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
         )}
         {invalidEquipment && (
           <Alert severity="warning">
-            Bitte die für diese Kultur nicht erlaubte Ausrüstung abwählen.
+            Bitte die für Kultur oder Lebensstandard nicht erlaubte Ausrüstung
+            abwählen.
           </Alert>
         )}
+        <Alert severity="info">
+          Lebensstandard: {selectedCulture?.standardOfLiving ?? "–"}. Kettenhemd
+          und Schild ab Gewöhnlich; Kettenrüstung und großer Schild ab
+          Wohlhabend.
+        </Alert>
         <DetailSections>
           <DetailSection title="Waffen" initiallyOpen>
             <Stack spacing={2}>
@@ -203,6 +210,13 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
               </Stack>
               <CreationCardGrid maxColumns={2}>
                 {weapons
+                  .filter(
+                    (weapon) =>
+                      !cultureEquipmentProblem(cultureName, weapon) ||
+                      character.sheet.weapons.some(
+                        (entry) => entry.name === weapon.name,
+                      ),
+                  )
                   .filter((weapon) =>
                     combatCapabilityFilter.includes(weapon.combatCapability),
                   )
@@ -279,7 +293,11 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
           <DetailSection title="Rüstung">
             <Stack spacing={2}>
               <CreationCardGrid maxColumns={2}>
-                {ALL_ARMORS.map((armor, index) => (
+                {ALL_ARMORS.filter(
+                  (armor) =>
+                    !cultureEquipmentProblem(cultureName, armor) ||
+                    character.sheet.armor?.name === armor.name,
+                ).map((armor, index) => (
                   <Card
                     key={`${index}-armor-card`}
                     sx={{
@@ -376,7 +394,11 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
           <DetailSection title="Schilde">
             <Stack spacing={2}>
               <CreationCardGrid maxColumns={2}>
-                {ALL_SHIELDS.map((shield, index) => (
+                {ALL_SHIELDS.filter(
+                  (shield) =>
+                    !cultureEquipmentProblem(cultureName, shield) ||
+                    character.sheet.shield?.name === shield.name,
+                ).map((shield, index) => (
                   <Card
                     key={`${index}-shild-card`}
                     sx={{

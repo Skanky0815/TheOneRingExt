@@ -1,3 +1,4 @@
+import { characterVersionNotice } from "../storage/characterVersion";
 import { useAutoDismiss } from "../hook/useAutoDismiss";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { PortraitEditor } from "../portraits/PortraitEditor";
@@ -311,6 +312,11 @@ function CharactersContent() {
               }
             />
             <CardContent>
+              {characterVersionNotice(character.dataVersion) && (
+                <Alert severity="warning" sx={{ mb: 1 }}>
+                  {characterVersionNotice(character.dataVersion)}
+                </Alert>
+              )}
               <Stack
                 direction="row"
                 spacing={{ xs: 1, sm: 5 }}

@@ -191,3 +191,8 @@ describe("TOR-Regelauswertung", () => {
     ).toThrow();
   });
 });
+
+it("benennt einen Erfolg mit einem Zeichen gemäß deutschem GRW als Guten Erfolg", () => {
+  const result = evaluateRoll(plan, { featDice: [10], successDice: [6, 4] });
+  expect(describeRoll("Athletik", result)).toContain("Guter Erfolg");
+});

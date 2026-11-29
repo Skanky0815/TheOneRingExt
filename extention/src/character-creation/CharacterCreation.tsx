@@ -1,3 +1,4 @@
+import { virtueName } from "../assets/Virtues";
 import { DraftStatus } from "./drafts/CreationDraftProvider";
 import { useDraftState } from "./drafts/context";
 import { confirmDiscardChanges } from "../hook/useUnsavedChanges";
@@ -243,6 +244,15 @@ export default function CharacterCreation({
                     sx={{ display: "block", overflowWrap: "anywhere" }}
                   >
                     {character.sheet.rewards.join(", ")}
+                  </Typography>
+                )}
+                {character.sheet.initialVirtue && (
+                  <Typography
+                    variant="h4"
+                    component="span"
+                    sx={{ display: "block", overflowWrap: "anywhere" }}
+                  >
+                    {virtueName(character.sheet.initialVirtue)}
                   </Typography>
                 )}
               </StepLabel>

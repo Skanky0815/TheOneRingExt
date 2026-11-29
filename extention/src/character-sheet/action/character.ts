@@ -24,7 +24,7 @@ export async function updateCurrentStats(id: string, patch: Partial<CurrentStats
   notifyCharacterChange(playerId); return updated;
 }
 
-export async function changeHope(id: string, delta: -1 | 1) {
+export async function changeHope(id: string, delta: -2 | -1 | 1 | 2) {
   const { playerId } = getPlayerScope();
   const updated = await store.changeHope(playerId, id, delta);
   notifyCharacterChange(playerId); return updated;

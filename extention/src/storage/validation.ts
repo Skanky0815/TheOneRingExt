@@ -1,4 +1,9 @@
 import {
+  CHARACTER_DATA_VERSION,
+  characterVersionNotice,
+} from "./characterVersion";
+import { isInitialVirtue } from "../assets/Virtues";
+import {
   projectInventory,
   weaponHands,
   type Inventory,
@@ -193,6 +198,16 @@ function inventory(value: unknown): Inventory {
 /** Strukturprüfung, keine Prüfung von Spielregeln oder Erstellungsbudgets. */
 export function validateCharacter(value: unknown): Character {
   const character = object(value, "Charakter");
+  if (
+    character.dataVersion !== undefined &&
+    character.dataVersion !== CHARACTER_DATA_VERSION
+  )
+    throw new Error(
+      typeof character.dataVersion === "number" &&
+        Number.isSafeInteger(character.dataVersion)
+        ? characterVersionNotice(character.dataVersion)!
+        : "Ungültiger Charakter-Datenstand (dataVersion).",
+    );
   const id = text(character.id, "id");
   const name = text(character.name, "name");
   if (!id.trim() || !name.trim())
@@ -219,7 +234,29 @@ export function validateCharacter(value: unknown): Character {
     return invalid(
       "currentStats.shadowScars dürfen den Gesamt-Schatten nicht überschreiten",
     );
+  if (
+    s.initialVirtue !== undefined &&
+    s.initialVirtue !== null &&
+    !isInitialVirtue(s.initialVirtue)
+  )
+    invalid("initialVirtue");
+  for (const key of ["wisdom", "valour"] as const) {
+    if (s[key] !== undefined && (number(s[key], key) < 1 || Number(s[key]) > 6))
+      invalid(key);
+  }
   const sheet: Sheet = {
+    ...(s.initialVirtue === undefined
+      ? {}
+      : {
+          initialVirtue:
+            s.initialVirtue === null
+              ? null
+              : structuredClone(
+                  s.initialVirtue as import("../assets/Virtues").InitialVirtue,
+                ),
+        }),
+    ...(s.wisdom === undefined ? {} : { wisdom: Number(s.wisdom) }),
+    ...(s.valour === undefined ? {} : { valour: Number(s.valour) }),
     currentStats: {
       endurance: currentEndurance,
       hope: currentHope,
@@ -299,6 +336,9 @@ export function validateCharacter(value: unknown): Character {
     id,
     name,
     roomId,
+    ...(character.dataVersion === undefined
+      ? {}
+      : { dataVersion: CHARACTER_DATA_VERSION }),
     ...(portrait ? { portrait } : {}),
     sheet:
       s.inventory === undefined

@@ -53,8 +53,8 @@ früher falsch vergebene Boni lassen sich daraus nicht rekonstruieren.
 
 Die Korrektur ist idempotent und wird beim nächsten Schreiben mitgespeichert.
 Da sie die bestehende Struktur unverändert lässt, bleiben IndexedDB-Schema v1
-erhalten. Das aktuelle Sicherungsformat ist wegen des Inventars inzwischen v4;
-Sicherungen v1, v2 und v3 werden weiterhin angenommen.
+erhalten. Das aktuelle Sicherungsformat ist einschließlich Charakter-Datenstand inzwischen v6;
+Sicherungen v1, v2, v3 und v4 werden weiterhin angenommen.
 
 ## Eigenständiger Charaktereditor (#24)
 
@@ -175,13 +175,19 @@ belegt. Die öffentliche englische
 [Leseprobe, dritte Druckauflage](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/370267-sample.pdf)
 belegt das Inhaltsverzeichnis, enthält aber nicht die benötigten Detailtabellen.
 
-Die sechs Gönner in `src/assets/Patrons.ts` samt Boni und knappen Sonderwirkungen
-sind **vorläufig vom Nutzer zur Umsetzung freigegeben**; er will sie später am
-eigenen GRW im Detail prüfen. Balins Regel ist auch auf der
-[offiziellen Detailseite](https://www.freeleagueunbound.com/the-one-ring/patrons/balin-son-of-fundin/)
-öffentlich einsehbar. Nicht alle übrigen offiziellen Detailseiten waren zugänglich.
-Die deutsche Bezeichnung wird hier zur Anzeige verwendet; der genaue Wortlaut der
-verwendeten deutschen Auflage bleibt offen.
+Die sechs Gönner in `src/assets/Patrons.ts` sind jetzt anhand der bereitgestellten
+deutschen GRW-Tabelle abgeglichen. Boni, bevorzugte Berufungen, Ziele und
+Sonderbedingungen stehen als eigene Kurzfassungen in den Auswahlkarten.
+Balin kostet genau einen Gefährtenpunkt und betrifft einen Angriffswurf.
+Círdan und Gilraen bieten außerdem ein Gerücht über die Unternehmung
+„Einen Gönner treffen“. Bilbos zusätzlicher Punkt setzt den Besuch bei Bilbo
+voraus; Tom und Goldbeere können nur in Toms Land durch Ausgabe aller
+Gefährtenpunkte um Eingreifen gebeten werden. Bevorzugte Berufungen dienen als
+Orientierung und schränken die Gönnerwahl nicht ein.
+Die Gruppenregeln sind damit noch nicht vollständig abgeglichen: Zuflucht,
+Gefährtenwert und wichtige Gefährten benötigen die Folgeseiten (Gefährtenwert
+laut Foto ab S. 54). Gemeinsame Ressourcen und die Unternehmung selbst werden
+noch nicht automatisch verwaltet.
 
 Die Gönnerauswahl verwendet responsive Karten mit Illustrationen, eigenen
 Hintergrundtexten und getrennten Regelhinweisen. Bilder und Texte stehen zentral
@@ -248,12 +254,10 @@ geprüft. Doppelklicks erzeugen keinen zweiten Helden; Schreibfehler bleiben sic
 und können erneut versucht werden. Nach erfolgreichem Schreiben wird selbst bei
 einem Fehler beim Schließen des Popovers keine zweite Kopie angelegt.
 
-**Offen in #7:** allgemeine Vorteile einschließlich deutscher Namen und Effekte.
-Der Nutzer prüft sie noch am GRW. Solange dieser Abgleich fehlt, wird kein
-unbestätigter Vorteilsbonus automatisch angewandt. Die Erstellung ist daher in
-diesem Punkt weiterhin unvollständig und speichert derzeit noch ohne Vorteil.
-#7 ist mit diesem Zwischenstand nicht abgeschlossen. Das Speicher-/JSON-Schema
-bleibt unverändert; nur bereits vorhandene Charakterfelder werden geschrieben.
+Die allgemeinen Anfangsvorteile sind anhand der bereitgestellten GRW-Fotos
+umgesetzt und vor dem Speichern Pflicht. Die Regelauswahl und ihre noch offenen
+Abläufe sind im Abschnitt „Anfangsvorteile und Belohnungen“ dokumentiert. Weitere
+Fundstellen und automatische Kulturgaben bleiben Teil des Regelabgleichs in #7.
 
 ## Speicherung und Sicherungen
 
@@ -267,8 +271,8 @@ In der Heldenübersicht lassen sich JSON-Sicherungen exportieren und importieren
 Importe werden vollständig strukturell geprüft und mit neuen IDs ohne Raumzuordnung
 als Kopien gespeichert. Die Prüfung ersetzt keine Prüfung der Spielregeln.
 Bestehende Helden bleiben erhalten. Sicherungen haben die Kennung
-`the-one-ring.characters` und Formatversion `4`; unbekannte Versionen werden
-abgelehnt. Versionen `1`, `2` und `3` werden weiterhin eingelesen. In Version `1`
+`the-one-ring.characters` und Formatversion `5`; unbekannte Versionen werden
+abgelehnt. Versionen `1`, `2`, `3` und `4` werden weiterhin eingelesen. In Version `1`
 werden ohne aktuelle Werte Ausdauer und Hoffnung auf das Maximum gesetzt, die übrigen Werte auf 0 bzw.
 nicht verwundet und einen leeren Verletzungstext. Es gibt keine automatische Übernahme bisheriger Serverdaten.
 
@@ -354,22 +358,65 @@ Weitere Quellen für die eigenen Einführungstexte:
   für den Abenteuerhintergrund. Die Kulturzuordnung „Zwerge aus Nogrod und
   Belegost“ wurde vom Nutzer am eigenen Buch bestätigt; Regelwerte bleiben offen.
 
-## Vorbereitete Berufungen
+## Berufungen
 
-Zusätzlich zu Befehlshaber und Bote zeigt die Erstellung Vorschaukarten für
-Streiter (Champion, S. 44), Gelehrter (Scholar, S. 45), Schatzsucher
-(Treasure Hunter, S. 45) und Hüter (Warden, S. 46). Die eigenen Einführungstexte
-mit Fragen für die Charakteridee liegen in `src/assets/PreparedCallings.ts`.
-Die Karten sind noch nicht auswählbar. Bevorzugte Fertigkeiten, zusätzliches
-einzigartiges Merkmal und Schattenpfad müssen vor der Freischaltung am
-2e-Grundregelwerk abgeglichen werden.
+Alle sechs Grundberufungen sind auswählbar: Befehlshaber, Bote, Gelehrter,
+Hüter, Schatzsucher und Streiter. Die vom Nutzer bereitgestellten GRW-Fotos
+(S. 44–46) bestätigen jetzt alle sechs Berufungen: jeweils zwei bevorzugte
+Fertigkeiten aus drei Optionen, das zusätzliche Merkmal und den Schattenpfad.
+Auch Befehlshaber und Bote sind damit vollständig anhand der Fotos abgeglichen. Die Hintergrund-, Merkmals- und
+Schattenpfadtexte sind eigene Kurzfassungen. Die bisherigen Bilder und
+englischen Bezeichnungen der vier Vorschaukarten bleiben als Darstellungsdaten
+bzw. Suchalias erhalten. `PreparedCallings.ts` enthält derzeit keine Vorschauen.
 
-Die [offizielle Leseprobe](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/370267-sample.pdf)
-belegt die englischen Namen und Seiten, enthält aber die Berufungsabschnitte
-nicht. Die deutschen Bezeichnungen sind in der
-[Ringbote-Rezension zur 2. Edition](https://www.ringbote.de/rezensionen/der-eine-ring-2e-grundregelwerk)
-aufgeführt. Die neuen Kurztexte sind eigene Zusammenfassungen und Anregungen,
-keine übernommenen Regelbuchtexte; es werden keine 1e-/5e-Regeln eingetragen.
+| Berufung | Zwei bevorzugte Fertigkeiten aus | Zusätzliches Merkmal | Schattenpfad |
+| --- | --- | --- | --- |
+| Gelehrter | Handwerk, Rätseln, Wissen | Überlieferte Reime | Verlockung der Geheimnisse |
+| Hüter | Heilen, Verständnis, Wahrnehmung | Schattenkunde | Pfad der Verzweiflung |
+| Schatzsucher | Erkunden, Heimlichkeit, Untersuchen | Diebstahl | Drachenkrankheit |
+| Streiter | Athletik, Beeindrucken, Jagen | Feindwissen mit Feindart | Fluch der Rache |
+
+Beim Streiter muss zusätzlich eine Feindart gewählt werden: Böse Menschen, Orks,
+Spinnen, Trolle, Warge oder Untote. Die Auswahl wird beim Übernehmen und vor dem
+Speichern geprüft; ein Wechsel ersetzt die frühere Berufungsquelle einschließlich
+Feindwissen, ohne Boni zu stapeln. Im Charakterbogen steht das Merkmal als
+„Feindwissen: Orks“ (entsprechend der Auswahl). Die Feindart bleibt beim
+Zurückgehen und in lokalen Entwürfen erhalten. Gespeicherte Helden und
+JSON-Sicherungen verwenden weiterhin die vorhandene Merkmalsliste; dafür ist
+keine neue Datenbank- oder JSON-Version erforderlich. Die Texte führen keine
+automatischen Boni gegen Gegner und keine automatische Schattenprogression ein.
+
+### Bisherige Erfahrung (GRW S. 46)
+
+Das vollständig bereitgestellte Foto bestätigt zehn Startpunkte. Die Kosten
+werden für jede einzelne Steigerung bezahlt und über mehrere Ränge addiert:
+
+| Zielrang | Fertigkeit | Kampffähigkeit |
+| --- | --- | --- |
+| 1 | 1 | 2 |
+| 2 | 2 | 4 |
+| 3 | 3 | 6 |
+| 4 | 5 | nicht angeboten |
+
+Die Erstellung bietet Fertigkeiten bis Rang 4 und Kampffähigkeiten bis Rang 3
+an, entsprechend den fotografierten Tabellen. Wissen 1 → 4 kostet 2 + 3 + 5 =
+10 Punkte, während 0 → 4 mit 11 Punkten das Budget überschreitet. Das Absenken
+eines gekauften Rangs erstattet dieselben Kosten, z. B. fünf Punkte für 4 → 3.
+Startwerte können weiterhin nicht unterschritten werden.
+
+Auswahl, Tooltip, Rücknahme und abschließende Speicherprüfung verwenden dieselbe
+Kostentabelle. Das Budget wird immer gegen die ursprünglichen kulturellen
+Startwerte gerechnet, auch nach Zurückgehen oder Neuladen. Bestehende Helden
+werden nicht rückwirkend umgeschrieben. Alte Erstellungsentwürfe bleiben erhalten:
+Ist ihre Verteilung nach der korrigierten Tabelle zu teuer oder außerhalb der
+Ranggrenzen, erscheint eine Warnung und Weiter/Speichern wird verhindert. Die
+Verteilung kann durch Rücknahme korrigiert oder ausdrücklich auf die kulturelle
+Basis zurückgesetzt werden. Ein Zurücksetzen löscht nicht die Kulturwahl.
+
+Tests prüfen alle Tabellenzeilen, das Buchbeispiel, Erstattungen, Ranggrenzen,
+die Speicherprüfung, wiederholte Navigation und die Korrektur alter Entwürfe.
+Das bestehende JSON- und IndexedDB-Format bleibt unverändert. Die Ranggrenzen
+gelten nur für die Erstellung, nicht pauschal für bestehende Helden und Importe.
 
 ## Prüfung
 
@@ -414,13 +461,17 @@ werden. Die Regeln wurden mit dem Nutzer anhand des Grundregelwerks der
 2. Edition ohne Hausregeln abgeglichen:
 
 - Bevorzugt: zwei Heldenwürfel, besseres Ergebnis; benachteiligt: schlechteres.
-  Beides zusammen hebt sich auf. Die Auswahl ist ohne Begründung änderbar.
+  Beides zusammen hebt sich unabhängig von der Zahl der Quellen auf. Die Auswahl
+  ist ohne Begründung änderbar. Bei Schatten ab maximaler Hoffnung sind alle Würfe
+  automatisch benachteiligt (GRW S. 20); eine Bevorzugung hebt dies auf. Der Dialog
+  zeigt Ursache und effektiven Modus, die Bestätigung prüft den aktuellen Speicherstand.
 - Höchstens ein passender Gegenstandsbonus: +1W6.
 - Einmalig 1 eigene Hoffnung für +1W6; inspiriert stattdessen +2W6.
   Der Stern neben Hoffnung schaltet Inspiration für diese Probe ein oder aus.
   Sein Tooltip zeigt Merkmale und Volk aus dem Heldenbogen als Hinweise.
   Ob ein Merkmal oder Volksbonus zutrifft, entscheidet der Spieler.
-- Ein zugesagter Helfer mit mindestens einem Punkt in der Fertigkeit: +1W6.
+- Ein zugesagter Helfer mit mindestens einem Punkt in einer passenden Fertigkeit: +1W6.
+  Es darf eine andere Fertigkeit sein; die Spielleitung entscheidet über ihre Eignung.
   Der Helfer zahlt 1 eigene Hoffnung manuell in seinem Bogen. Die lokalen
   Bibliotheken erlauben keine Prüfung oder Abbuchung bei anderen Spielern.
 - Weitere situative Zusatz-/Abzugswürfel sind frei einstellbar. Die Zahl der
@@ -445,7 +496,7 @@ Die folgenden Regeln wurden im Gespräch anhand des GRW vom Nutzer bestätigt:
 - Bei Erschöpft zählen die W6-Ergebnisse 1–3 als 0; eine 6 bleibt ein Erfolgszeichen.
 - Ohne Sonderregel gelingt eine Probe bei Summe größer oder gleich Schwellenwert.
   Nur gelungene Proben erhalten einen Erfolgsgrad: ohne Zeichen normal,
-  mit einem Zeichen groß, ab zwei Zeichen außergewöhnlich. Die genaue Anzahl
+  mit einem Zeichen gut, ab zwei Zeichen außergewöhnlich. Die genaue Anzahl
   der Erfolgszeichen bleibt auch oberhalb von zwei erhalten; Effekte werden
   nicht automatisch für sie ausgewählt oder verbraucht.
 - Die Reihenfolge des Heldenwürfels lautet Auge < 1 < … < 10 < Gandalf.
@@ -467,8 +518,9 @@ Charakterbogen prüfen den echten Kontext mit kontrollierten eigenen Würfeln.
 Das umfasst Sonderseiten, Zustände vor dem Hoffnungseinsatz, spätere Änderungen
 am Bogen, ungültige Einzelwerte sowie SW − 1, SW und SW + 1 für alle Attribute.
 Ein echter Test mit zwei Spielern in Owlbear steht weiterhin aus. Angriffe,
-Sonderfähigkeiten, magische Erfolge und automatische Schattenfolgen sind nicht
-Bestandteil der hier ausgewerteten gewöhnlichen Fertigkeitsproben.
+Sonderfähigkeiten und automatische Schattenfolgen sind nicht Bestandteil der
+gewöhnlichen Fertigkeitsproben. Elbengeschick nutzt jetzt den getrennten Ablauf
+für magische Erfolge (siehe unten).
 
 ## Builds und Veröffentlichung
 
@@ -986,8 +1038,10 @@ die kulturelle Berechnung verwendet diese Werte.
 
 Elbengeschick ist mit der bestätigten Regel hinterlegt: Außerhalb des Zustands
 „Verzweifelt“ kann 1 Hoffnung für einen magischen Erfolg bei einem Fertigkeitswurf
-ausgegeben werden. Ein eigener Ablauf für magische Erfolge ist noch offen;
-der bestehende Hoffnungsbonus im Würfeldialog wird dadurch nicht verändert.
+ausgegeben werden. Der Würfeldialog bietet dafür jetzt eine eigene Auswahl mit
+automatischem Gelingen und ausschließlich Erfolgswürfeln. Der normale
+Hoffnungsbonus bleibt davon getrennt und kostet bei Kombination einen weiteren
+Punkt, wie vom Nutzer bestätigt.
 „Die lange Niederlage“ begrenzt geistige Erholung in der Gefährtenphase auf
 höchstens einen entfernten Schattenpunkt. Da es noch keinen Gefährtenphasen-
 Ablauf gibt, bleibt dies ein Regelhinweis und beschränkt keine manuellen
@@ -996,3 +1050,229 @@ Schattenkorrekturen.
 Gezielte Regel-, Storybook- und Chromium-Speichertests prüfen die neuen Daten,
 Fertigkeits- und Namensauswahl, Ausrüstungsverbote, Rundung, An-/Ablegen und
 JSON-Erhalt. Das Sicherungsformat und das IndexedDB-Schema bleiben unverändert.
+
+### Kulturell unzulässige Ausrüstung ausblenden
+
+Die Erstellung und die Katalogauswahl der Inventarverwaltung zeigen nur
+Ausrüstung, die die gewählte Kultur verwenden darf. Dadurch erscheinen z. B.
+große Schilde bei Hobbits nicht als neue Auswahl; für Zwerge fehlen zusätzlich
+Großbogen und Langspeer. Dieselben Kulturregeln greifen weiterhin beim Übernehmen,
+vor dem Speichern und in atomaren Inventaränderungen.
+
+Bereits vorhandene unzulässige Ausrüstung bleibt zur Bereinigung sichtbar:
+In der Erstellung kann sie abgewählt, im Inventar abgelegt oder zurückgelassen
+werden. Es werden keine Gegenstände automatisch gelöscht. Beim Wechsel der
+Katalogart oder Kultur verwendet das Hinzufügen-Feld eine gültige verfügbare
+Auswahl. Verborgene, zuvor ausgewählte Katalogwerte können nicht versehentlich
+hinzugefügt werden.
+
+### Anfangsvorteile und Belohnungen
+
+Die bereitgestellte Übersicht „Anfangsbelohnung und Vorteil“ bestätigt je eine
+Anfangsbelohnung und einen Anfangsvorteil sowie Tapferkeit und Weisheit auf 1.
+Die sechs Anfangsvorteile verwenden die bestätigten deutschen Namen:
+Selbstvertrauen (+2 maximale Hoffnung), Zielsicherheit (Kraft +1 bei Schweren
+Treffern und Heldenwürfelergebnis +1 bei Durchbohrenden Treffern), Zähigkeit
+(+2 maximale Ausdauer), Können (zwei bevorzugte Fertigkeiten),
+Gewandtheit (+1 Parade) und Tüchtigkeit (−1 Schwellenwert für ein Attribut).
+Die Beschreibungen sind eigene Kurzfassungen. Die übrigen Fotos bestätigen
+die Bedeutung der einzigartigen Merkmale; Feinsinnig beschreibt List und
+Verschlagenheit, Gebieterisch ein würdevolles Auftreten.
+
+Können verlangt zwei verschiedene Fertigkeiten; Überschneidungen mit Kultur
+und Berufung stapeln keine Boni. Tüchtigkeit verlangt ein Attribut und verändert
+dessen Schwellenwert in Anzeige und Fertigkeitsdialog, ohne den Attributwert
+oder davon abgeleitete Maximalwerte zu erhöhen. Die Zahlenboni werden bei der
+Erstellung aus der unveränderten Basis berechnet, damit Auswahlwechsel und
+wiederholte Auswahl keine Boni stapeln. Neue Helden beginnen erst beim Speichern
+mit vollen Ressourcen einschließlich des gewählten Vorteils. Aktuelle Ressourcen
+werden durch die Vorschau nicht überschrieben. Zielsicherheit wird mit beiden
+bestätigten Effekten als Regelhinweis gespeichert; ihre automatische Anwendung
+gehört zur offenen Angriffs-/Trefferfolgen-Unterstützung (#18/#19). Die Detailseite
+80 verwendet „Zähigkeit“ und „Zielsicherheit“; „Abhärtung“ und „Zielsicher“ bleiben
+als Aliasse erhalten. Gespeicherte IDs bleiben gleich. Allgemeine Vorteile sind
+bei späteren Weisheitssteigerungen mehrfach wählbar. Derzeit wird nur der einzelne
+Anfangsvorteil vergeben; eine Steigerungsverwaltung fehlt noch.
+
+`sheet.initialVirtue` speichert die Auswahl und nötigen Optionen; `sheet.wisdom`
+und `sheet.valour` speichern Weisheit und Tapferkeit. Die Speicherung normalisiert
+diese Felder nur, wenn sie vorhanden sind. Alte Helden ohne diese Felder behalten
+Werte und Ressourcen; sie erhalten keinen Vorteil automatisch. Die Anzeige
+zeigt fehlende Rangangaben zunächst mit 1, ohne den Altbestand zu überschreiben.
+Das Objektformat bleibt im vorhandenen IndexedDB-Speicher (Schema v1); die
+optionalen Felder benötigen keinen neuen Objektspeicher. JSON-Exporte verwenden
+Format v6. Importe v1–v5 bleiben möglich und werden vor dem atomaren Schreiben
+validiert. Ungültige Vorteil-IDs, Optionen und Rangangaben werden abgewiesen.
+
+Die Detailseite 79 verwendet „Gut sitzend“ und „Tödlich“; dies sind jetzt die
+Namen der Belohnungsauswahl. „Gutsitzend“ und „Durchbohrend“ aus der zuvor
+bereitgestellten Übersicht bleiben als Aliasse lesbar. Bestehende
+Waffenwerte werden dadurch nicht erneut verändert. Gespeicherte Entwürfe lösen
+die Altbezeichnungen zur aktuellen Auswahl auf; Waffenmigrationen erkennen
+weiterhin beide Namen und erhalten frei eingegebene Texte. Die übrigen
+Bestandseffekte bleiben: Schutzwurf +2, Belastung −2 am ausgewählten Gegenstand,
+Verletzung +2 auf beide Griffvarianten, normaler Waffenschaden +1, Scharf ab 9
+und Schildparade +1. Belastung kann durch die Verbesserung nicht unter 0 sinken.
+Jede Verbesserung darf auf denselben Gegenstand nur einmal angewandt werden.
+Die Erstellung vergibt genau eine Anfangsbelohnung aus der unveränderten Basis;
+eine spätere Vergabe bei Tapferkeitssteigerungen ist noch nicht umgesetzt.
+Bei Zwergen wird anschließend die effektive Rüstungs-/Helmbelastung halbiert
+und aufgerundet; Schilde werden nicht halbiert.
+
+Tests prüfen Pflicht-/Zusatzwahl, Quellenwechsel, Maximalwerte, Schwellenwerte,
+Speichern mit vollen Ressourcen, JSON v6, Altversionen, Entwürfe und parallele
+Inventar-/Ressourcenänderungen in Chromium. Die automatischen Kampfregeln und
+ein Julefest-Ablauf werden durch diese Ergänzung nicht vorweggenommen.
+
+### Kulturelle Vorteile als Regelreferenz
+
+Die Fotos der GRW-Seiten 81–89 liefern alle 36 kulturellen Vorteile: jeweils sechs
+für Bardinger, Elben aus Lindon, Hobbits aus dem Auenland, Menschen aus Bree,
+Waldläufer des Nordens und Zwerge aus Durins Volk. Eigene Kurzfassungen enthalten
+die jeweiligen Voraussetzungen und Kosten sowie die Seitenangabe.
+
+Die Karten stehen in der Kulturauswahl unter „Kulturelle Vorteile“ und im
+Charakterbogen unter „Kulturelle Vorteile nachschlagen“. Storybook bietet unter
+„Regeln/Kulturelle Vorteile“ die Controls `culture`, `wisdom` und `creation`.
+Kulturelle Vorteile setzen die passende Kultur und mindestens Weisheit 2 voraus;
+bei der Erstellung mit Weisheit 1 sind sie nicht auswählbar.
+
+Die Karten dienen zum Nachschlagen. Sie vergeben keine Vorteile, ändern keine
+gespeicherten Werte und wenden keine Effekte automatisch an. Vergabe bei
+Weisheitssteigerungen, begrenzte Einsätze, wichtige Gefährten sowie Kampf-, Reise-
+und Erholungsabläufe bleiben gesonderte Aufgaben. Die markierten Fertigkeiten für
+„Bruchstückhafte Zauber“ sind keine zusätzlichen bevorzugten Fertigkeiten.
+Erweiterungskulturen erhalten erst nach Regelabgleich eigene Einträge.
+Das Sicherungsformat bleibt v6.
+
+### Würfelregeln: Abgleich der Fotos S. 17–18 und 20–22
+
+Die Fotos bestätigen: Summe mindestens SG, Gandalf automatisch erfolgreich,
+Auge als 0 und nur bei Verzweifelt automatischer Fehlschlag. Die frühere Aussage
+„Auge immer Misserfolg“ ist damit durch den Buchabgleich geklärt. Bei Erschöpft
+zählen Erfolgswürfel 1–3 als 0. Ein Erfolgszeichen heißt im deutschen Buch
+„Guter Erfolg“, zwei oder mehr „Außergewöhnlicher Erfolg“. Erfolgszeichen bleiben
+auch nach ihrer Verwendung für besondere Ergebnisse Teil des Erfolgsgrads;
+ein solcher Ausgabeablauf ist noch nicht umgesetzt. Verwundet allein verändert
+die normale Würfelberechnung nicht, sondern betrifft unter anderem Erholung.
+
+Verzweifelt vergleicht Schatten mit der aktuellen Hoffnung (S. 22). Davon getrennt
+benachteiligt Schatten ab maximaler Hoffnung alle Würfe (S. 20). Beide Regeln
+verwenden den Gesamt-Schatten einschließlich der bereits darin enthaltenen
+Schattenmale. Mehrere Quellen für Benachteiligung werden nicht gestapelt.
+
+Hoffnung, Inspiration, Unterstützung und das Verrechnen von Bonus-/Maluswürfeln
+sind bestätigt; die Erfolgswürfelzahl hat ein Minimum von 0. Die Unterstützung
+kann aus einer anderen geeigneten Fertigkeit stammen, wie das Buchbeispiel
+Handwerk/Wissen zeigt. Die Eignung entscheidet die Spielleitung; die fremde
+Hoffnung wird weiterhin vom Helfer selbst verwaltet.
+
+Magische Erfolge (S. 21) sind nun fachlich bestätigt: Berechtigte Helden zahlen
+vor einer Fertigkeitsprobe 1 Hoffnung, gelingen unabhängig vom SG und werfen
+nur Erfolgswürfel zur Bestimmung des Erfolgsgrads. Für Elbengeschick ist dieser
+Ablauf nun umgesetzt; der normale Hoffnungsstern allein löst keinen magischen
+Erfolg aus.
+Die optionale Kampagnenregel mit Attribut-SG = 18 minus Attribut sowie ein erneuter
+Versuch mit anderer Fertigkeit nach Erlaubnis der Spielleitung werden durch
+diesen Abgleich nicht automatisch eingeführt. Standard bleibt 20 minus Attribut.
+
+### Ausrüstung: Abgleich der GRW-Fotos S. 48–49
+
+Die vollständige Tabelle bestätigt alle Schadens-, Verletzungs-, Schutz-, Parade-
+und Belastungswerte bis auf eine Korrektur: Langschwerter haben Belastung 3 statt
+2. Der Katalog und neu gewählte Waffen verwenden jetzt 3; ein- und zweihändige
+Griffvarianten zählen weiterhin nur einmal zur Belastung. Gespeicherte Waffen
+und Inventarwerte werden nicht automatisch überschrieben, weil sie individuelle
+Anpassungen enthalten können. Vorhandene Langschwerter mit dem alten Wert bleiben
+unverändert; neu hinzugefügte Exemplare erhalten den korrigierten Katalogwert.
+
+Speer und Kurzspeer sind als werfbar beschrieben. Langschwert, Speer und Langaxt
+können ein- oder zweihändig geführt werden; Langspeer, Zweihandaxt und Zweihandhacke
+zweihändig. Die bereits erfassten Errata-Hinweise zu Bögen und Dolchen bleiben
+zusätzlich erhalten. Die bisherigen Katalognamen „Großbogen“ und „Großes Schild“
+entsprechen den Tabelleneinträgen „Langbogen“ und „Großer Schild“; gespeicherte
+Namen werden durch diesen Abgleich nicht umbenannt.
+
+Reiseausstattung und übliche persönliche Gegenstände haben keinen Belastungswert.
+Nützliche Gegenstände werden einer Fertigkeit zugeordnet und geben außerhalb
+eines Kampfes mit Zustimmung der Spielleitung höchstens einen zusätzlichen
+Erfolgswürfel, unabhängig von ihrer Anzahl. Der Würfeldialog nennt die Einschränkung
+jetzt ausdrücklich; es gibt noch keinen gemeinsamen Kampfzustand, der sie
+automatisch sperrt. Schätze können laut Text ebenfalls Belastung haben; eine
+Schatzverwaltung mit Belastung ist noch offen.
+
+Die nachgereichte Tabelle S. 100 bestätigt die Mindest-Lebensstandards:
+Kettenhemd und Schild ab Gewöhnlich; Kettenrüstung und großer Schild ab Wohlhabend.
+Lederwams, Lederrüstung, Helm und Faustschild haben keine Mindestvorgabe. Die
+Erstellung blendet unzulässige neue Optionen aus; bereits im Entwurf ausgewählte
+Gegenstände bleiben zum Abwählen sichtbar und verhindern bis dahin das Speichern.
+Die Mutationen prüfen dieselben Bedingungen, einschließlich Rüstung.
+Auf ausdrücklichen Nutzerwunsch gilt die Sperre auch für Hinzufügen und Anlegen
+im Inventar. Vorhandene Gegenstände bleiben erhalten und können abgelegt oder
+zurückgelassen werden. Die aktuelle Ermittlung verwendet den Lebensstandard
+der gewählten Kultur; eine eigenständige spätere Änderung des Lebensstandards
+am Heldenbogen ist noch nicht umgesetzt.
+
+### Charakter-Datenstand und Kompatibilität
+
+Neue Helden tragen auf Charakterebene `dataVersion: 1`. Diese Version beschreibt
+den unterstützten Charakter-Datenstand und ist unabhängig von App-Version,
+IndexedDB-Schema und dem JSON-Sicherungscontainer (jetzt v6). Bei inkompatiblen
+Änderungen wird `CHARACTER_DATA_VERSION` angehoben und eine Migration muss bewusst
+implementiert werden. Ältere Container v1–v5 können weiterhin gelesen werden;
+ein unbekannter Charakter-Datenstand wird dabei nicht stillschweigend ignoriert.
+
+Die vollständige Prüfung erfolgt vor dem Import: Ein nicht unterstützter
+`dataVersion`-Wert führt zu einer Meldung mit vorhandener und unterstützter Version,
+bevor irgendeine Kopie geschrieben wird. Falsche Typen werden ebenfalls abgewiesen.
+Lokale Speichervorgänge und JSON-Sicherungen erhalten die Versionsangabe.
+Unversionierte Helden bleiben unverändert lesbar und erscheinen in der Übersicht
+mit dem Hinweis, dass ihre Kompatibilität nicht bestätigt ist. Lesen und Export
+stempeln sie nicht automatisch als aktuell; eine rückwirkende Regelmigration
+wird damit nicht behauptet. Das IndexedDB-Schema bleibt v1, da kein neuer Speicher
+oder Index benötigt wird.
+
+### Magische Erfolge mit Elbengeschick
+
+Der Würfeldialog erkennt Elbengeschick anhand der gespeicherten, bekannten Kultur
+„Elben aus Lindon“. Die eigene Auswahl kostet 1 Hoffnung und ist bei Verzweifelt
+gesperrt. Ein Freitext-Merkmal mit demselben Namen verleiht anderen Kulturen keine
+magische Fähigkeit. Kulturelle Vorteile sind weiterhin Nachschlagekarten ohne
+Vergabe; ihre besonderen Fertigkeitsmarkierungen oder magische Gegenstände
+haben noch kein gespeichertes Berechtigungsmodell und werden nicht erraten.
+
+Wie vom Nutzer bestätigt, darf zusätzlich 1 Hoffnung für den gewöhnlichen
+Hoffnungsbonus ausgegeben werden: +1W6 oder mit Inspiration +2W6. Ein solcher
+kombinierter Wurf kostet 2 Hoffnung insgesamt. Unterstützung und passende
+Gegenstände zählen nach den bestehenden Regeln; die magischen Grundkosten
+selbst geben keine zusätzlichen Würfel. Die Anzeige nennt W6-Anzahl und
+Gesamtkosten. Bevorzugung/Benachteiligung verändern diesen Ablauf nicht, weil
+kein Heldenwürfel geworfen wird.
+
+Die Probe gelingt automatisch, unabhängig vom numerischen Gesamtwert und SG.
+Die Anzahl der gewürfelten Sechsen bestimmt weiterhin Erfolg, Guten Erfolg oder
+Außergewöhnlichen Erfolg. Auch mit Rang 0 und insgesamt 0 Erfolgswürfeln gelingt
+sie; die Spielfeldanzeige zeigt dann das Ergebnis ohne Phantomwürfel oder
+fehlerhafte leere Physiksimulation. Positive W6-Anzahlen verwenden die bestehende
+3D-Bewegung mit Kollisionen. Öffentliche und private Ergebniswege erhalten den
+expliziten `magical`-Modus; widersprüchliche Kombinationen aus Modus und
+Heldenwürfelanzahl werden abgewiesen. Gewöhnliche Würfe bleiben kompatibel.
+
+Die Bestätigung liest den aktuellen Helden erneut. Die gesamte eigene Hoffnung
+wird atomar abgezogen; zwei konkurrierende Proben können die letzten zwei Punkte
+nicht beide verbrauchen. Der von dieser Transaktion gelieferte Zustand vor den
+Kosten entscheidet über Elbengeschick und Verzweifelt. Eine erst durch die Kosten
+ausgelöste Verzweiflung gilt für die nächste Probe. Nachweisliche Startfehler
+buchen exakt die ausgegebenen 1 oder 2 Punkte zurück; bei unklarem Ausgang nach
+Wurfstart bleiben sie mit sichtbarem Hinweis verbraucht.
+
+Gefährten, Zuflucht und eine mögliche spätere Änderung des Gönnerablaufs bleiben
+auf Wunsch des Nutzers zurückgestellt. Die gemeinsame Verwaltung für alle Spieler
+ist in [Issue #28](https://github.com/Skanky0815/TheOneRingExt/issues/28) festgehalten,
+einschließlich eines möglichen Umzugs der Gönnerwahl aus der Einzelheld-Erstellung.
+Sie wird für magische Erfolge nicht vorweggenommen.
+
+Der Grundregelwerk-Abgleich wird in [Issue #7](https://github.com/Skanky0815/TheOneRingExt/issues/7) abgeschlossen.
+Noch unbestätigte Erweiterungskulturen, kulturelle Optionen und zusätzliche Gönner
+werden in [Issue #29](https://github.com/Skanky0815/TheOneRingExt/issues/29) getrennt
+weitergeführt; die Buchseiten werden später nachgereicht.

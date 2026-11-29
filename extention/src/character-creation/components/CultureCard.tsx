@@ -1,3 +1,4 @@
+import { CulturalVirtueReference } from "../../component/CulturalVirtueReference";
 import { useDraftState } from "../drafts/context";
 import { CreationDetails, DetailSection } from "./CreationDetails";
 import { useStandalone } from "../../context/StandaloneContext";
@@ -581,6 +582,13 @@ function AvailableCultureCard({
             ))}
           </Stack>
         </>
+      </DetailSection>
+      <DetailSection
+        title="Kulturelle Vorteile"
+        required={false}
+        initiallyOpen={false}
+      >
+        <CulturalVirtueReference culture={culture.name} creation />
       </DetailSection>
     </CreationDetails>
   );

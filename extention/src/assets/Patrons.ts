@@ -13,10 +13,12 @@ export type Patron = {
   imageAlt: string;
   bonus: number;
   effect: string;
+  preferredCallings: readonly string[];
+  goal: string;
   aliases: readonly string[];
 };
 
-/** Vorläufiger Regelstand für #7: vom Nutzer zur Umsetzung freigegeben, Detailabgleich folgt. */
+/** Eigene Kurzfassungen nach der bereitgestellten deutschen GRW-Gönnertabelle. */
 export const PATRONS = [
   {
     id: "balin",
@@ -26,8 +28,9 @@ export const PATRONS = [
     image: balinImage,
     imageAlt: "Balin mit weißem Bart und roter Kapuze auf einem Bergpfad",
     bonus: 1,
-    effect:
-      "Gemeinschaftspunkte einsetzen, um einen Kampfwurf bevorzugt auszuführen.",
+    effect: "Ein Gefährtenpunkt macht einen Angriffswurf bevorzugt.",
+    preferredCallings: ["Befehlshaber", "Streiter"],
+    goal: "Alte Festungen zurückerobern und feindliche Handlanger beseitigen.",
     aliases: ["Balin"],
   },
   {
@@ -39,7 +42,9 @@ export const PATRONS = [
     imageAlt: "Bilbo mit einem roten Buch vor einer Hobbithöhle",
     bonus: 2,
     effect:
-      "Die Unternehmung „Gönner treffen“ erhöht den Gemeinschaftswert um 1.",
+      "Besuchst du Bilbo mit der Unternehmung „Einen Gönner treffen“, steigt der Gefährtenwert um 1.",
+    preferredCallings: ["Schatzsucher", "Gelehrter"],
+    goal: "Vergessenes Wissen und verschollene Dinge wiederfinden.",
     aliases: ["Bilbo", "Bilbo Baggins"],
   },
   {
@@ -51,7 +56,9 @@ export const PATRONS = [
     imageAlt: "Círdan mit silbernem Haar vor Schiffen in einem stillen Hafen",
     bonus: 1,
     effect:
-      "Gemeinschaftspunkte einsetzen, um alle Würfel einer Probe neu zu werfen.",
+      "Für 1 Gefährtenpunkt darf ein Wurf mit allen Würfeln wiederholt werden. Mit „Einen Gönner treffen“ kannst du bei Círdan ein Gerücht erfahren.",
+    preferredCallings: ["Bote", "Gelehrter"],
+    goal: "Hoffnung erneuern und das Wissen vergangener Zeitalter bewahren.",
     aliases: ["Círdan"],
   },
   {
@@ -62,8 +69,9 @@ export const PATRONS = [
     image: gandalfImage,
     imageAlt: "Gandalf mit grauem Hut und Wanderstab an einem nebligen Weg",
     bonus: 2,
-    effect:
-      "Gemeinschaftspunkte einsetzen, um eine Schattenprobe bevorzugt auszuführen.",
+    effect: "Ein Gefährtenpunkt macht eine Schattenprobe bevorzugt.",
+    preferredCallings: ["Bote", "Befehlshaber"],
+    goal: "Die Freien Völker warnen und zum Handeln bewegen.",
     aliases: ["Gandalf"],
   },
   {
@@ -74,7 +82,10 @@ export const PATRONS = [
     image: gilraenImage,
     imageAlt: "Gilraen mit einem Kind vor den Ruinen des Nordens",
     bonus: 0,
-    effect: "Reiseereignisse im alten Arnor wie in Grenzland abwickeln.",
+    effect:
+      "Reiseereignisse im alten Reich Arnor werden wie in den Grenzlanden abgewickelt. Mit „Einen Gönner treffen“ kannst du bei Gilraen ein Gerücht erfahren.",
+    preferredCallings: ["Streiter", "Hüter"],
+    goal: "Den Feind bekämpfen und die Schwachen beschützen.",
     aliases: ["Gilraen"],
   },
   {
@@ -86,7 +97,9 @@ export const PATRONS = [
     imageAlt: "Tom in Blau und Goldbeere in Grün an einem Bach mit Seerosen",
     bonus: 2,
     effect:
-      "Alle Gemeinschaftspunkte einsetzen, um in Toms Land um ihre Hilfe zu bitten.",
+      "In Toms Land könnt ihr alle Gefährtenpunkte ausgeben, um Tom oder Goldbeere um Eingreifen zu bitten.",
+    preferredCallings: ["Hüter", "Schatzsucher"],
+    goal: "Das Land schützen und Vergrabenes finden und behüten.",
     aliases: ["Tom Bombadil"],
   },
 ] as const satisfies readonly Patron[];

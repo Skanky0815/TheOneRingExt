@@ -61,7 +61,7 @@ const store: CharacterStore = {
     const previous = characters.find(c => c.id === id);
     if (!previous) throw new Error("Charakter nicht gefunden.");
     const current = validateCharacter(previous).sheet.currentStats;
-    if (delta === -1 && current.hope < 1) throw new Error("Für diesen Wurf fehlt ein Punkt Hoffnung.");
+    if (delta < 0 && current.hope < -delta) throw new Error("Für diesen Wurf fehlt Hoffnung.");
     return store.updateCurrentStats(playerId, id, { hope: Math.min(previous.sheet.hope, current.hope + delta) });
   },
   async remove(_playerId, id, roomId) {

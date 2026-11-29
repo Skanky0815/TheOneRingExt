@@ -35,6 +35,15 @@ export const Default: Story = {
     await expect(
       within(canvasElement).getByRole("img", { name: patron.imageAlt }),
     ).toBeVisible();
+    await expect(
+      within(canvasElement).getByText(
+        `Bevorzugte Berufungen: ${patron.preferredCallings.join(", ")}`,
+      ),
+    ).toBeVisible();
+    await expect(
+      within(canvasElement).getByText(`Ziel: ${patron.goal}`),
+    ).toBeVisible();
+    await expect(within(canvasElement).getByText(patron.effect)).toBeVisible();
     card.focus();
     await userEvent.keyboard("[Space]");
     await expect(args.onSelect).toHaveBeenCalledWith(patron.id);

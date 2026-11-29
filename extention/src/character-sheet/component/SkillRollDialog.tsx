@@ -31,6 +31,9 @@ import {
   buildSkillRollPlan,
   defaultRollSelection,
   inspirationSources,
+  isShadowIllFavoured,
+  magicalSuccessSource,
+  magicalSuccessProblem,
   type SkillRollPlan,
 } from "../roll/rollPlan";
 
@@ -57,6 +60,8 @@ export default function SkillRollDialog({
   const [failure, setFailure] = useState<string | null>(null);
   const locked = useRef(false);
   const inspirations = inspirationSources(character);
+  const magicSource = magicalSuccessSource(character);
+  const magicProblem = magicalSuccessProblem(character);
   const hasItem = character.sheet.items.some(
     (item) => item.skill === skill.name,
   );
@@ -125,7 +130,9 @@ export default function SkillRollDialog({
           </Typography>
           {plan && (
             <Typography component="span" variant="body2" aria-live="polite">
-              {plan.featDice.count}W12 + {plan.successDice}W6
+              {plan.magical
+                ? `Magischer Erfolg · ${plan.successDice}W6 · ${plan.hopeCost} Hoffnung`
+                : `${plan.featDice.count}W12 + ${plan.successDice}W6`}
             </Typography>
           )}
         </Box>
@@ -156,7 +163,7 @@ export default function SkillRollDialog({
       </DialogTitle>
       <DialogContent dividers>
         <Stack spacing={2}>
-          <FormControl disabled={pending}>
+          <FormControl disabled={pending || Boolean(selection.magical)}>
             <FormLabel id="roll-mode-label">Würfelmodus</FormLabel>
             <RadioGroup
               row
@@ -191,6 +198,45 @@ export default function SkillRollDialog({
               />
             </RadioGroup>
           </FormControl>
+          {magicSource && (
+            <Stack spacing={0.5}>
+              <FormControlLabel
+                label={`Magischen Erfolg verwenden (${magicSource}, 1 Hoffnung)`}
+                control={
+                  <Checkbox
+                    checked={Boolean(selection.magical)}
+                    disabled={
+                      pending || (!selection.magical && Boolean(magicProblem))
+                    }
+                    onChange={(event) =>
+                      setSelection((previous) => ({
+                        ...previous,
+                        magical: event.target.checked,
+                      }))
+                    }
+                  />
+                }
+              />
+              {magicProblem && (
+                <Typography variant="body2">{magicProblem}</Typography>
+              )}
+              {selection.magical && (
+                <Typography variant="body2">
+                  Die Probe gelingt automatisch. Nur die Erfolgswürfel bestimmen
+                  den Erfolgsgrad; der Hoffnungsbonus kostet bei Bedarf einen
+                  weiteren Punkt.
+                </Typography>
+              )}
+            </Stack>
+          )}
+          {!selection.magical && isShadowIllFavoured(character) && (
+            <Alert severity="warning">
+              Schatten erreicht die maximale Hoffnung: Alle Würfe sind
+              benachteiligt. Eine Bevorzugung hebt diese Benachteiligung auf.
+              Für diese Probe gilt:{" "}
+              {plan?.mode === "normal" ? "Normal" : "Benachteiligt"}.
+            </Alert>
+          )}
           <Stack
             spacing={0.5}
             sx={{
@@ -199,7 +245,7 @@ export default function SkillRollDialog({
             }}
           >
             <FormControlLabel
-              label="Passenden Gegenstand verwenden (+1W6)"
+              label="Passenden Gegenstand verwenden (+1W6, außerhalb des Kampfes)"
               control={
                 <Checkbox
                   checked={selection.item && hasItem}
@@ -226,7 +272,9 @@ export default function SkillRollDialog({
                     checked={selection.hope}
                     disabled={
                       pending ||
-                      (!selection.hope && character.sheet.currentStats.hope < 1)
+                      (!selection.hope &&
+                        character.sheet.currentStats.hope <
+                          (selection.magical ? 2 : 1))
                     }
                     onChange={(event) =>
                       setSelection((previous) => ({
@@ -287,7 +335,7 @@ export default function SkillRollDialog({
                   />
                 }
               />
-              <Tooltip title="Genau ein Helfer mit mindestens einem Punkt in der Fertigkeit. Er zahlt 1 Hoffnung und trägt die Kosten in seinem eigenen Bogen ein.">
+              <Tooltip title="Genau ein Helfer mit mindestens einem Punkt in einer passenden Fertigkeit. Die Spielleitung entscheidet, ob sie geeignet ist; es darf eine andere Fertigkeit sein. Der Helfer zahlt 1 Hoffnung und trägt die Kosten in seinem eigenen Bogen ein.">
                 <IconButton
                   size="small"
                   aria-label="Information zu Unterstützung"

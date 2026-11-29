@@ -1,3 +1,4 @@
+import { isInitialVirtue, VIRTUES } from "../../assets/Virtues";
 import { validateCharacter } from "../../storage/validation";
 import { Cultures } from "../../assets/Cultuers";
 import { Callings } from "../../assets/Callings";
@@ -28,6 +29,7 @@ function validField(key: string, value: unknown): boolean {
         "selectedCulture",
         "selectedCalling",
         "selectedReward",
+        "selectedVirtue",
         "cultureChoices",
         "patronSelection",
         "portraitChoice",
@@ -49,11 +51,36 @@ function validField(key: string, value: unknown): boolean {
     return record(value) && Cultures.some((x) => x.name === value.name);
   if (key === "selectedCalling")
     return record(value) && Callings.some((x) => x.name === value.name);
+  if (key === "virtueMode")
+    return value === "" || VIRTUES.some((virtue) => virtue.id === value);
+  if (key === "virtueSkills")
+    return (
+      strings(value) &&
+      value.length <= 2 &&
+      new Set(value).size === value.length &&
+      value.every((name) =>
+        Cultures.some((culture) =>
+          Object.values(culture.skills)
+            .flat()
+            .some((skill) => skill.name === name),
+        ),
+      )
+    );
+  if (key === "virtueAttribute")
+    return (
+      ["", "strength", "heart", "wits"].includes(String(value)) &&
+      typeof value === "string"
+    );
+  if (key === "selectedVirtue") return isInitialVirtue(value);
   if (key === "selectedReward")
     return (
       record(value) &&
       ALL_REWARDS.some(
-        (x) => JSON.stringify(x) === JSON.stringify(value.reward),
+        (x) =>
+          record(value.reward) &&
+          x.type === value.reward.type &&
+          (x.name === value.reward.name ||
+            x.aliases?.includes(String(value.reward.name))),
       ) &&
       record(value.equipment) &&
       typeof value.equipment.name === "string" &&
@@ -102,6 +129,23 @@ function validField(key: string, value: unknown): boolean {
     key.startsWith("experienceCombat:")
   )
     return ratings(value);
+  if (key.startsWith("calling:") && key.endsWith(":specialization")) {
+    const calling = Callings.find((entry) => entry.name === key.slice(8, -15));
+    return (
+      Boolean(calling) &&
+      (value === undefined ||
+        (calling!.distinctiveFeatureOptions?.includes(String(value)) === true &&
+          typeof value === "string"))
+    );
+  }
+  if (key === "callingSpecialization")
+    return (
+      value === undefined ||
+      (typeof value === "string" &&
+        Callings.some((calling) =>
+          calling.distinctiveFeatureOptions?.includes(value),
+        ))
+    );
   if (key.startsWith("culture:") && key.endsWith(":favorite")) {
     const culture = Cultures.find((entry) => entry.name === key.slice(8, -9));
     return (
@@ -147,6 +191,24 @@ export function parseDraft(raw: string): Draft {
   }
   // Resolve sources from the current catalog, including updated asset URLs.
   const fields = value.fields;
+  if (record(fields.selectedReward) && record(fields.selectedReward.reward)) {
+    const reward = fields.selectedReward.reward;
+    fields.selectedReward = {
+      ...fields.selectedReward,
+      reward: ALL_REWARDS.find(
+        (entry) =>
+          entry.type === reward.type &&
+          (entry.name === reward.name ||
+            entry.aliases?.includes(String(reward.name))),
+      )!,
+    };
+  }
+  const reward = ALL_REWARDS.find((entry) =>
+    [entry.name, ...(entry.aliases ?? [])].includes(
+      fields.rewardName as string,
+    ),
+  );
+  if (reward) fields.rewardName = reward.name;
   if (record(fields.selectedCulture))
     fields.selectedCulture = Cultures.find(
       (x) =>

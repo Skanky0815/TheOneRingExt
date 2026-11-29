@@ -1,3 +1,5 @@
+import { Callings as AVAILABLE_CALLINGS } from "../../assets/Callings";
+import { CALLING_ILLUSTRATIONS } from "../../assets/illustrations";
 import { PREPARED_CALLINGS } from "../../assets/PreparedCallings";
 import { PREPARED_CULTURES } from "../../assets/PreparedCultures";
 import { PATRONS } from "../../assets/Patrons";
@@ -37,8 +39,6 @@ import image20 from "../../assets/img/illustrations/Spear.webp";
 import image21 from "../../assets/img/illustrations/GreatSpear.webp";
 import image22 from "../../assets/img/illustrations/Helm.webp";
 import { Cultures as PLAYABLE_CULTURES } from "../../assets/Cultuers";
-import image25 from "../../assets/img/illustrations/captain.webp";
-import image26 from "../../assets/img/illustrations/messenger.webp";
 type Illustration = { name: string; src?: string };
 const byName = (a: Illustration, b: Illustration) =>
   a.name.localeCompare(b.name, "de");
@@ -53,8 +53,10 @@ const cultures: Illustration[] = [
   })),
 ].sort(byName);
 const callings: Illustration[] = [
-  { name: "Befehlshaber", src: image25 },
-  { name: "Bote", src: image26 },
+  ...AVAILABLE_CALLINGS.map((calling) => ({
+    name: calling.name,
+    src: CALLING_ILLUSTRATIONS[calling.name],
+  })),
   ...PREPARED_CALLINGS.map((calling) => ({
     name: calling.name,
     src: calling.image,

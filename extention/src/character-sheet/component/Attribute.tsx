@@ -5,6 +5,7 @@ import ValueInput from "./ValueInput.tsx";
 
 interface AttributeProps {
   title: string;
+  targetNumber?: number;
   value: number;
   derivedValue: number;
   derivedValueLabel: string;
@@ -13,6 +14,7 @@ interface AttributeProps {
 
 export default function Attribute({
   title,
+  targetNumber,
   value,
   derivedValue,
   derivedValueLabel,
@@ -27,7 +29,7 @@ export default function Attribute({
         <ValueInput
           label={"sw"}
           labelPosition="bottom-left"
-          value={getAttributeTargetNumber(value)}
+          value={targetNumber ?? getAttributeTargetNumber(value)}
           disabled
           size="large"
         />

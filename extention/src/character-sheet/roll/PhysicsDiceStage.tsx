@@ -18,11 +18,13 @@ export function PhysicsDiceStage({
   const [state, setState] = useState("Würfel werden vorbereitet …");
   const [error, setError] = useState<string | null>(null);
   const attribute = isAttributeRoll(roll);
+  const hasDice = roll.dice.featDice.length + roll.dice.successDice.length > 0;
   const result = attribute ? null : evaluateRoll(roll.plan, roll.dice);
   const summary = attribute
     ? `W6: ${roll.dice.successDice[0]} · Attributreihe ${roll.dice.successDice[0]}`
     : describeRoll(roll.label, result!);
   useEffect(() => {
+    if (roll.dice.featDice.length + roll.dice.successDice.length === 0) return;
     const controller = new AbortController();
     let dispose: (() => void) | undefined;
     let active = true;
@@ -94,7 +96,13 @@ export function PhysicsDiceStage({
             {roll.playerName}: {roll.label}
             {roll.visibility === "self" ? " · privat" : ""}
           </h2>
-          <span aria-live="polite">{error ? "Textergebnis" : state}</span>
+          <span aria-live="polite">
+            {roll.dice.featDice.length + roll.dice.successDice.length === 0
+              ? "Keine Würfel nötig"
+              : error
+                ? "Textergebnis"
+                : state}
+          </span>
         </div>
         <button onClick={onClose} aria-label="Würfelfläche schließen">
           Schließen
@@ -103,7 +111,7 @@ export function PhysicsDiceStage({
       <div ref={host} className="tor-dice-canvas" aria-hidden="true" />
       <footer className="tor-dice-summary">
         <p role="status">{summary}</p>
-        {error && <p role="alert">{error}</p>}
+        {hasDice && error && <p role="alert">{error}</p>}
         <ul aria-label="Einzelwürfel">
           {[
             ...roll.dice.featDice.map((value, index) => ({

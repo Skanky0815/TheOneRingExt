@@ -16,7 +16,12 @@ interface CallingProps {
 }
 
 export const CallingStep = ({ onNext, onBack }: CallingProps) => {
-  const { selectedCalling, addCalling, callingFavorites } = useCreate();
+  const {
+    selectedCalling,
+    addCalling,
+    callingFavorites,
+    callingSpecialization,
+  } = useCreate();
   const [active, setActive] = useDraftState<string | null>(
     "callingActive",
     null,
@@ -29,7 +34,16 @@ export const CallingStep = ({ onNext, onBack }: CallingProps) => {
         <StepActions
           onNext={onNext}
           onBack={onBack}
-          nextDisabled={active !== null || !selectedCalling}
+          nextDisabled={
+            active !== null ||
+            !selectedCalling ||
+            Boolean(
+              selectedCalling.distinctiveFeatureOptions &&
+              !selectedCalling.distinctiveFeatureOptions.includes(
+                callingSpecialization ?? "",
+              ),
+            )
+          }
         />
       }
     >
@@ -57,6 +71,11 @@ export const CallingStep = ({ onNext, onBack }: CallingProps) => {
           selected={calling.name === selectedCalling?.name}
           initialFavorites={
             calling.name === selectedCalling?.name ? callingFavorites : []
+          }
+          initialSpecialization={
+            calling.name === selectedCalling?.name
+              ? callingSpecialization
+              : undefined
           }
           open
           onCancel={() => setActive(null)}

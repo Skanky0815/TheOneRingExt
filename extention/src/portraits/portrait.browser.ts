@@ -24,7 +24,7 @@ describe("Runde Porträts und persistente Sicherungen", () => {
       const [saved] = await createIndexedDbStore(dbName).list("a");
       expect(saved.portrait).toEqual(portrait);
       const backup = serializeCharacters([saved]);
-      expect(JSON.parse(backup).version).toBe(4);
+      expect(JSON.parse(backup).version).toBe(6);
       const imported = parseCharacters(backup);
       await store.importCopies("a", imported);
       const rows = await store.list("a");

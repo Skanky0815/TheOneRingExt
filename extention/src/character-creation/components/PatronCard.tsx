@@ -67,6 +67,12 @@ export default function PatronCard({
             {patron.name}
           </Typography>
           <Typography variant="body2">{patron.description}</Typography>
+          <Typography variant="body2" sx={{ mt: 1 }}>
+            Bevorzugte Berufungen: {patron.preferredCallings.join(", ")}
+          </Typography>
+          <Typography variant="body2" sx={{ mt: 0.5 }}>
+            Ziel: {patron.goal}
+          </Typography>
           <Divider sx={{ my: 2 }} />
           <Typography variant="subtitle2">
             Gemeinschaftsbonus: +{patron.bonus}

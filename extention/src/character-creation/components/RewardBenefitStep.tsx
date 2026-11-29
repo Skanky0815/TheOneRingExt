@@ -1,3 +1,5 @@
+import { VirtueSelection } from "./VirtueSelection";
+import { isInitialVirtue } from "../../assets/Virtues";
 import { useDraftState } from "../drafts/context";
 import { CreationStepLayout } from "./CreationStepLayout";
 import {
@@ -27,7 +29,12 @@ export const RewardBenefitStep = ({
   onNext,
   onBack,
 }: RewardBenefitStepProps) => {
-  const { character, selectedReward: initReward, addReward } = useCreate();
+  const {
+    character,
+    selectedVirtue,
+    selectedReward: initReward,
+    addReward,
+  } = useCreate();
   const [selectedReward, setSelectedReward] = useDraftState<string | undefined>(
     "rewardName",
     initReward?.reward.name,
@@ -40,13 +47,21 @@ export const RewardBenefitStep = ({
         <StepActions
           onNext={onNext}
           onBack={onBack}
-          nextDisabled={character.sheet.rewards.length !== 1}
+          nextDisabled={
+            character.sheet.rewards.length !== 1 ||
+            !isInitialVirtue(selectedVirtue)
+          }
         />
       }
     >
-      <Stack direction="row" spacing={2}>
+      <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
         <Box sx={{ flex: 1 }}>
           <Typography variant="h3">Anfangsbelohnung</Typography>
+          <Typography variant="body2" sx={{ mb: 1 }}>
+            Wähle eine Belohnung. Jede Verbesserung ist pro Gegenstand nur
+            einmal möglich; weitere Belohnungen erhältst du bei neuen
+            Tapferkeitsrängen.
+          </Typography>
 
           {ALL_REWARDS.map((reward) => (
             <Accordion
@@ -77,10 +92,7 @@ export const RewardBenefitStep = ({
         </Box>
         <Box sx={{ flex: 1 }}>
           <Typography variant="h3">Vorteil</Typography>
-          <Typography>
-            Die Auswahl der allgemeinen Vorteile und ihre Effekte werden nach
-            dem laufenden Regelabgleich ergänzt.
-          </Typography>
+          <VirtueSelection />
         </Box>
       </Stack>
 

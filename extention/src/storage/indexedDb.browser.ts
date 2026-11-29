@@ -301,3 +301,19 @@ describe("echte IndexedDB", () => {
   });
 
 });
+
+it("bucht zwei Hoffnungspunkte atomar ab und erstattet genau diese Kosten", async () => {
+  const { name, store } = fresh();
+  await store.create("player", { ...character, sheet: { ...character.sheet, currentStats: { ...character.sheet.currentStats, hope: 3, fatigue: 2, shadow: 1 } } });
+  const results = await Promise.allSettled([
+    store.changeHope("player", character.id, -2),
+    createIndexedDbStore(name).changeHope("player", character.id, -2),
+  ]);
+  expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+  expect(results.filter((result) => result.status === "rejected")).toHaveLength(1);
+  const [saved] = await store.list("player");
+  expect(saved.sheet.currentStats).toMatchObject({ hope: 1, fatigue: 2, shadow: 1 });
+  await store.changeHope("player", character.id, 2);
+  expect((await store.list("player"))[0].sheet.currentStats.hope).toBe(3);
+  await expect(store.changeHope("other", character.id, -2)).rejects.toThrow();
+});

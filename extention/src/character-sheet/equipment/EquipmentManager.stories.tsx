@@ -7,7 +7,12 @@ import WarGearBox from "../component/WarGearBox";
 import WitsBox from "../component/WitsBox";
 import { character } from "../../storybook/fixtures";
 import { resetStore, failStore } from "../../storybook/characterStore";
-import { ALL_WEAPONS, ALL_HELM, ALL_SHIELDS } from "../../assets/WarGear";
+import {
+  ALL_WEAPONS,
+  ALL_HELM,
+  ALL_SHIELDS,
+  ALL_ARMORS,
+} from "../../assets/WarGear";
 import { applyEquipmentCommand } from "./inventory";
 
 function Example() {
@@ -186,7 +191,9 @@ export const HobbitAltbestand: Story = {
     const element = await body.findByRole("dialog");
     await waitFor(() => expect(element).toBeVisible());
     const dialog = within(element);
-    expect(dialog.getByRole("option", { name: "Schwert" })).toBeDisabled();
+    expect(
+      dialog.queryByRole("option", { name: "Schwert" }),
+    ).not.toBeInTheDocument();
     expect(
       dialog.getByRole("option", { name: "Kurzschwert" }),
     ).not.toBeDisabled();
@@ -213,5 +220,50 @@ export const HobbitAltbestand: Story = {
     expect(
       await dialog.findByRole("region", { name: /Kurzschwert – Gegenstand/ }),
     ).toBeVisible();
+  },
+};
+
+export const LebensstandardSperrtAnlegen: Story = {
+  beforeEach: () =>
+    resetStore([
+      {
+        ...character,
+        sheet: {
+          ...character.sheet,
+          culture: "Elben aus Lindon",
+          weapons: [],
+          armor: ALL_ARMORS[2],
+          shield: null,
+          helm: null,
+        },
+      },
+    ]),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Ausrüstung verwalten" }),
+    );
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      "dialog",
+    );
+    await waitFor(() => expect(dialog).toBeVisible());
+    const ui = within(dialog);
+    await userEvent.selectOptions(ui.getByLabelText("Ausrüstungsart"), "Armor");
+    await expect(
+      ui.queryByRole("option", { name: "Kettenhemd" }),
+    ).not.toBeInTheDocument();
+    await expect(
+      ui.queryByRole("option", { name: "Kettenrüstung" }),
+    ).not.toBeInTheDocument();
+    const item = within(ui.getByRole("region", { name: /Kettenhemd/ }));
+    await expect(item.getByText(/mindestens den Lebensstandard/)).toBeVisible();
+    await userEvent.click(item.getByRole("button", { name: "Ablegen" }));
+    await waitFor(() =>
+      expect(item.getByRole("button", { name: "Anlegen" })).toBeDisabled(),
+    );
+    await userEvent.click(item.getByRole("button", { name: "Zurücklassen" }));
+    await waitFor(() =>
+      expect(item.getByRole("button", { name: "Aufnehmen" })).toBeEnabled(),
+    );
   },
 };

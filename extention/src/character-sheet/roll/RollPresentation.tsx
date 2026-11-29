@@ -157,11 +157,15 @@ export function RollResultDialog({
         <Typography role="status" sx={{ mb: 2 }}>
           {describeRoll(roll.label, result)}
         </Typography>
-        <Typography variant="h4">Heldenwürfel</Typography>
+        {roll.dice.featDice.length > 0 && (
+          <Typography variant="h4">Heldenwürfel</Typography>
+        )}
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: `repeat(${roll.dice.featDice.length}, minmax(0, 160px))`,
+            gridTemplateColumns: roll.dice.featDice.length
+              ? `repeat(${roll.dice.featDice.length}, minmax(0, 160px))`
+              : undefined,
             justifyContent: "center",
             gap: 1,
             mb: 2,
@@ -200,7 +204,9 @@ export function RollResultDialog({
           </>
         )}
         <Typography variant="body2" sx={{ mt: 2 }}>
-          ᚷ = Gandalf · Auge = 0 · ✦ = Erfolgszeichen (6)
+          {roll.plan.magical
+            ? "✦ = Erfolgszeichen (6) · Kein Heldenwürfel bei magischem Erfolg"
+            : "ᚷ = Gandalf · Auge = 0 · ✦ = Erfolgszeichen (6)"}
         </Typography>
         <FormControlLabel
           label="Würfel animieren"

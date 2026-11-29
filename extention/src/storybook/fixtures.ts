@@ -8,6 +8,7 @@ import { CombatCapabilities } from "../assets/CombatCapabilities";
 export const culture = Cultures.find((c) => c.name === "Waldläufer des Nordens")!;
 export const calling = Callings[0];
 export const character: Character = {
+  dataVersion: 1,
   id: "storybook-hero",
   roomId: "storybook-room",
   name: "Alaric",

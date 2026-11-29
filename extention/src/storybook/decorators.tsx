@@ -1,3 +1,5 @@
+import { applyInitialVirtue } from "../character-creation/helper/applyInitialVirtue";
+import type { InitialVirtue } from "../assets/Virtues";
 import applyInitialReward from "../character-creation/helper/applyInitialReward";
 import type { Decorator } from "@storybook/react-vite";
 import {
@@ -93,6 +95,9 @@ function PreparedCreation({
   const [character, setCharacter] = useState(() =>
     structuredClone(initialCharacter),
   );
+  const [selectedVirtue, setVirtue] = useState<InitialVirtue | null>(
+    initialCharacter.sheet.initialVirtue ?? null,
+  );
   const [portraitChoice, setPortraitChoice] = useState<string | null>(null);
   const [reward, setReward] =
     useState<NonNullable<CreationState>["selectedReward"]>(null);
@@ -114,7 +119,10 @@ function PreparedCreation({
     },
     character: {
       ...character,
-      sheet: applyInitialReward(character.sheet, reward),
+      sheet: applyInitialVirtue(
+        applyInitialReward(character.sheet, reward),
+        selectedVirtue,
+      ),
     },
     selectedCulture:
       Cultures.find((item) => item.name === character.sheet.culture) ?? culture,
@@ -127,6 +135,8 @@ function PreparedCreation({
     setPatron: fn(),
     selectedCalling:
       Callings.find((item) => item.name === character.sheet.calling) ?? calling,
+    selectedVirtue,
+    setVirtue,
     selectedReward: reward,
     addCulture: fn(),
     addCalling: fn(),

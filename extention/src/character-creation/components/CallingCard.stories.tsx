@@ -1,6 +1,7 @@
+import { Callings } from "../../assets/Callings";
 import { CallingPreview, callingOptions } from "../../storybook/CardPreviews";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, within, userEvent } from "storybook/test";
 import { calling } from "../../storybook/fixtures";
 import { selectCalling } from "../../storybook/interactions";
 const meta = {
@@ -56,6 +57,91 @@ export const Default: StoryObj<typeof meta> = {
     await expect(args.onSelect).toHaveBeenCalledWith(
       calling,
       calling.favoriteSkills.skills.slice(0, calling.favoriteSkills.limit),
+    );
+  },
+};
+
+export const Gelehrter: StoryObj<typeof meta> = {
+  args: { calling: "Gelehrter" },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const calling = Callings.find((item) => item.name === "Gelehrter")!;
+    const confirm = canvas.getByRole("button", {
+      name: "Gelehrter übernehmen",
+    });
+    expect(confirm).toBeDisabled();
+    for (const skill of calling.favoriteSkills.skills.slice(0, 2))
+      await userEvent.click(canvas.getByRole("button", { name: skill }));
+    expect(confirm).toBeEnabled();
+    await userEvent.click(confirm);
+    expect(args.onSelect).toHaveBeenCalledWith(
+      calling,
+      calling.favoriteSkills.skills.slice(0, 2),
+    );
+  },
+};
+
+export const Hüter: StoryObj<typeof meta> = {
+  args: { calling: "Hüter" },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const calling = Callings.find((item) => item.name === "Hüter")!;
+    const confirm = canvas.getByRole("button", { name: "Hüter übernehmen" });
+    expect(confirm).toBeDisabled();
+    for (const skill of calling.favoriteSkills.skills.slice(0, 2))
+      await userEvent.click(canvas.getByRole("button", { name: skill }));
+    expect(confirm).toBeEnabled();
+    await userEvent.click(confirm);
+    expect(args.onSelect).toHaveBeenCalledWith(
+      calling,
+      calling.favoriteSkills.skills.slice(0, 2),
+    );
+  },
+};
+
+export const Schatzsucher: StoryObj<typeof meta> = {
+  args: { calling: "Schatzsucher" },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const calling = Callings.find((item) => item.name === "Schatzsucher")!;
+    const confirm = canvas.getByRole("button", {
+      name: "Schatzsucher übernehmen",
+    });
+    expect(confirm).toBeDisabled();
+    for (const skill of calling.favoriteSkills.skills.slice(0, 2))
+      await userEvent.click(canvas.getByRole("button", { name: skill }));
+    expect(confirm).toBeEnabled();
+    await userEvent.click(confirm);
+    expect(args.onSelect).toHaveBeenCalledWith(
+      calling,
+      calling.favoriteSkills.skills.slice(0, 2),
+    );
+  },
+};
+
+export const Streiter: StoryObj<typeof meta> = {
+  args: { calling: "Streiter" },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const confirm = canvas.getByRole("button", { name: "Streiter übernehmen" });
+    await userEvent.click(canvas.getByRole("button", { name: "Athletik" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Jagen" }));
+    expect(confirm).toBeDisabled();
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: /^Zusätzliches Einzigartiges Merkmal/,
+      }),
+    );
+    expect(canvas.getAllByRole("radio")).toHaveLength(6);
+    await userEvent.click(canvas.getByRole("radio", { name: "Orks" }));
+    expect(confirm).toBeEnabled();
+    await userEvent.click(canvas.getByRole("radio", { name: "Untote" }));
+    expect(canvas.getByRole("radio", { name: "Orks" })).not.toBeChecked();
+    await userEvent.click(confirm);
+    expect(args.onSelect).toHaveBeenCalledWith(
+      Callings.find((item) => item.name === "Streiter"),
+      ["Athletik", "Jagen"],
+      "Untote",
     );
   },
 };

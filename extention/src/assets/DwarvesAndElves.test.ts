@@ -127,12 +127,14 @@ describe("Zwerge und Elben: bereitgestellte GRW-Fotos", () => {
     },
   );
   it.each([...ALL_WEAPONS, ...ALL_SHIELDS])(
-    "Naugrim: prüft $name, ohne die Elben einzuschränken",
+    "Naugrim und Lebensstandard: prüft $name für Zwerge und Elben",
     (gear) => {
       expect(Boolean(cultureEquipmentProblem(dwarves, gear))).toBe(
         ["Großbogen", "Langspeer", "Großes Schild"].includes(gear.name),
       );
-      expect(cultureEquipmentProblem(elves, gear)).toBeNull();
+      expect(cultureEquipmentProblem(elves, gear) === null).toBe(
+        !["Schild", "Großes Schild"].includes(gear.name),
+      );
     },
   );
   it("weist unzulässige Zwergenausrüstung bei Inventaränderungen ab", () => {

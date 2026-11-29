@@ -162,12 +162,15 @@ describe("Ausrüstungsverwaltung (#17)", () => {
     expect(sheet.currentStats).toEqual(offShield.currentStats);
   });
   it("lässt Waffen und Schild zurück und nimmt sie ohne automatisches Anlegen wieder auf", () => {
-    let sheet = change(base, {
-      type: "add",
-      id: "shield",
-      kind: "Shield",
-      name: "Schild",
-    });
+    let sheet = change(
+      { ...base, culture: "Bardinger" },
+      {
+        type: "add",
+        id: "shield",
+        kind: "Shield",
+        name: "Schild",
+      },
+    );
     sheet = change(sheet, { type: "equip", id: "shield" });
     sheet = change(sheet, {
       type: "location",
@@ -207,7 +210,7 @@ describe("Ausrüstungsverwaltung (#17)", () => {
       change(sheet, { type: "add", id: "new", kind: "Weapon", name: "Laser" }),
     ).toThrow("Katalog");
   });
-  it("überträgt vollständige Inventare samt IDs, Griff und Ablageort mit JSON v4", () => {
+  it("überträgt vollständige Inventare samt IDs, Griff und Ablageort mit JSON v6", () => {
     let sheet = change(base, {
       type: "add",
       id: "long",
@@ -216,7 +219,7 @@ describe("Ausrüstungsverwaltung (#17)", () => {
     });
     sheet = change(sheet, { type: "equip", id: "long", hands: 2 });
     const json = serializeCharacters([{ ...character, sheet }]);
-    expect(JSON.parse(json).version).toBe(4);
+    expect(JSON.parse(json).version).toBe(6);
     expect(parseCharacters(json)[0].sheet).toEqual(sheet);
     const legacy = JSON.parse(serializeCharacters([character]));
     legacy.version = 3;

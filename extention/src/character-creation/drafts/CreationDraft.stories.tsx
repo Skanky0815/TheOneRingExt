@@ -12,14 +12,18 @@ import OwlbearContext from "../../context/OwlbearContext";
 import { CreationDraftProvider } from "./CreationDraftProvider";
 import { CreateContextProvider } from "../context/CreateContext";
 import CharacterCreation from "../CharacterCreation";
-import { selectCulture, selectCalling } from "../../storybook/interactions";
+import {
+  spendStartingExperience,
+  selectCulture,
+  selectCalling,
+} from "../../storybook/interactions";
 import { culture, calling } from "../../storybook/fixtures";
 import { draftKey, parseDraft } from "./storage";
 
 const scope = { playerId: "draft-story", roomId: "draft-room" };
 const key = draftKey("owlbear", scope.playerId, scope.roomId);
 const saved: Character[] = [];
-function Prepare() {
+function Prepare({ oldBudget = false }: { oldBudget?: boolean }) {
   const context = useCreate();
   const [, setStep] = useDraftState("activeStep", 0);
   return (
@@ -42,18 +46,25 @@ function Prepare() {
           calling,
           calling.favoriteSkills.skills.slice(0, calling.favoriteSkills.limit),
         );
-        const skill = Object.values(culture.skills)
+        Object.values(culture.skills)
           .flat()
-          .find((x) => x.value === 0)!;
-        context.setSkillValue(skill, 4);
+          .filter((skill) => skill.value === 0)
+          .slice(0, 3)
+          .forEach((skill, index) =>
+            context.setSkillValue(
+              skill,
+              oldBudget ? (index === 0 ? 4 : 0) : 3 - index,
+            ),
+          );
         const sword = ALL_WEAPONS.find((x) => x.name === "Schwert")!;
         context.addWeapon(sword);
         context.addReward(
           ALL_REWARDS.find((x) => x.type === "harmful")!,
           sword,
         );
+        context.setVirtue({ id: "sure-shot" });
         context.setPatron("bilbo", 4);
-        setStep(6);
+        setStep(oldBudget ? 2 : 6);
       }}
     >
       Testheld vorbereiten
@@ -63,9 +74,11 @@ function Prepare() {
 function DraftFlow({
   prepare = false,
   failFirst = false,
+  oldBudget = false,
 }: {
   prepare?: boolean;
   failFirst?: boolean;
+  oldBudget?: boolean;
 }) {
   const [persist] = useState(() => {
     let fail = failFirst;
@@ -86,7 +99,7 @@ function DraftFlow({
       </Button>
       <CreationDraftProvider key={generation}>
         <CreateContextProvider persist={persist}>
-          {prepare && <Prepare />}
+          {prepare && <Prepare oldBudget={oldBudget} />}
           <CharacterCreation />
         </CreateContextProvider>
       </CreationDraftProvider>
@@ -127,11 +140,7 @@ export const ResumeExperience: Story = {
     const zeroSkill = Object.values(culture.skills)
       .flat()
       .find((s) => s.value === 0)!;
-    const row = canvas.getByText(zeroSkill.name, {
-      exact: true,
-    }).parentElement!;
-    within(row).getByRole("radio", { name: "4 Stars" }).focus();
-    await userEvent.keyboard("[Space]");
+    await spendStartingExperience(canvasElement);
     await expect(canvas.getByText("0 / 10 Punkte übrig")).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: "Erstellung neu laden" }),
@@ -152,7 +161,7 @@ export const ResumeExperience: Story = {
       Object.values(character.sheet.skills)
         .flat()
         .find((s) => s.name === zeroSkill.name)?.value,
-    ).toBe(4);
+    ).toBe(3);
     await userEvent.click(
       canvas.getByRole("button", { name: "Erstellung neu laden" }),
     );
@@ -246,5 +255,44 @@ export const ResumeOpenCulture: Story = {
     );
     dialog = within(await body.findByRole("dialog"));
     await expect(dialog.getAllByRole("checkbox")[0]).toBeChecked();
+  },
+};
+
+export const AltesErfahrungsbudget: Story = {
+  name: "Alten Entwurf mit elf statt zehn Punkten korrigieren",
+  args: { prepare: true, oldBudget: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Testheld vorbereiten" }),
+    );
+    expect(await canvas.findByText("-1 / 10 Punkte übrig")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(1),
+    );
+    expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
+    expect(localStorage.getItem(key)).toContain('"value":4');
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Erstellung neu laden" }),
+    );
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByRole("button", {
+        name: "Fortsetzen",
+      }),
+    );
+    expect(await canvas.findByText("-1 / 10 Punkte übrig")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getAllByRole("button", { name: "weiter" })).toHaveLength(1),
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Erfahrungsverteilung zurücksetzen" }),
+    );
+    expect(canvas.getByText("10 / 10 Punkte übrig")).toBeVisible();
+    await spendStartingExperience(canvasElement);
+    expect(canvas.getByText("0 / 10 Punkte übrig")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
+    expect(
+      await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" }),
+    ).toBeVisible();
   },
 };

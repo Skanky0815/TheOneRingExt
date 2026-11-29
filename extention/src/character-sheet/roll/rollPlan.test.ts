@@ -4,6 +4,7 @@ import {
   buildSkillRollPlan,
   defaultRollSelection,
   inspirationSources,
+  isShadowIllFavoured,
 } from "./rollPlan";
 import type { Skill } from "../context/CharacterSheetContext";
 const skill: Skill = { name: "Athletik", value: 2, favorite: true };
@@ -127,5 +128,56 @@ describe("Würfelplan", () => {
         .conditions,
     ).toEqual({ weary: true, miserable: false });
     expect(hero.sheet.currentStats.hope).toBe(1);
+  });
+});
+
+describe("Schatten und Benachteiligung nach GRW S. 20", () => {
+  it.each([
+    [9, "normal", "normal"],
+    [10, "normal", "illFavoured"],
+    [11, "normal", "illFavoured"],
+    [10, "favoured", "normal"],
+    [10, "illFavoured", "illFavoured"],
+    [10, "both", "normal"],
+  ] as const)(
+    "Schatten %i und Modus %s ergeben %s",
+    (shadow, mode, expected) => {
+      const hero = {
+        ...character,
+        sheet: {
+          ...character.sheet,
+          hope: 10,
+          currentStats: { ...character.sheet.currentStats, hope: 5, shadow },
+        },
+      };
+      const before = JSON.stringify(hero);
+      const plan = buildSkillRollPlan(hero, skill, 15, { ...defaults, mode });
+      expect(plan.mode).toBe(expected);
+      expect(plan.featDice).toEqual(
+        expected === "normal"
+          ? { count: 1, keep: "single" }
+          : { count: 2, keep: "worst" },
+      );
+      expect(plan.conditions.miserable).toBe(true);
+      expect(isShadowIllFavoured(hero)).toBe(shadow >= 10);
+      expect(plan.selection.mode).toBe(mode);
+      expect(JSON.stringify(hero)).toBe(before);
+    },
+  );
+  it("verwendet die maximale Hoffnung einschließlich Vorteil statt der aktuellen Hoffnung", () => {
+    const hero = {
+      ...character,
+      sheet: {
+        ...character.sheet,
+        hope: 12,
+        currentStats: { ...character.sheet.currentStats, hope: 1, shadow: 10 },
+      },
+    };
+    const plan = buildSkillRollPlan(hero, skill, 15, {
+      ...defaults,
+      mode: "normal",
+    });
+    expect(plan.conditions.miserable).toBe(true);
+    expect(plan.mode).toBe("normal");
   });
 });

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { Callings } from "../../assets/Callings";
 import { PREPARED_CALLINGS } from "../../assets/PreparedCallings";
 import { CallingStep } from "./CallingStep";
 import { withCreation } from "../../storybook/decorators";
@@ -36,7 +37,11 @@ export const Default: StoryObj<typeof meta> = {
     ).toBeVisible();
     await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
     await expect(canvas.queryByRole("tab")).not.toBeInTheDocument();
-    await expect(canvas.getAllByText("Noch nicht verfügbar")).toHaveLength(4);
+    await expect(canvas.queryAllByText("Noch nicht verfügbar")).toHaveLength(0);
+    for (const calling of Callings)
+      expect(
+        canvas.getByRole("button", { name: `${calling.name} auswählen` }),
+      ).toBeEnabled();
     for (const calling of PREPARED_CALLINGS) {
       const heading = canvas.getByRole("heading", { name: calling.name });
       await expect(heading).toBeVisible();

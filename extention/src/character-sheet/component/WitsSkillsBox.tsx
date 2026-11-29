@@ -1,4 +1,4 @@
-import { getAttributeTargetNumber } from "../helper/attributeCheck.ts";
+import { getSheetAttributeTargetNumber } from "../helper/attributeCheck.ts";
 import useCharacterSheet from "../hook/useCharacterSheet.ts";
 import SkillBox from "./SkillBox.tsx";
 
@@ -8,7 +8,7 @@ export const WitsSkillsBox = () => {
   return (
     <SkillBox
       skills={character?.sheet.skills.wits || []}
-      tn={getAttributeTargetNumber(character?.sheet.wits || 0)}
+      tn={getSheetAttributeTargetNumber(character?.sheet, "wits")}
     />
   );
 };

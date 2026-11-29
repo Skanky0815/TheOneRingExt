@@ -35,7 +35,7 @@ export function findSheetDetail(
       [
         entry.name,
         ...("originalName" in entry ? [entry.originalName] : []),
-      ].some((name) => normalize(name) === query),
+      ].some((name) => typeof name === "string" && normalize(name) === query),
     );
     return (
       calling && {
@@ -55,7 +55,7 @@ export function findSheetDetail(
         patron.id,
         patron.name,
         ...("aliases" in patron ? patron.aliases : []),
-      ].some((name) => normalize(name) === query),
+      ].some((name) => typeof name === "string" && normalize(name) === query),
     );
   }
   const culture = [...Cultures, ...PREPARED_CULTURES].find(

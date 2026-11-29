@@ -1,3 +1,4 @@
+import { getSheetAttributeTargetNumber } from "../../character-sheet/helper/attributeCheck";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Alert, Button, Stack } from "@mui/material";
@@ -38,7 +39,12 @@ function Controls() {
   const prepare = () => {
     chooseCulture("strength");
     chooseCalling(0);
-    context.setSkillValue(zeroSkill, 4);
+    context.setVirtue({ id: "sure-shot" });
+    Object.values(culture.skills)
+      .flat()
+      .filter((skill) => skill.value === 0)
+      .slice(0, 3)
+      .forEach((skill, index) => context.setSkillValue(skill, 3 - index));
     const sword = ALL_WEAPONS.find((weapon) => weapon.name === "Schwert")!;
     context.addWeapon(sword);
     context.addReward(
@@ -51,6 +57,39 @@ function Controls() {
   return (
     <Stack spacing={1}>
       <Button onClick={prepare}>Testheld vorbereiten</Button>
+      {(["confidence", "hardiness", "nimbleness", "sure-shot"] as const).map(
+        (id) => (
+          <Button key={id} onClick={() => context.setVirtue({ id })}>
+            Vorteil {id}
+          </Button>
+        ),
+      )}
+      <Button
+        onClick={() => context.setVirtue({ id: "prowess", attribute: "heart" })}
+      >
+        Vorteil Tüchtigkeit Mut
+      </Button>
+      <Button
+        onClick={() =>
+          context.setVirtue({ id: "mastery", skills: ["Handwerk", "Heilen"] })
+        }
+      >
+        Vorteil Können
+      </Button>
+      {[undefined, "Orks", "Trolle"].map((enemy) => (
+        <Button
+          key={enemy ?? "none"}
+          onClick={() =>
+            context.addCalling(
+              Callings.find((item) => item.name === "Streiter")!,
+              ["Athletik", "Jagen"],
+              enemy,
+            )
+          }
+        >
+          Streiter: {enemy ?? "ohne Feindart"}
+        </Button>
+      ))}
       <Button
         onClick={() =>
           context.addCulture(
@@ -233,7 +272,7 @@ export const SourceChanges: Story = {
         Object.values(hero.sheet.skills)
           .flat()
           .find((skill) => skill.name === zeroSkill.name)?.value,
-      ).toBe(4);
+      ).toBe(3);
     }
     await userEvent.click(canvas.getByRole("button", { name: "Bote wählen" }));
     await userEvent.click(canvas.getByRole("button", { name: "Bote wählen" }));
@@ -453,5 +492,101 @@ export const HobbitEquipmentGuard: Story = {
       ),
     ).toBe(true);
     expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+  },
+};
+
+export const StreiterFeindwissen: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Testheld vorbereiten" }),
+    );
+    const before = read(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Streiter: ohne Feindart" }),
+    );
+    expect(read(canvasElement)).toEqual(before);
+    expect(canvas.getByRole("alert")).toHaveTextContent("Feindart");
+    for (const enemy of ["Orks", "Trolle"]) {
+      await userEvent.click(
+        canvas.getByRole("button", { name: `Streiter: ${enemy}` }),
+      );
+      const hero = read(canvasElement);
+      expect(hero.sheet.shadowPath).toBe("Fluch der Rache");
+      expect(
+        hero.sheet.features.filter((name) => name.startsWith("Feindwissen")),
+      ).toEqual([`Feindwissen: ${enemy}`]);
+      expect(hero.sheet.features).not.toContain("Führung");
+    }
+    await userEvent.click(canvas.getByRole("button", { name: "Bote wählen" }));
+    const hero = read(canvasElement);
+    expect(hero.sheet.features).toContain("Volkskunde");
+    expect(
+      hero.sheet.features.some((name) => name.startsWith("Feindwissen")),
+    ).toBe(false);
+  },
+};
+
+export const VorteileWechseln: Story = {
+  name: "Anfangsvorteile wechseln ohne Stapelung",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Testheld vorbereiten" }),
+    );
+    const base = read(canvasElement).sheet;
+    for (let i = 0; i < 2; i++)
+      await userEvent.click(
+        canvas.getByRole("button", { name: "Vorteil confidence" }),
+      );
+    expect(read(canvasElement).sheet.hope).toBe(base.hope + 2);
+    expect(read(canvasElement).sheet.currentStats).toEqual(base.currentStats);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Vorteil hardiness" }),
+    );
+    expect(read(canvasElement).sheet.hope).toBe(base.hope);
+    expect(read(canvasElement).sheet.endurance).toBe(base.endurance + 2);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Vorteil nimbleness" }),
+    );
+    expect(read(canvasElement).sheet.parry).toBe(base.parry + 1);
+    expect(read(canvasElement).sheet.endurance).toBe(base.endurance);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Vorteil Tüchtigkeit Mut" }),
+    );
+    expect(read(canvasElement).sheet.heart).toBe(base.heart);
+    expect(
+      getSheetAttributeTargetNumber(read(canvasElement).sheet, "heart"),
+    ).toBe(19 - base.heart);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Vorteil Können" }),
+    );
+    expect(
+      read(canvasElement).sheet.skills.strength.find(
+        (skill) => skill.name === "Handwerk",
+      )!.favorite,
+    ).toBe(true);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Vorteil confidence" }),
+    );
+    expect(
+      read(canvasElement).sheet.skills.strength.find(
+        (skill) => skill.name === "Handwerk",
+      )!.favorite,
+    ).toBe(false);
+    await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
+    await waitFor(() =>
+      expect(
+        requests.find((request) => request.method === "post")?.data,
+      ).toMatchObject({
+        sheet: {
+          hope: base.hope + 2,
+          initialVirtue: { id: "confidence" },
+          wisdom: 1,
+          valour: 1,
+          currentStats: { hope: base.hope + 2 },
+        },
+      }),
+    );
   },
 };

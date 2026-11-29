@@ -58,8 +58,14 @@ export function parsePublicRoll(
       conditions = record(plan.conditions),
       dice = record(raw.dice);
     if (
-      !(feat.count === 1 && feat.keep === "single") &&
-      !(feat.count === 2 && (feat.keep === "best" || feat.keep === "worst"))
+      (plan.magical !== undefined && typeof plan.magical !== "boolean") ||
+      (plan.magical === true
+        ? !(feat.count === 0 && feat.keep === "none")
+        : !(feat.count === 1 && feat.keep === "single") &&
+          !(
+            feat.count === 2 &&
+            (feat.keep === "best" || feat.keep === "worst")
+          ))
     )
       return null;
     if (
@@ -88,8 +94,9 @@ export function parsePublicRoll(
       visibility: "everyone",
       provider: "native",
       plan: {
+        ...(plan.magical === true ? { magical: true } : {}),
         featDice: {
-          count: feat.count as 1 | 2,
+          count: feat.count as 0 | 1 | 2,
           keep: feat.keep as EvaluationPlan["featDice"]["keep"],
         },
         successDice: Number(plan.successDice),

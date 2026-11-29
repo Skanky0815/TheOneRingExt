@@ -127,13 +127,15 @@ describe("Hobbits: GRW-Fotos S. 36–37", () => {
       ).toBeNull();
     },
   );
-  it("sperrt nur das große Schild, nicht gewöhnliche Schilde oder Rüstung", () => {
+  it("sperrt das große Schild und Kettenrüstung, erlaubt sonst den gewöhnlichen Lebensstandard", () => {
     for (const shield of ALL_SHIELDS)
       expect(cultureEquipmentProblem(hobbits, shield) === null).toBe(
         shield.name !== "Großes Schild",
       );
     for (const armor of ALL_ARMORS)
-      expect(cultureEquipmentProblem(hobbits, armor)).toBeNull();
+      expect(cultureEquipmentProblem(hobbits, armor) === null).toBe(
+        armor.name !== "Kettenrüstung",
+      );
   });
   it("prüft die Regel im Speicherbefehl, erhält Altbestand und lässt ihn ablegen", () => {
     const sheet = {
@@ -210,6 +212,7 @@ describe("Hobbits: GRW-Fotos S. 36–37", () => {
       sheet: {
         ...character.sheet,
         culture: hobbits.name,
+        initialVirtue: { id: "sure-shot" as const },
         weapons: [
           {
             ...ALL_WEAPONS.find((item) => item.name === "Kurzschwert")!,
@@ -219,8 +222,15 @@ describe("Hobbits: GRW-Fotos S. 36–37", () => {
         shield: null,
         skills: {
           ...hobbits.skills,
+          strength: hobbits.skills.strength.map((skill) =>
+            skill.name === "Athletik" ? { ...skill, value: 1 } : skill,
+          ),
           wits: hobbits.skills.wits.map((skill) =>
-            skill.name === "Wissen" ? { ...skill, value: 4 } : skill,
+            skill.name === "Wissen"
+              ? { ...skill, value: 3 }
+              : skill.name === "Erkunden"
+                ? { ...skill, value: 2 }
+                : skill,
           ),
         },
         combatCapabilities: combat,

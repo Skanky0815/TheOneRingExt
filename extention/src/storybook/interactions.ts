@@ -118,3 +118,19 @@ export async function selectCalling(canvasElement: HTMLElement) {
       ).not.toBeInTheDocument(),
     );
 }
+
+export async function spendStartingExperience(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  const skills = Object.values(culture.skills)
+    .flat()
+    .filter((skill) => skill.value === 0)
+    .slice(0, 3);
+  for (const [index, skill] of skills.entries()) {
+    within(canvas.getByText(skill.name, { exact: true }).parentElement!)
+      .getByRole("radio", {
+        name: `${3 - index} Star${3 - index === 1 ? "" : "s"}`,
+      })
+      .focus();
+    await userEvent.keyboard("[Space]");
+  }
+}

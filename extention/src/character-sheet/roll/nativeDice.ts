@@ -26,7 +26,9 @@ export function rollNativeDice(
   next = randomUint32,
 ): TorDice {
   if (
-    ![1, 2].includes(plan.featDice.count) ||
+    (plan.magical
+      ? plan.featDice.count !== 0 || plan.featDice.keep !== "none"
+      : ![1, 2].includes(plan.featDice.count)) ||
     !Number.isInteger(plan.successDice) ||
     plan.successDice < 0 ||
     plan.successDice > MAX_SUCCESS_DICE

@@ -4,7 +4,11 @@ import { EditorApp } from "./EditorApp";
 import { createEditorRepository } from "./repository";
 import { createIndexedDbStore } from "../storage/indexedDb";
 import { character, culture } from "../storybook/fixtures";
-import { selectCulture, selectCalling } from "../storybook/interactions";
+import {
+  spendStartingExperience,
+  selectCulture,
+  selectCalling,
+} from "../storybook/interactions";
 import obr from "../storybook/obr";
 
 const database = "tor-editor-storybook-tests";
@@ -122,13 +126,7 @@ export const VollstaendigeErstellung: Story = {
     await selectCalling(canvasElement);
     await next();
     await canvas.findByRole("heading", { name: "Bisherige Erfahrung" });
-    const skill = Object.values(culture.skills)
-      .flat()
-      .find((item) => item.value === 0)!;
-    within(canvas.getByText(skill.name, { exact: true }).parentElement!)
-      .getByRole("radio", { name: "4 Stars" })
-      .focus();
-    await userEvent.keyboard("[Space]");
+    await spendStartingExperience(canvasElement);
     await next();
     await canvas.findByRole("heading", { name: "Anfängliche Ausrüstung" });
     await userEvent.click(
@@ -136,6 +134,9 @@ export const VollstaendigeErstellung: Story = {
     );
     await next();
     await canvas.findByRole("heading", { name: "Anfangsbelohnung" });
+    await userEvent.click(
+      canvas.getByRole("radio", { name: "Zielsicherheit" }),
+    );
     await userEvent.click(
       canvas.getByRole("button", { name: "Scharf (Weapon)" }),
     );

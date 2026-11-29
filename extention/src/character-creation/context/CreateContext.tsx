@@ -1,5 +1,8 @@
+import { isInitialVirtue, type InitialVirtue } from "../../assets/Virtues";
+import { applyInitialVirtue } from "../helper/applyInitialVirtue";
 import { cultureEquipmentProblem } from "../../assets/cultureEquipment";
 import { useDraftState, DraftContext } from "../drafts/context";
+import { CHARACTER_DATA_VERSION } from "../../storage/characterVersion";
 import { useUnsavedChanges } from "../../hook/useUnsavedChanges";
 import type { Portrait } from "../../portraits/portrait";
 import { creationProblems } from "../helper/validateCreation";
@@ -55,6 +58,7 @@ interface CreateContextValue {
   selectedCulture: Culture | null;
   cultureChoices: CultureChoices | null;
   callingFavorites: string[];
+  callingSpecialization?: string;
   patronSelection: { id: string; base: number } | null;
   setPatron: (id: string, base: number) => void;
   addCulture: (
@@ -66,7 +70,11 @@ interface CreateContextValue {
     favoriteSkill?: string,
   ) => void;
   selectedCalling: Calling | null;
-  addCalling: (calling: Calling, selectedFavoriteSkill: string[]) => void;
+  addCalling: (
+    calling: Calling,
+    selectedFavoriteSkill: string[],
+    specialization?: string,
+  ) => void;
   addPersonality: (name: string) => void;
   portraitChoice: string | null;
   setPortrait: (portrait: Portrait | null, choice?: string | null) => void;
@@ -85,6 +93,8 @@ interface CreateContextValue {
   addHelm: (helm: Helm | null) => void;
   addItem: (item: Item) => void;
   removeItem: (item: Item) => void;
+  selectedVirtue: InitialVirtue | null;
+  setVirtue: (choice: InitialVirtue | null) => void;
   selectedReward: { reward: Reward; equipment: Equipment } | null;
   addReward: (reward: Reward, equipment: Equipment) => void;
 }
@@ -127,9 +137,25 @@ export function CreateContextProvider({
     "callingFavorites",
     [],
   );
+  const [callingSpecialization, setCallingSpecialization] = useDraftState<
+    string | undefined
+  >("callingSpecialization", undefined);
   const [selectedCalling, setSelectedCalling] = useDraftState<Calling | null>(
     "selectedCalling",
     null,
+  );
+  const [selectedVirtue, setSelectedVirtue] =
+    useDraftState<InitialVirtue | null>("selectedVirtue", null);
+  const setVirtue = useCallback(
+    (choice: InitialVirtue | null) => {
+      if (choice !== null && !isInitialVirtue(choice)) {
+        setCreationError("Bitte einen gültigen Anfangsvorteil wählen.");
+        return;
+      }
+      setSelectedVirtue(choice);
+      setCreationError(null);
+    },
+    [setSelectedVirtue],
   );
   const [selectedReward, setSelectedReward] = useDraftState<{
     reward: Reward;
@@ -197,7 +223,8 @@ export function CreateContextProvider({
         !!selectedCulture ||
         !!selectedCalling ||
         !!patronSelection ||
-        !!selectedReward),
+        !!selectedReward ||
+        !!selectedVirtue),
   );
 
   const createCharacterMutation = useMutation({
@@ -241,16 +268,20 @@ export function CreateContextProvider({
   // Der Entwurf enthält immer die Grundausrüstung. Die einzige Anfangsbelohnung
   // wird daraus abgeleitet, sodass Wechsel und erneute Auswahl keine Boni stapeln.
   const rewardedCharacter = useMemo(() => {
-    const sheet = applyInitialReward(
-      applyCreationSources(
-        character.sheet,
-        selectedCulture,
-        cultureChoices?.features ?? [],
-        selectedCalling,
-        callingFavorites,
-        cultureChoices?.favoriteSkill,
+    const sheet = applyInitialVirtue(
+      applyInitialReward(
+        applyCreationSources(
+          character.sheet,
+          selectedCulture,
+          cultureChoices?.features ?? [],
+          selectedCalling,
+          callingFavorites,
+          cultureChoices?.favoriteSkill,
+          callingSpecialization,
+        ),
+        selectedReward,
       ),
-      selectedReward,
+      selectedVirtue,
     );
     return {
       ...character,
@@ -268,10 +299,12 @@ export function CreateContextProvider({
   }, [
     character,
     selectedReward,
+    selectedVirtue,
     selectedCulture,
     cultureChoices,
     selectedCalling,
     callingFavorites,
+    callingSpecialization,
     patronSelection,
   ]);
 
@@ -290,6 +323,7 @@ export function CreateContextProvider({
       cultureChoices,
       calling: selectedCalling,
       callingFavorites,
+      callingSpecialization,
       hasPatron: Boolean(patronSelection),
       base: experienceBase,
     });
@@ -301,6 +335,7 @@ export function CreateContextProvider({
     setCreationError(null);
     createCharacterMutation.mutate({
       ...rewardedCharacter,
+      dataVersion: CHARACTER_DATA_VERSION,
       name: rewardedCharacter.name.trim(),
       sheet: {
         ...rewardedCharacter.sheet,
@@ -315,6 +350,7 @@ export function CreateContextProvider({
     cultureChoices,
     selectedCalling,
     callingFavorites,
+    callingSpecialization,
     patronSelection,
     experienceBase,
   ]);
@@ -453,11 +489,26 @@ export function CreateContextProvider({
   );
 
   const addCalling = useCallback(
-    (calling: Calling, selectedFavoriteSkill: string[]) => {
+    (
+      calling: Calling,
+      selectedFavoriteSkill: string[],
+      specialization?: string,
+    ) => {
+      if (
+        calling.distinctiveFeatureOptions &&
+        !calling.distinctiveFeatureOptions.includes(specialization ?? "")
+      ) {
+        setCreationError("Bitte eine gültige Feindart für Feindwissen wählen.");
+        return;
+      }
+      setCreationError(null);
+      setCallingSpecialization(
+        calling.distinctiveFeatureOptions ? specialization : undefined,
+      );
       setSelectedCalling(calling);
       setCallingFavorites([...selectedFavoriteSkill]);
     },
-    [setSelectedCalling, setCallingFavorites],
+    [setSelectedCalling, setCallingFavorites, setCallingSpecialization],
   );
 
   const setSkillValue = useCallback(
@@ -516,6 +567,12 @@ export function CreateContextProvider({
 
   const addArmor = useCallback(
     (armor: Armor | null) => {
+      const problem = armor && cultureEquipmentProblem(selectedCulture, armor);
+      if (problem && character.sheet.armor?.name !== armor?.name) {
+        setCreationError(problem);
+        return;
+      }
+      setCreationError(null);
       setCharacter((prev) => ({
         ...prev,
         sheet: {
@@ -524,7 +581,7 @@ export function CreateContextProvider({
         },
       }));
     },
-    [setCharacter],
+    [setCharacter, selectedCulture, character.sheet.armor],
   );
   const addShield = useCallback(
     (shield: Shield | null) => {
@@ -598,6 +655,7 @@ export function CreateContextProvider({
         selectedCulture,
         cultureChoices,
         callingFavorites,
+        callingSpecialization,
         patronSelection,
         setPatron,
         addCulture,
@@ -621,6 +679,8 @@ export function CreateContextProvider({
         addHelm,
         addItem,
         removeItem,
+        selectedVirtue,
+        setVirtue,
         selectedReward,
         addReward,
       }}

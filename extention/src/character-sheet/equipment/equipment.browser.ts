@@ -70,7 +70,7 @@ describe("Inventar in echter Chromium-IndexedDB", () => {
       hero.sheet.currentStats.fatigue,
     );
     expect(equipmentLoad(saved.sheet)).toBe(
-      equipmentLoad(hero.sheet) - ALL_HELM[0].load + 4,
+      equipmentLoad(hero.sheet) - ALL_HELM[0].load + 6,
     );
     await store.importCopies(
       "player",
@@ -199,4 +199,41 @@ it("speichert Zwergenrüstung ohne wiederholtes Halbieren und erhält Ressourcen
   const roundtrip = parseCharacters(serializeCharacters([saved]))[0];
   expect(roundtrip.sheet).toEqual(saved.sheet);
   expect(equipmentLoad(roundtrip.sheet)).toBe(load);
+});
+
+it("sperrt Lebensstandard-Verstöße atomar und erhält den Charakter-Datenstand", async () => {
+  const { store } = fresh();
+  const hero = {
+    ...character,
+    dataVersion: 1,
+    sheet: {
+      ...character.sheet,
+      culture: "Elben aus Lindon",
+      shield: ALL_SHIELDS[1],
+    },
+  };
+  await store.create("player", hero);
+  await store.changeEquipment("player", hero.id, {
+    type: "unequip",
+    id: "legacy-shield",
+  });
+  const [before] = await store.list("player");
+  for (const command of [
+    { type: "equip", id: "legacy-shield" },
+    { type: "add", id: "chain", kind: "Armor", name: "Kettenhemd" },
+  ] as const)
+    await expect(
+      store.changeEquipment("player", hero.id, command),
+    ).rejects.toThrow("Lebensstandard");
+  expect(await store.list("player")).toEqual([before]);
+  expect(before.dataVersion).toBe(1);
+  await expect(
+    store.create("player", { ...hero, id: "future", dataVersion: 2 }),
+  ).rejects.toThrow("Inkompatibler Charakter-Datenstand");
+  const backup = JSON.parse(serializeCharacters([before, before]));
+  backup.characters[1].dataVersion = 2;
+  expect(() => parseCharacters(JSON.stringify(backup))).toThrow(
+    "Inkompatibler Charakter-Datenstand",
+  );
+  expect(await store.list("player")).toEqual([before]);
 });

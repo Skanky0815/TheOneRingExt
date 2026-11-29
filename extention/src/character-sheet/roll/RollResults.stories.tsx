@@ -5,7 +5,8 @@ import useCharacterSheet from "../hook/useCharacterSheet";
 import SkillRow from "../component/SkillRow";
 import CurrentStatsBox from "../component/CurrentStatsBox";
 import { character } from "../../storybook/fixtures";
-import { resetStore } from "../../storybook/characterStore";
+import { resetStore, requests } from "../../storybook/characterStore";
+import { RollStartError } from "../../libs/rollErrors";
 import { createControlledDice } from "../../storybook/controlledDice";
 import type { FeatFace } from "./evaluateRoll";
 import obr from "../../storybook/obr";
@@ -52,6 +53,8 @@ const seed = ({
   miserable = false,
   hope = 12,
   shadow = 0,
+  maxHope = 20,
+  culture = character.sheet.culture,
 } = {}) => (
   controlled.reset(),
   resetStore([
@@ -59,6 +62,8 @@ const seed = ({
       ...character,
       sheet: {
         ...character.sheet,
+        hope: maxHope,
+        culture,
         items: [],
         currentStats: {
           ...character.sheet.currentStats,
@@ -80,15 +85,28 @@ const seed = ({
 );
 const start = async (
   canvasElement: HTMLElement,
-  options: { hope?: boolean; illFavoured?: boolean } = {},
+  options: {
+    hope?: boolean;
+    illFavoured?: boolean;
+    magical?: boolean;
+    inspired?: boolean;
+  } = {},
 ) => {
   const body = within(canvasElement.ownerDocument.body);
   await userEvent.click(
     await within(canvasElement).findByRole("button", { name: "Athletik" }),
   );
+  if (options.magical)
+    await userEvent.click(
+      body.getByRole("checkbox", { name: /Magischen Erfolg verwenden/ }),
+    );
   if (options.hope)
     await userEvent.click(
       body.getByRole("checkbox", { name: "1 Punkt Hoffnung einsetzen" }),
+    );
+  if (options.inspired)
+    await userEvent.click(
+      body.getByRole("button", { name: "Inspiration verwenden" }),
     );
   if (options.illFavoured)
     await userEvent.click(body.getByRole("radio", { name: "Benachteiligt" }));
@@ -216,9 +234,7 @@ export const HopeAffectsNextRoll: Story = {
     );
     await waitFor(() =>
       expect(
-        within(canvasElement).getByRole("spinbutton", {
-          name: "Aktuelle Hoffnung",
-        }),
+        within(canvasElement).getByLabelText("Aktuelle Hoffnung"),
       ).toHaveValue(1),
     );
     await reply(
@@ -273,5 +289,143 @@ export const MissingIndividualDice: Story = {
     await expect(
       body.getByText(/Der Hoffnungspunkt bleibt verbraucht/),
     ).toBeVisible();
+  },
+};
+
+export const SchattenBenachteiligtNaechstenWurf: Story = {
+  beforeEach: () => seed({ hope: 5, maxHope: 10 }),
+  play: async ({ canvasElement }) => {
+    const request = await start(canvasElement);
+    await expect(request.plan.featDice).toEqual({ count: 1, keep: "single" });
+    await updateCurrentStats(character.id, { shadow: 10 });
+    await reply(
+      canvasElement,
+      request,
+      [10],
+      [4, 5],
+      "Erfolg (19 / SW 12)",
+      true,
+    );
+    const next = await start(canvasElement);
+    await expect(next.plan.featDice).toEqual({ count: 2, keep: "worst" });
+    await reply(
+      canvasElement,
+      next,
+      [10, "eye"],
+      [6, 6],
+      "Auge bei Verzweifelt",
+      false,
+    );
+  },
+};
+
+export const MagischMitInspiration: Story = {
+  beforeEach: () => seed({ culture: "Elben aus Lindon", hope: 3, shadow: 1 }),
+  play: async ({ canvasElement }) => {
+    const request = await start(canvasElement, {
+      magical: true,
+      hope: true,
+      inspired: true,
+    });
+    await expect(request.plan).toMatchObject({
+      magical: true,
+      hopeCost: 2,
+      successDice: 4,
+      featDice: { count: 0, keep: "none" },
+      conditions: { miserable: false },
+    });
+    await reply(
+      canvasElement,
+      request,
+      [],
+      [1, 2, 3, 4],
+      "Magischer Erfolg: automatisches Gelingen",
+      true,
+    );
+    await waitFor(() =>
+      expect(
+        within(canvasElement).getByLabelText("Aktuelle Hoffnung"),
+      ).toHaveValue(1),
+    );
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Athletik" }),
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      body.getByRole("checkbox", { name: /Magischen Erfolg verwenden/ }),
+    ).toBeDisabled();
+    await waitFor(() =>
+      expect(
+        body.getByText("Elbengeschick ist bei Verzweifelt nicht verfügbar."),
+      ).toBeVisible(),
+    );
+  },
+};
+
+export const MagischOhneWuerfel: Story = {
+  beforeEach: () =>
+    seed({ culture: "Elben aus Lindon", rank: 0, hope: 1, shadow: 0 }),
+  play: async ({ canvasElement }) => {
+    const request = await start(canvasElement, { magical: true });
+    await expect(request.plan.hopeCost).toBe(1);
+    await expect(request.plan.successDice).toBe(0);
+    await reply(
+      canvasElement,
+      request,
+      [],
+      [],
+      "Magischer Erfolg: automatisches Gelingen",
+      true,
+    );
+    await waitFor(() =>
+      expect(
+        within(canvasElement).getByLabelText("Aktuelle Hoffnung"),
+      ).toHaveValue(0),
+    );
+  },
+};
+
+export const MagischeKostenBeiStartfehlerZurueck: Story = {
+  beforeEach: () => seed({ culture: "Elben aus Lindon", hope: 3, shadow: 0 }),
+  play: async ({ canvasElement }) => {
+    const request = await start(canvasElement, { magical: true, hope: true });
+    await waitFor(() =>
+      expect(
+        within(canvasElement).getByLabelText("Aktuelle Hoffnung"),
+      ).toHaveValue(1),
+    );
+    controlled.reject(
+      request.rollId,
+      new RollStartError("Wurf konnte nicht starten."),
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    await waitFor(() =>
+      expect(body.getByText("Wurf konnte nicht starten.")).toBeVisible(),
+    );
+    await waitFor(() =>
+      expect(
+        within(canvasElement).getByLabelText("Aktuelle Hoffnung"),
+      ).toHaveValue(3),
+    );
+    await expect(
+      requests.filter((request) => request.method === "put"),
+    ).toHaveLength(2);
+  },
+};
+export const MagischeKostenBeiUnklaremFehlerBleiben: Story = {
+  beforeEach: () => seed({ culture: "Elben aus Lindon", hope: 3, shadow: 0 }),
+  play: async ({ canvasElement }) => {
+    const request = await start(canvasElement, { magical: true, hope: true });
+    controlled.reject(request.rollId, new Error("Wurfergebnis unklar."));
+    await waitFor(() =>
+      expect(
+        within(canvasElement.ownerDocument.body).getByText(
+          /Die beiden Hoffnungspunkte bleiben verbraucht/,
+        ),
+      ).toBeVisible(),
+    );
+    await expect(
+      within(canvasElement).getByLabelText("Aktuelle Hoffnung"),
+    ).toHaveValue(1);
   },
 };

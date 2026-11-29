@@ -4,14 +4,14 @@ export type FeatFace = number | "eye" | "gandalf";
 export type TorDice = { featDice: FeatFace[]; successDice: number[] };
 export type EvaluationPlan = Pick<
   SkillRollPlan,
-  "featDice" | "successDice" | "targetNumber" | "conditions"
+  "featDice" | "successDice" | "targetNumber" | "conditions" | "magical"
 >;
 export type RollOutcome = {
   successful: boolean;
   degree: "failure" | "success" | "great" | "extraordinary";
-  reason: "gandalf" | "miserable-eye" | "target";
-  chosenFeatIndex: number;
-  featFace: FeatFace;
+  reason: "gandalf" | "miserable-eye" | "target" | "magical";
+  chosenFeatIndex: number | null;
+  featFace: FeatFace | null;
   total: number;
   targetNumber: number;
   successIcons: number;
@@ -21,6 +21,18 @@ export type RollOutcome = {
 
 /** Reine TOR-Auswertung; Anbieter liefern Zahlen 1–10 oder ausdrücklich benannte Sonderseiten. */
 export function evaluateRoll(plan: EvaluationPlan, dice: TorDice): RollOutcome {
+  if (plan.magical !== undefined && typeof plan.magical !== "boolean")
+    throw new Error("Ungültiger Modus für magischen Erfolg.");
+  if (
+    plan.magical
+      ? plan.featDice.count !== 0 || plan.featDice.keep !== "none"
+      : !(
+          (plan.featDice.count === 1 && plan.featDice.keep === "single") ||
+          (plan.featDice.count === 2 &&
+            ["best", "worst"].includes(plan.featDice.keep))
+        )
+  )
+    throw new Error("Heldenwürfel passen nicht zum Probenmodus.");
   if (
     dice.featDice.length !== plan.featDice.count ||
     dice.successDice.length !== plan.successDice
@@ -52,7 +64,7 @@ export function evaluateRoll(plan: EvaluationPlan, dice: TorDice): RollOutcome {
     )
       chosenFeatIndex = index;
   }
-  const featFace = dice.featDice[chosenFeatIndex];
+  const featFace = plan.magical ? null : dice.featDice[chosenFeatIndex];
   const ignoredSuccessDice = plan.conditions.weary
     ? dice.successDice.filter((value) => value <= 3).length
     : 0;
@@ -63,13 +75,15 @@ export function evaluateRoll(plan: EvaluationPlan, dice: TorDice): RollOutcome {
       0,
     );
   const successIcons = dice.successDice.filter((value) => value === 6).length;
-  const reason =
-    featFace === "gandalf"
+  const reason = plan.magical
+    ? "magical"
+    : featFace === "gandalf"
       ? "gandalf"
       : featFace === "eye" && plan.conditions.miserable
         ? "miserable-eye"
         : "target";
   const successful =
+    reason === "magical" ||
     reason === "gandalf" ||
     (reason !== "miserable-eye" && total >= plan.targetNumber);
   return {
@@ -82,7 +96,7 @@ export function evaluateRoll(plan: EvaluationPlan, dice: TorDice): RollOutcome {
           ? "great"
           : "success",
     reason,
-    chosenFeatIndex,
+    chosenFeatIndex: plan.magical ? null : chosenFeatIndex,
     featFace,
     total,
     targetNumber: plan.targetNumber,
@@ -96,9 +110,11 @@ export function describeRoll(label: string, result: RollOutcome): string {
   const degree = {
     failure: "Fehlschlag",
     success: "Erfolg",
-    great: "Großer Erfolg",
+    great: "Guter Erfolg",
     extraordinary: "Außergewöhnlicher Erfolg",
   }[result.degree];
+  if (result.reason === "magical")
+    return `${label}: ${degree} · Magischer Erfolg: automatisches Gelingen · ${result.successIcons} Erfolgszeichen`;
   const reason =
     result.reason === "gandalf"
       ? " · Gandalf: automatischer Erfolg"

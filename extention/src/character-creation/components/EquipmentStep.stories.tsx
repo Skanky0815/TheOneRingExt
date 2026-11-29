@@ -1,3 +1,4 @@
+import { ALL_WEAPONS, ALL_SHIELDS } from "../../assets/WarGear";
 import {
   creationArgs,
   creationArgTypes,
@@ -110,8 +111,8 @@ export const HobbitAusrüstung: StoryObj<typeof meta> = {
       "Zweihandhacke",
     ])
       expect(
-        canvas.getByRole("button", { name: `${name} auswählen` }),
-      ).toBeDisabled();
+        canvas.queryByRole("button", { name: `${name} auswählen` }),
+      ).not.toBeInTheDocument();
     for (const name of [
       "Axt",
       "Bogen",
@@ -127,8 +128,8 @@ export const HobbitAusrüstung: StoryObj<typeof meta> = {
       ).toBeEnabled();
     await userEvent.click(canvas.getByRole("button", { name: "Schilde" }));
     expect(
-      canvas.getByRole("button", { name: "Großes Schild auswählen" }),
-    ).toBeDisabled();
+      canvas.queryByRole("button", { name: "Großes Schild auswählen" }),
+    ).not.toBeInTheDocument();
     expect(
       canvas.getByRole("button", { name: "Faustschild auswählen" }),
     ).toBeEnabled();
@@ -152,15 +153,15 @@ export const Zwergenausruestung: StoryObj<typeof meta> = {
     const canvas = within(canvasElement);
     for (const name of ["Großbogen", "Langspeer"])
       expect(
-        canvas.getByRole("button", { name: `${name} auswählen` }),
-      ).toBeDisabled();
+        canvas.queryByRole("button", { name: `${name} auswählen` }),
+      ).not.toBeInTheDocument();
     expect(
       canvas.getByRole("button", { name: "Zweihandaxt auswählen" }),
     ).toBeEnabled();
     await userEvent.click(canvas.getByRole("button", { name: "Schilde" }));
     expect(
-      canvas.getByRole("button", { name: "Großes Schild auswählen" }),
-    ).toBeDisabled();
+      canvas.queryByRole("button", { name: "Großes Schild auswählen" }),
+    ).not.toBeInTheDocument();
     expect(
       canvas.getByRole("button", { name: "Schild auswählen" }),
     ).toBeEnabled();
@@ -173,3 +174,88 @@ export const Zwergenausruestung: StoryObj<typeof meta> = {
     expect(card.getByText("2")).toBeVisible();
   },
 };
+
+export const HobbitAltbestand: StoryObj<typeof meta> = {
+  name: "Unzulässigen Erstellungsaltbestand abwählen können",
+  args: {
+    hero: {
+      ...character,
+      sheet: {
+        ...character.sheet,
+        culture: "Hobbits aus dem Auenland",
+        weapons: [
+          {
+            ...ALL_WEAPONS.find((item) => item.name === "Schwert")!,
+            injury: 14,
+          },
+        ],
+        shield: ALL_SHIELDS[2],
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(
+      canvas.getByRole("button", { name: "Schwert auswählen" }),
+    ).toBeEnabled();
+    expect(
+      canvas.queryByRole("button", { name: "Langschwert auswählen" }),
+    ).not.toBeInTheDocument();
+    expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Schilde" }));
+    expect(
+      canvas.getByRole("button", { name: "Großes Schild auswählen" }),
+    ).toBeEnabled();
+  },
+};
+
+const standardStory = (
+  culture: string,
+  common: boolean,
+  prosperous: boolean,
+): StoryObj<typeof meta> => ({
+  args: {
+    hero: {
+      ...character,
+      sheet: {
+        ...character.sheet,
+        culture,
+        weapons: [],
+        armor: null,
+        shield: null,
+        helm: null,
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const ui = within(canvasElement);
+    await userEvent.click(ui.getByRole("button", { name: "Rüstung" }));
+    expect(
+      Boolean(ui.queryByRole("button", { name: "Kettenhemd auswählen" })),
+    ).toBe(common);
+    expect(
+      Boolean(ui.queryByRole("button", { name: "Kettenrüstung auswählen" })),
+    ).toBe(prosperous);
+    await userEvent.click(ui.getByRole("button", { name: "Schilde" }));
+    expect(
+      Boolean(ui.queryByRole("button", { name: "Schild auswählen" })),
+    ).toBe(common);
+    expect(
+      Boolean(ui.queryByRole("button", { name: "Großes Schild auswählen" })),
+    ).toBe(prosperous);
+    await expect(
+      ui.getByRole("button", { name: "Faustschild auswählen" }),
+    ).toBeEnabled();
+  },
+});
+export const BescheideneAusstattung = standardStory(
+  "Waldläufer des Nordens",
+  false,
+  false,
+);
+export const GewoehnlicheAusstattung = standardStory(
+  "Menschen aus Bree",
+  true,
+  false,
+);
+export const WohlhabendeAusstattung = standardStory("Bardinger", true, true);

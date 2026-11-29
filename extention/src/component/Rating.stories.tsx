@@ -1,7 +1,8 @@
+import { ControlledValue } from "../storybook/ControlledValue";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useArgs } from "storybook/preview-api";
 import { expect, fn, userEvent, within } from "storybook/test";
-import Rating, { FilledBox, EmptyBox, LockedBox } from "./Rating";
+import Rating from "./Rating";
 
 const meta = {
   title: "Komponenten/Rating",
@@ -14,9 +15,13 @@ const meta = {
     },
   },
   argTypes: {
-    value: { description: "Aktuell angezeigter Fertigkeitswert." },
+    value: {
+      control: { type: "range", min: 0, max: 6, step: 1 },
+      description: "Aktuell angezeigter Fertigkeitswert.",
+    },
     max: { description: "Anzahl der Kästchen; standardmäßig 6." },
     baseValue: {
+      control: { type: "range", min: 0, max: 6, step: 1 },
       description: "Gesperrter Startwert bei bearbeitbaren Ratings.",
     },
     readOnly: {
@@ -30,18 +35,22 @@ const meta = {
   },
 
   component: Rating,
-  args: { value: 2, onChange: fn() },
+  args: { value: 2, max: 6, baseValue: 0, readOnly: false, onChange: fn() },
   render: function Render(args) {
-    const [value, setValue] = useState(args.value);
+    const [, updateArgs] = useArgs();
     return (
-      <Rating
-        {...args}
-        value={value}
+      <ControlledValue
+        key={JSON.stringify(args.value)}
+        value={args.value}
         onChange={(value) => {
           args.onChange?.(value);
-          setValue(value);
+          updateArgs({ value });
         }}
-      />
+      >
+        {(value, onChange) => (
+          <Rating {...args} value={value} onChange={onChange} />
+        )}
+      </ControlledValue>
     );
   },
 } satisfies Meta<typeof Rating>;
@@ -76,51 +85,4 @@ export const ReadOnly: Story = {
       within(canvasElement).queryByRole("radio"),
     ).not.toBeInTheDocument();
   },
-};
-export const LockedBase: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Zwei Basiswerte sind gesperrt; der dritte Punkt ist zusätzlich vergeben.",
-      },
-    },
-  },
-  args: { value: 3, baseValue: 2 },
-};
-export const Empty: Story = {
-  parameters: {
-    docs: {
-      description: { story: "Fertigkeitswert 0: alle Kästchen sind leer." },
-    },
-  },
-  args: { value: 0 },
-};
-export const Maximum: Story = {
-  parameters: {
-    docs: { description: { story: "Alle sechs Kästchen sind gefüllt." } },
-  },
-  args: { value: 6 },
-};
-export const FilledSymbol: Story = {
-  parameters: {
-    docs: { description: { story: "Einzelnes gefülltes Kästchen." } },
-  },
-  render: () => <FilledBox />,
-};
-export const EmptySymbol: Story = {
-  parameters: {
-    docs: { description: { story: "Einzelnes leeres Kästchen." } },
-  },
-  render: () => <EmptyBox />,
-};
-export const LockedSymbol: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story: "Einzelnes ausgegrautes Kästchen für gesperrte Basiswerte.",
-      },
-    },
-  },
-  render: () => <LockedBox />,
 };

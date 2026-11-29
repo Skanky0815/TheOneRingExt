@@ -1,3 +1,4 @@
+import CloseIcon from "@mui/icons-material/Close";
 import PublicOutlined from "@mui/icons-material/PublicOutlined";
 import LockOutlined from "@mui/icons-material/LockOutlined";
 import Star from "@mui/icons-material/Star";
@@ -328,7 +329,7 @@ export default function SkillRollDialog({
           "& > :not(style) ~ :not(style)": { ml: 0 },
         }}
       >
-        <Button onClick={onClose} disabled={pending}>
+        <Button startIcon={<CloseIcon />} onClick={onClose} disabled={pending}>
           Abbrechen
         </Button>
         <Box sx={{ display: "flex", gap: 1 }}>

@@ -104,9 +104,12 @@ Owlbear-Raum bleibt zusätzlich praktisch abzunehmen.
 
 Die Erstellung beginnt mit einer Kartenübersicht ohne Detailfelder oder
 Würfelaktionen. Ein Klick auf eine verfügbare Karte öffnet einen Dialog mit dem
-Namen der Kultur bzw. Berufung als Titel. Akkordeons gliedern die Auswahl und
+Namen der Kultur bzw. Berufung als Titel. Die Beschreibung steht ausschließlich
+auf der Auswahlkarte und wird im Popup nicht wiederholt. Akkordeons gliedern die Auswahl und
 Informationen; jeweils höchstens ein Bereich ist geöffnet. Ein Stern markiert
-jeden Bereich mit Pflichtentscheidungen. Nicht verfügbare Vorschaukarten tragen
+jeden Bereich mit Pflichtentscheidungen. Offene Pflichtbereiche sind im
+Überschriftenrot hervorgehoben, vollständig ausgefüllte Bereiche in Grün;
+reine Informationsbereiche bleiben neutral. Nicht verfügbare Vorschaukarten tragen
 oben rechts ein Badge im Überschriftenrot (#880000).
 Der Attributwurf zeigt genau einen unserer 3D-W6 privat auf dem Spielfeld,
 ohne W12 oder Fertigkeitsauswertung. Derselbe einmal erzeugte Wert bestimmt die
@@ -486,9 +489,8 @@ Die Würfel sind elfenbeinfarben mit roten, selbst gezeichneten Zeichen: Auge,
 Gandalf-Rune, Erfolgszeichen auf der Sechs sowie hohle Ziffern für W6-Seiten 1–3.
 Die drei Sonderzeichen liegen als transparente SVG-Dateien unter
 `src/assets/img/dice/` und werden vor dem Texturaufbau dekodiert. Dieselben SVGs
-versorgen auch die bisherige Canvas-Ansicht. Die Story „Würfelsymbole“ zeigt sie
-mit 128, 48 und 24 Pixeln; Quellen und Gestaltungsdetails stehen im dortigen
-README.
+versorgen auch die bisherige Canvas-Ansicht. Die Symbole werden in der 3D-Würfel-Story im Zusammenhang gezeigt;
+Quellen und Gestaltungsdetails stehen im dortigen README.
 
 Gestaltungsreferenz ist das offizielle
 [White Dice Set](https://freeleaguepublishing.com/shop/the-one-ring/white-dice-set/),
@@ -540,14 +542,71 @@ Ersatzdarstellung mit Saurons Auge bei fehlendem/defektem Bild. Berufungsbilder 
 Darstellungsdaten; Charaktere und JSON-Sicherungen behalten ihr Format. Die
 Bardinger werden durch das neue Bild nicht freigeschaltet. Logo, Icons und
 nutzerseitige Porträts bleiben separate Aufgaben. Storybook enthält unter
-`Charaktererstellung/Illustrationen` die gesamte Serie mit 54 Bildern in den
-Kategorien Kulturen, Berufungen, Ausrüstung und Gönner sowie Fehlerfälle. Jede
-Kategorie ist alphabetisch sortiert und als eigene Seite verfügbar; die früheren
+`Charaktererstellung/Illustrationen` die 54 Szenen- und Ausrüstungsbilder sowie alle 144 Porträts in den
+Kategorien Kulturen, Berufungen, Ausrüstung, Gönner und Porträts sowie Fehlerfälle. Jede
+Kategorie ist alphabetisch sortiert und als eigene Story mit einem Motiv-Control verfügbar; die früheren
 „Vorbereitete …“-Seiten wurden in die bestehenden Karten-Vorschauen integriert.
 
 ## Porträts und Helden-Tokens (#12)
 
-Im Erstellungsschritt „Persönlichkeit“ steht der Upload direkt beim Namen. In der
+### Vorgefertigte Porträts (#25)
+
+Das Porträtmenü bietet zusätzlich „Porträt auswählen“. Der Dialog enthält
+Filter für Kultur, Berufung und Geschlecht sowie Bildkarten mit expliziter
+Übernahme, Abbrechen und einem roten Auswahl-Badge. In der Erstellung, der
+Heldenverwaltung und im eigenständigen Editor werden Kultur und Berufung des
+Helden beim Öffnen vorausgewählt. Ein Filterwechsel ändert keine Charakterwerte
+oder vorhandenen Porträts. Nicht verfügbare Kombinationen erhalten einen
+Leerzustand; eigene Uploads bleiben über das Porträtmenü möglich.
+
+Die Sammlung deckt zwölf Kulturen × sechs Berufungen × weiblich/männlich ab:
+144 eigenständige Bilddateien. Je Kultur/Geschlecht bleibt eine feste Figur
+über alle Berufungen erhalten; nur Kleidung und Berufsausrüstung ändern sich.
+Die weiblichen Figuren der Kulturen besitzen ausdrücklich unterschiedliche
+Gesichter. Die Darstellung besteht aus Kopf und Schultern ohne Hände oder
+Unterarme. Alle Varianten werden als Bearbeitung ihrer festen Basis erzeugt.
+Streiter besitzen ausgearbeitete schützende Helme. Die 48 Streiter- und
+Hüterporträts zeigen keine sichtbaren Waffen, Schilde oder zugehörigen
+Trageriemen; die verbesserten Helme, Rüstungen und Kleidungsdetails bleiben
+erhalten. Die Schulterpartien sind frei von hervorstehender Ausrüstung.
+Diese Ausrüstungsüberarbeitung verändert keine Spielwerte;
+Ausgangsbilder, Prompts und Hashes sind im Bildmanifest dokumentiert.
+
+Die Auswahl zeigt höchstens zwölf Bilder je Seite, passende Trefferzahl und
+Seitenwechsel. Ein Filterwechsel setzt Seite und unbestätigte Kartenauswahl
+zurück, ohne das gespeicherte Porträt zu ändern. Auch vorbereitete Kultur- und
+Berufungsnamen sind filterbar, ohne deren Erstellungsregeln freizuschalten.
+Für nicht abgedeckte Filter (etwa „divers“ oder eigene Kulturen) bleibt der
+Leerzustand erhalten. Metadaten, Identitätsreferenzen und Filter werden nicht
+im Charakter gespeichert. Die Übernahme verwendet den vorhandenen runden
+PNG-Zuschnitt, Speicher- und Tokenablauf; JSON v4 und IndexedDB-Version bleiben
+unverändert.
+Lade-, Dekodier- und Speicherfehler bleiben sichtbar; fehlende Vorschaubilder
+zeigen Saurons Auge. Ein abgebrochener oder fehlgeschlagener Download ersetzt
+kein gespeichertes Porträt.
+
+Assets und vollständige Imagegen-Prompts liegen unter
+`src/assets/img/portraits/`, die Bildzuordnungen in `portraits/library.ts`.
+Storybook: `Charaktererstellung/Illustrationen/Porträts` bietet Controls für
+Kultur, Berufung und Geschlecht;
+sie gehören auch zur Gesamtübersicht.
+Die Funktionstests für Auswahl, Filter, Abbrechen und Ladefehler stehen
+gebündelt unter `Helden/Porträt`. Chromium-Speichertests prüfen alle 144 echten
+Dateien, runde Transparenz, erneutes Öffnen und JSON-Transfer als neue Kopie.
+
+Im letzten Erstellungsschritt „Persönlichkeit“ stehen unter dem Namen drei
+Porträtkarten mit rundem MUI-Avatar im responsiven Kartenraster: Männlich, Weiblich und Upload.
+Der Titel nennt die Auswahl, der Untertitel Kultur und Berufung. Die beiden Vorschläge sind auf
+die gewählte Kultur und Berufung abgestimmt; ein Klick übernimmt das Bild und
+markiert die Karte wie die übrigen Auswahlkarten mit Rahmen und „Ausgewählt“-Badge oben rechts. Die Upload-Karte öffnet unmittelbar
+die Dateiauswahl und zeigt nach erfolgreicher Verarbeitung das eigene Bild.
+Das Porträt ist optional und lässt sich entfernen. Auswahl und Bild bleiben
+beim Zurückgehen erhalten; Änderungen an Kultur oder Berufung ersetzen ein
+bereits gewähltes Bild nicht automatisch. Fehlende Vorschläge und Uploadfehler
+werden sichtbar angezeigt. Während der Verarbeitung sind Navigation und
+Auswahl gesperrt. Die Kartenauswahl bleibt nur im Erstellungszustand; gespeichert
+wird weiterhin ausschließlich der runde PNG-Inhalt.
+In der
 Heldenübersicht lassen sich Bilder über die Card Actions hochladen, ersetzen
 oder entfernen; der vorhandene Avatar dient als einzige Bildvorschau. Unterstützt
 werden PNG, JPEG und WebP bis 5 MB, höchstens 8192 Pixel je Seite und 20 Megapixel.
@@ -648,3 +707,55 @@ Parallele Änderungen an Hoffnung und anderen aktuellen Werten überschreiben da
 keine Gegenstände und umgekehrt. Der Erfolg wird erst nach Transaktionsabschluss
 angezeigt. JSON-Import validiert IDs, Werte, Verweise, Handbelegung, Version und
 Ablageort vor dem Schreiben vollständig.
+
+## Storybook-Controls und Testfälle
+
+Der Bereich `Charaktererstellung` ist in `Ablauf`, `Schritte`, `Komponenten`,
+`Illustrationen` und `Tests` gegliedert. Die sieben Schritte stehen in der
+Reihenfolge der Erstellung: Kultur, Berufung, Erfahrung, Ausrüstung,
+Belohnung und Vorteil, Gönner und Persönlichkeit. Einzelne Karten und die
+Navigation stehen bei den Komponenten; der technische Erstellungskontext
+steht unter Tests. Deutsche Anzeigenamen ersetzen interne Komponentennamen.
+Die bestehenden Story-IDs und Links bleiben dabei erhalten.
+
+Die Docs zeigen je Komponente eine interaktive Hauptstory mit Controls.
+Reine Vorschauen für einzelne Datensätze und Symbolvarianten sind entfernt;
+Kultur, Berufung, Gönner sowie Darstellungsvarianten werden an der jeweiligen
+Hauptstory eingestellt. Die Illustrationen haben eigene Kategorie-Stories
+mit Motiv-Controls und eine gemeinsame Gesamtübersicht. Ratings, Attributwerte, Zahlenfelder
+und Porträts synchronisieren ihre Änderungen mit den Storybook-Args.
+Kontextabhängige Anzeigen bieten `hero`, `loading` und `empty` als Controls;
+vorbereitete Erstellungsschritte starten mit einem veränderbaren `hero`.
+Eine Änderung dieser Startdaten setzt den lokalen Beispieldialog zurück.
+
+Eigenständige Abläufe, Fehlerfälle und Regressionstests bleiben als Stories
+erhalten. Wo ein Test bewusst einen eigenen Speicher-/Würfelkontext aufbaut,
+sind Controls deaktiviert, damit keine wirkungslosen Einstellungen angeboten
+werden. Diese Fälle werden direkt über die jeweilige Story ausprobiert.
+
+Die Auswahlkarten der Erstellung nutzen ein gemeinsames Raster: eine Spalte
+unter 600 Pixel verfügbarer Breite, zwei ab 600 und drei ab 780 Pixel.
+Die Breite des Inhaltsbereichs entscheidet, auch in schmalen Einbettungen.
+
+Alle Erstellungsschritte verwenden einen eigenen scrollbaren Inhaltsbereich.
+Schritttitel und Navigation bleiben darüber bzw. darunter sichtbar; beim
+Schrittwechsel wird der aktive Bereich in den sichtbaren Ausschnitt geholt.
+Dialoge für Kultur und Berufung bleiben davon unabhängige MUI-Popups.
+
+Im Ausrüstungsschritt gliedern vier Accordions die Auswahl in Waffen, Rüstung
+(einschließlich Helm), Schilde und nützliche Gegenstände. Waffen sind anfangs
+geöffnet; jeweils nur ein Bereich ist aufgeklappt. Die Auswahl bleibt beim
+Wechsel erhalten, Titel und Navigation bleiben sichtbar.
+
+In der Heldenübersicht stehen Neu, Import und Export als Outline-Buttons mit
+Icons oberhalb der Auswahl; auf kleinen Ansichten bricht die Leiste um.
+Der dauerhafte Speicherhinweis steht unterhalb der Heldenkarten.
+Der Porträt-Button erläutert Upload und Token-Verknüpfung im Tooltip.
+Die Hauptstories für Charakterbogen und Heldenübersicht verwenden zur Kultur
+und Berufung passende Bilder aus der Porträtsammlung, mit demselben runden
+PNG-Zuschnitt wie in der Anwendung. Testfälle ohne Porträt bleiben gesondert erhalten.
+
+Verwaltungsaktionen wie Speichern, Porträt, Import/Export, Übernehmen,
+Hinzufügen und Schließen tragen passende MUI-Icons zusätzlich zur Beschriftung.
+Auch das Porträtmenü kennzeichnet Bildauswahl, Upload, Verknüpfung und Löschen
+mit Icons. Reine Spielwert- und Gegenstandsauswahlen behalten ihre Darstellung.

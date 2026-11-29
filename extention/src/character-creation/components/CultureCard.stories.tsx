@@ -8,12 +8,13 @@ import { Cultures, type Culture } from "../../assets/Cultuers";
 import { culture } from "../../storybook/fixtures";
 import { selectCulture } from "../../storybook/interactions";
 const meta = {
-  title: "Charaktererstellung/CultureCard",
+  title: "Charaktererstellung/Komponenten/Kulturkarte",
+  id: "charaktererstellung-culturecard",
   parameters: {
     docs: {
       description: {
         component:
-          "Kulturkarte mit Beschreibung und Akkordeons für Attribute, abgeleitete Werte, Fertigkeiten, Kampffähigkeiten und Merkmale. Die Karte lässt sich erst übernehmen, wenn ihre Auswahlbedingungen erfüllt sind. Die Story verwendet die hinterlegten Waldläufer-Daten; der Würfelknopf wählt die Attributreihe mit einem eigenen W6.",
+          "Kulturkarte mit Akkordeons für Attribute, abgeleitete Werte, Fertigkeiten, Kampffähigkeiten und Merkmale. Die Karte lässt sich erst übernehmen, wenn ihre Auswahlbedingungen erfüllt sind. Die Story verwendet die hinterlegten Waldläufer-Daten; der Würfelknopf wählt die Attributreihe mit einem eigenen W6.",
       },
     },
   },
@@ -23,7 +24,11 @@ const meta = {
       control: "select",
       options: cultureOptions,
     },
-    selected: { description: "Markiert die bereits übernommene Kultur." },
+    selected: {
+      control: false,
+      table: { disable: true },
+      description: "Markiert die bereits übernommene Kultur.",
+    },
     onSelect: {
       description:
         "Übergibt Kultur, Attributreihen-Index, Merkmale und Kampffähigkeiten.",
@@ -34,20 +39,9 @@ const meta = {
   args: { culture: culture.name, selected: false, onSelect: fn() },
 } satisfies Meta<typeof CulturePreview>;
 export default meta;
-export const Vorschau: StoryObj<typeof meta> = {};
-export const Erweiterungsvorschau: StoryObj<typeof meta> = {
-  args: { culture: "Zwerge aus Nogrod und Belegost" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    expect(
-      canvas.getByRole("heading", { name: "Zwerge aus Nogrod und Belegost" }),
-    ).toBeVisible();
-    expect(canvas.getByText("Noch nicht verfügbar")).toBeVisible();
-    expect(canvas.queryByRole("combobox")).not.toBeInTheDocument();
-  },
-};
 
-export const Selection: StoryObj<typeof meta> = {
+export const Default: StoryObj<typeof meta> = {
+  name: "Interaktiv",
   parameters: {
     docs: {
       description: {
@@ -57,7 +51,17 @@ export const Selection: StoryObj<typeof meta> = {
     },
   },
   play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const sections = [
+      /Attribute/,
+      /Kampffähigkeiten/,
+      /Einzigartige Merkmale/,
+    ].map((name) => canvas.getByRole("button", { name }));
+    for (const section of sections)
+      await expect(section).toHaveStyle({ color: "rgb(136, 0, 0)" });
     await selectCulture(canvasElement);
+    for (const section of sections)
+      await expect(section).toHaveStyle({ color: "rgb(47, 82, 51)" });
     await expect(args.onSelect).toHaveBeenCalledWith(
       culture,
       0,
@@ -75,6 +79,7 @@ export const Selection: StoryObj<typeof meta> = {
 };
 
 export const IncompleteCulture: StoryObj<typeof meta> = {
+  name: "Unvollständige Kultur",
   args: { culture: Cultures.find((item) => item.name === "Bardinger")! },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -89,6 +94,7 @@ export const IncompleteCulture: StoryObj<typeof meta> = {
 };
 
 export const MissingSections: StoryObj<typeof meta> = {
+  name: "Fehlende Erstellungsdaten",
   args: {
     culture: {
       name: "Unvollständige Testkultur",
@@ -106,6 +112,7 @@ export const MissingSections: StoryObj<typeof meta> = {
 };
 
 export const NativeAttributeRoll: StoryObj<typeof meta> = {
+  name: "Attribute auswürfeln",
   beforeEach: () => startDiceBackground(async () => {}),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -121,6 +128,12 @@ export const NativeAttributeRoll: StoryObj<typeof meta> = {
     await expect(value).toBeGreaterThanOrEqual(1);
     await expect(value).toBeLessThanOrEqual(6);
     await expect(canvas.getAllByRole("checkbox")[value - 1]).toBeChecked();
+    if (culture.attributeBonus) {
+      const attributes = canvas.getByRole("button", { name: /Attribute/ });
+      await expect(attributes).toHaveStyle({ color: "rgb(136, 0, 0)" });
+      await userEvent.click(canvas.getByRole("radio", { name: "Kraft" }));
+      await expect(attributes).toHaveStyle({ color: "rgb(47, 82, 51)" });
+    }
     await expect(canvas.queryByRole("figure")).not.toBeInTheDocument();
     await expect(canvasElement.querySelector("canvas")).not.toBeInTheDocument();
     await waitFor(() =>
@@ -139,6 +152,7 @@ export const NativeAttributeRoll: StoryObj<typeof meta> = {
 };
 
 export const AttributeRollDisplayFailure: StoryObj<typeof meta> = {
+  name: "Fehler bei der Würfelanzeige",
   beforeEach: () =>
     startDiceBackground(async () => {
       throw new Error("Anzeige nicht verfügbar");

@@ -1,3 +1,5 @@
+import { ControlledValue } from "../../storybook/ControlledValue";
+import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within, fn, userEvent } from "storybook/test";
 import ValueInput from "./ValueInput";
@@ -14,8 +16,14 @@ const meta = {
   argTypes: {
     label: { description: "Optionale Beschriftung der Raute." },
     value: { description: "Angezeigter Zahlenwert." },
-    size: { description: "Normale oder große Raute." },
+    size: {
+      control: "inline-radio",
+      options: ["normal", "large"],
+      description: "Normale oder große Raute.",
+    },
     labelPosition: {
+      control: "select",
+      options: ["top", "bottom-left", "bottom", "top-right", "bottom-right"],
       description: "Position der Beschriftung relativ zur Raute.",
     },
     disabled: { description: "Sperrt das Zahlenfeld." },
@@ -27,6 +35,23 @@ const meta = {
   },
 
   component: ValueInput,
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <ControlledValue
+        key={JSON.stringify(args.value)}
+        value={args.value}
+        onChange={(value) => {
+          args.onValueChange?.(value);
+          updateArgs({ value });
+        }}
+      >
+        {(value, onChange) => (
+          <ValueInput {...args} value={value} onValueChange={onChange} />
+        )}
+      </ControlledValue>
+    );
+  },
   args: { label: "Probe", value: 5, onAction: fn(), onValueChange: fn() },
 } satisfies Meta<typeof ValueInput>;
 export default meta;

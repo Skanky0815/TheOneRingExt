@@ -1,3 +1,8 @@
+import {
+  sheetArgs,
+  sheetArgTypes,
+  type SheetStoryArgs,
+} from "../../storybook/decorators";
 import { createControlledDice } from "../../storybook/controlledDice";
 import { RollStartError } from "../../libs/rollErrors";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -24,9 +29,14 @@ const meta = {
     },
   },
   component: SkillRow,
-  args: { skill: { name: "Athletik", value: 2, favorite: true }, tn: 15 },
+  argTypes: sheetArgTypes,
+  args: {
+    ...sheetArgs,
+    skill: { name: "Athletik", value: 2, favorite: true },
+    tn: 15,
+  },
   decorators: [withSheet],
-} satisfies Meta<typeof SkillRow>;
+} satisfies Meta<SheetStoryArgs<typeof SkillRow>>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 const bodyOf = (canvasElement: HTMLElement) =>
@@ -142,9 +152,10 @@ export const FailureAndRetry: Story = {
     );
     const roll = body.getByRole("button", { name: "Öffentlich würfeln" });
     await userEvent.click(roll);
-    await expect(
-      await body.findByText("Die Zufallsquelle ist nicht verfügbar."),
-    ).toBeVisible();
+    const failure = await body.findByText(
+      "Die Zufallsquelle ist nicht verfügbar.",
+    );
+    await waitFor(() => expect(failure).toBeVisible());
     await expect(roll).toBeEnabled();
     await userEvent.click(roll);
     await waitFor(() =>
@@ -205,6 +216,7 @@ function WithoutHope() {
   );
 }
 export const NoHope: Story = {
+  parameters: { controls: { disable: true } },
   render: () => <WithoutHope />,
   play: async ({ canvasElement }) => {
     const body = bodyOf(canvasElement);
@@ -252,6 +264,7 @@ const requestAfterClick = async () => {
   return { ...metadata, plan };
 };
 export const HopeSpentOnce: Story = {
+  parameters: { controls: { disable: true } },
   beforeEach: seedOneHope,
   render: () => (
     <CharacterSheetProvider rollDice={controlled.roll}>
@@ -297,6 +310,7 @@ export const HopeSpentOnce: Story = {
   },
 };
 export const StartFailureRefundsHope: Story = {
+  parameters: { controls: { disable: true } },
   beforeEach: seedOneHope,
   render: () => (
     <CharacterSheetProvider rollDice={controlled.roll}>
@@ -329,6 +343,7 @@ export const StartFailureRefundsHope: Story = {
   },
 };
 export const UncertainFailureKeepsHopeSpent: Story = {
+  parameters: { controls: { disable: true } },
   beforeEach: seedOneHope,
   render: () => (
     <CharacterSheetProvider rollDice={controlled.roll}>
@@ -380,6 +395,7 @@ function WithoutMatchingItem() {
   );
 }
 export const NoMatchingItem: Story = {
+  parameters: { controls: { disable: true } },
   render: () => <WithoutMatchingItem />,
   play: async ({ canvasElement }) => {
     const body = bodyOf(canvasElement);

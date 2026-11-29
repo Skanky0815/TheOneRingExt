@@ -1,0 +1,91 @@
+import { Box, Stack, Typography } from "@mui/material";
+import { useContext, useEffect, useRef, type ReactNode } from "react";
+
+import { CreationScrollContext } from "../context/CreationScrollContext";
+
+/** Titel und Navigation bleiben sichtbar; nur die Auswahl dazwischen scrollt. */
+export function CreationStepLayout({
+  title,
+  actions,
+  children,
+}: {
+  title: string;
+  actions: ReactNode;
+  children: ReactNode;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const scrollIntoView = useContext(CreationScrollContext);
+  useEffect(() => {
+    if (!scrollIntoView) return;
+    let frame: number;
+    const reveal = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() =>
+        root.current?.scrollIntoView({ block: "nearest" }),
+      );
+    };
+    const stepper = root.current?.closest(".MuiStepper-root");
+    const afterStepTransition = (event: Event) => {
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.classList.contains("MuiStepContent-transition")
+      )
+        reveal();
+    };
+    reveal();
+    window.addEventListener("resize", reveal);
+    stepper?.addEventListener("transitionend", afterStepTransition);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", reveal);
+      stepper?.removeEventListener("transitionend", afterStepTransition);
+    };
+  }, [scrollIntoView]);
+
+  return (
+    <Stack
+      ref={root}
+      spacing={0}
+      sx={{
+        height: "min(720px, calc(100dvh - 160px))",
+        minHeight: 240,
+        minWidth: 0,
+        overflow: "hidden",
+      }}
+    >
+      <Typography variant="h3" sx={{ flexShrink: 0, mb: 0, py: 1 }}>
+        {title}
+      </Typography>
+      <Stack
+        component="section"
+        role="region"
+        aria-label={`${title}: Auswahl`}
+        tabIndex={0}
+        spacing={2}
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: "auto",
+          overflowX: "hidden",
+          overscrollBehavior: "contain",
+          scrollbarGutter: "stable",
+          py: 1,
+          pr: 1,
+        }}
+      >
+        {children}
+      </Stack>
+      <Box
+        sx={{
+          flexShrink: 0,
+          borderTop: 1,
+          borderColor: "divider",
+          py: 1,
+          bgcolor: "background.paper",
+        }}
+      >
+        {actions}
+      </Box>
+    </Stack>
+  );
+}

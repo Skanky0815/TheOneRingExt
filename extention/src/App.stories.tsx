@@ -4,6 +4,7 @@ import App from "./App";
 export default {
   title: "Abläufe/Erweiterung",
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         component:

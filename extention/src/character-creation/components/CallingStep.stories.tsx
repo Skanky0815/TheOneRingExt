@@ -4,7 +4,8 @@ import { PREPARED_CALLINGS } from "../../assets/PreparedCallings";
 import { CallingStep } from "./CallingStep";
 import { withCreation } from "../../storybook/decorators";
 const meta = {
-  title: "Charaktererstellung/Schritte/CallingStep",
+  title: "Charaktererstellung/Schritte/Berufung",
+  id: "charaktererstellung-schritte-callingstep",
   parameters: {
     docs: {
       description: {
@@ -27,6 +28,7 @@ const meta = {
 } satisfies Meta<typeof CallingStep>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {
+  name: "Interaktiv",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -52,6 +54,7 @@ export const Default: StoryObj<typeof meta> = {
 };
 
 export const AuswahlUndWechsel: StoryObj<typeof meta> = {
+  name: "Auswahl und Wechsel",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement),
       body = within(canvasElement.ownerDocument.body);
@@ -100,6 +103,7 @@ export const AuswahlUndWechsel: StoryObj<typeof meta> = {
 };
 
 export const Popup: StoryObj<typeof meta> = {
+  name: "Auswahl im Popup",
   play: async ({ canvasElement }) => {
     await userEvent.click(
       within(canvasElement).getByRole("button", {

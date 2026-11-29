@@ -100,10 +100,12 @@ function Controls() {
   );
 }
 const meta = {
-  title: "Charaktererstellung/Zustand",
+  title: "Charaktererstellung/Tests/Erstellungszustand",
+  id: "charaktererstellung-zustand",
   component: Controls,
   decorators: [withCreation],
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         component:
@@ -120,6 +122,7 @@ const read = (element: HTMLElement) =>
   ) as Character;
 
 export const RejectIncompleteCulture: Story = {
+  name: "Unvollständige Kultur ablehnen",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -138,6 +141,7 @@ export const RejectIncompleteCulture: Story = {
 };
 
 export const SourceChanges: Story = {
+  name: "Auswahlen wechseln",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -203,6 +207,7 @@ export const SourceChanges: Story = {
   },
 };
 export const SaveGuardAndDoubleClick: Story = {
+  name: "Pflichtprüfung und Doppelklick",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
@@ -231,6 +236,7 @@ export const SaveGuardAndDoubleClick: Story = {
 };
 
 export const StorageFailureCanBeRetried: Story = {
+  name: "Speicherfehler erneut versuchen",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -261,6 +267,7 @@ export const StorageFailureCanBeRetried: Story = {
   },
 };
 export const CloseFailureDoesNotDuplicateHero: Story = {
+  name: "Schließfehler ohne doppelten Helden",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(

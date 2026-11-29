@@ -4,7 +4,8 @@ import { PatreonStep } from "./PatreonStep";
 import { withCreation } from "../../storybook/decorators";
 import { PREPARED_PATRONS } from "../../assets/PreparedPatrons";
 const meta = {
-  title: "Charaktererstellung/Schritte/PatreonStep",
+  title: "Charaktererstellung/Schritte/Gönner",
+  id: "charaktererstellung-schritte-patreonstep",
   parameters: {
     docs: {
       description: {
@@ -27,6 +28,7 @@ const meta = {
 } satisfies Meta<typeof PatreonStep>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {
+  name: "Interaktiv",
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Gönner" })).toBeVisible();

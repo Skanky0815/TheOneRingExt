@@ -1,13 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Title, Description, Primary } from "@storybook/addon-docs/blocks";
+import {
+  Title,
+  Description,
+  Primary,
+  Controls,
+} from "@storybook/addon-docs/blocks";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import Characters from "./Characters";
 import { resetStore, requests } from "../storybook/characterStore";
 import { character } from "../storybook/fixtures";
 import obr from "../storybook/obr";
+import { libraryPortrait } from "../storybook/portraitFixture";
 const meta = {
   title: "Abläufe/Heldenübersicht",
   parameters: {
+    controls: { disable: true },
     docs: {
       // Each preview owns its mock store/SDK; error and empty stories must not
       // overwrite the data shown by the other examples on the Docs page.
@@ -17,6 +24,7 @@ const meta = {
           <Title />
           <Description />
           <Primary />
+          <Controls />
         </>
       ),
       description: {
@@ -31,16 +39,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Populated: Story = {
-  beforeEach: () =>
+  beforeEach: async () => {
+    const portrait = await libraryPortrait(
+      character.sheet.culture,
+      character.sheet.calling,
+    );
     resetStore([
-      character,
-      { ...character, id: "other-hero", roomId: null, name: "Balin" },
-    ]),
+      { ...character, portrait },
+      { ...character, portrait, id: "other-hero", roomId: null, name: "Balin" },
+    ]);
+  },
   parameters: {
     docs: {
       description: {
         story:
-          "Zwei Heldenkarten mit Alaric als aktivem Charakter und Balin zur Auswahl.",
+          "Zwei Heldenkarten mit Alaric als aktivem Charakter und Balin zur Auswahl. Beide Beispielhelden besitzen ein zu ihrer Kultur und Berufung passendes Porträt aus der Sammlung.",
       },
     },
   },
@@ -51,6 +64,12 @@ export const Populated: Story = {
       )[0],
     ).toBeVisible();
     const canvas = within(canvasElement);
+    expect(
+      await canvas.findByRole("img", { name: "Porträt von Alaric" }),
+    ).toBeVisible();
+    expect(
+      await canvas.findByRole("img", { name: "Porträt von Balin" }),
+    ).toBeVisible();
     expect(await canvas.findByRole("heading", { name: "Balin" })).toBeVisible();
     expect(
       canvas.getByRole("button", { name: "Held Alaric auswählen" }),
@@ -66,6 +85,15 @@ export const Populated: Story = {
         name: "Porträtaktionen für Alaric öffnen",
       }),
     ).toBeVisible();
+    expect(canvas.queryByText(/Beim Porträt-Upload/)).not.toBeInTheDocument();
+    const portraitButton = within(actions).getByRole("button", {
+      name: "Porträtaktionen für Alaric öffnen",
+    });
+    await userEvent.hover(portraitButton);
+    expect(
+      await within(canvasElement.ownerDocument.body).findByRole("tooltip"),
+    ).toHaveTextContent("Tokenbild auswählen");
+    await userEvent.unhover(portraitButton);
     expect(
       canvas.queryByRole("button", {
         name: "Held Alaric auswählen und platzieren",
@@ -309,7 +337,9 @@ export const PortraitAndToken: Story = {
       );
       await menu.findByRole("menuitem", { name: "Löschen" });
       await waitFor(() =>
-        expect(menu.getAllByRole("menuitem")).toHaveLength(2),
+        expect(
+          menu.getAllByRole("menuitem").map((item) => item.textContent),
+        ).toEqual(["Porträt auswählen", "Ersetzen", "Löschen"]),
       );
       await waitFor(() =>
         expect(menu.getByRole("menuitem", { name: "Ersetzen" })).toBeVisible(),

@@ -2,7 +2,6 @@ import { CreationDetails, DetailSection } from "./CreationDetails";
 import { Chip, Stack, Typography } from "@mui/material";
 import type { Calling } from "../../assets/Callings.ts";
 import { useState } from "react";
-import { type CardRequirement } from "./CardCompletionMarker.tsx";
 
 interface CallingCardProps {
   open?: boolean;
@@ -37,14 +36,8 @@ export const CallingCard = ({
     });
   };
 
-  const requirements: CardRequirement[] = [
-    {
-      label: `Bevorzugte Fähigkeiten (${selectedFavoriteSkill.length}/${calling.favoriteSkills.limit})`,
-      met: selectedFavoriteSkill.length === calling.favoriteSkills.limit,
-    },
-  ];
-
-  const isComplete = requirements.every((requirement) => requirement.met);
+  const isComplete =
+    selectedFavoriteSkill.length === calling.favoriteSkills.limit;
 
   return (
     <CreationDetails
@@ -54,12 +47,10 @@ export const CallingCard = ({
       complete={isComplete}
       onConfirm={() => onSelect(calling, selectedFavoriteSkill)}
     >
-      <DetailSection title="Beschreibung">
-        <Typography sx={{ mb: 2 }}>{calling.description}</Typography>
-      </DetailSection>
       <DetailSection
         title="Bevorzugte Fähigkeiten"
         required={true}
+        complete={isComplete}
         initiallyOpen={true}
       >
         <>

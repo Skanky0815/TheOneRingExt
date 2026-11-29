@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { StepActions } from "./StepActions";
 const meta = {
-  title: "Charaktererstellung/StepActions",
+  title: "Charaktererstellung/Komponenten/Navigation",
+  id: "charaktererstellung-stepactions",
   parameters: {
     docs: {
       description: {
@@ -18,11 +19,17 @@ const meta = {
   },
 
   component: StepActions,
-  args: { onNext: fn(), onBack: fn() },
+  args: {
+    onNext: fn(),
+    onBack: fn(),
+    nextDisabled: false,
+    backDisabled: false,
+  },
 } satisfies Meta<typeof StepActions>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Enabled: Story = {
+  name: "Freigegeben",
   parameters: {
     docs: {
       description: {
@@ -39,6 +46,7 @@ export const Enabled: Story = {
   },
 };
 export const Disabled: Story = {
+  name: "Gesperrt",
   parameters: {
     docs: {
       description: {

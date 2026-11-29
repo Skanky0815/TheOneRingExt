@@ -37,7 +37,13 @@ export function CulturePreview({
       ? Cultures.find((item) => item.name === culture)
       : culture;
   if (available)
-    return <CultureCard key={available.name} culture={available} {...props} />;
+    return (
+      <CultureCard
+        key={`${available.name}:${JSON.stringify(props.initialChoices)}`}
+        culture={available}
+        {...props}
+      />
+    );
   const prepared = PREPARED_CULTURES.find((item) => item.name === culture)!;
   return (
     <UnavailableCultureCard
@@ -66,7 +72,11 @@ export function CallingPreview({
       ? Callings.find((item) => item.name === calling)
       : calling;
   return available ? (
-    <CallingCard key={available.name} calling={available} {...props} />
+    <CallingCard
+      key={`${available.name}:${JSON.stringify(props.initialFavorites)}`}
+      calling={available}
+      {...props}
+    />
   ) : (
     <PreparedCallingCard
       key={String(calling)}

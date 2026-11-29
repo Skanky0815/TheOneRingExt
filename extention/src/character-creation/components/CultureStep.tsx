@@ -1,7 +1,9 @@
+import { CreationCardGrid } from "./CreationCardGrid";
+import { CreationStepLayout } from "./CreationStepLayout";
 import { useState } from "react";
 import { CreationChoiceCard } from "./CreationChoiceCard";
 import { SelectionIllustration } from "./SelectionIllustration";
-import { Stack, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import { Cultures } from "../../assets/Cultuers.ts";
 import { CultureCard } from "./CultureCard.tsx";
 import useCreate from "../hook/useCreate.ts";
@@ -20,9 +22,20 @@ export default function CultureStep({ onNext, onBack }: CultureStepProps) {
   const [active, setActive] = useState<string | null>(null);
 
   return (
-    <Stack spacing={2}>
-      <Typography variant="h3">Heldenhafte Kulturen</Typography>
-
+    <CreationStepLayout
+      title="Heldenhafte Kulturen"
+      actions={
+        <StepActions
+          onNext={onNext}
+          onBack={onBack}
+          nextDisabled={
+            active !== null ||
+            !selectedCulture ||
+            cultureProblems(selectedCulture).length > 0
+          }
+        />
+      }
+    >
       {selectedCulture && (
         <Typography>
           Bei einer anderen Kultur oder anderen kulturellen Kampffähigkeiten
@@ -31,7 +44,7 @@ export default function CultureStep({ onNext, onBack }: CultureStepProps) {
         </Typography>
       )}
       <>
-        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+        <CreationCardGrid>
           {Cultures.map((culture) =>
             cultureProblems(culture).length ? (
               <CultureCard
@@ -66,7 +79,7 @@ export default function CultureStep({ onNext, onBack }: CultureStepProps) {
               sourceBook={culture.sourceBook}
             />
           ))}
-        </Stack>
+        </CreationCardGrid>
       </>
       {Cultures.filter((culture) => culture.name === active).map((culture) => (
         <CultureCard
@@ -84,16 +97,6 @@ export default function CultureStep({ onNext, onBack }: CultureStepProps) {
           }}
         />
       ))}
-
-      <StepActions
-        onNext={onNext}
-        onBack={onBack}
-        nextDisabled={
-          active !== null ||
-          !selectedCulture ||
-          cultureProblems(selectedCulture).length > 0
-        }
-      />
-    </Stack>
+    </CreationStepLayout>
   );
 }

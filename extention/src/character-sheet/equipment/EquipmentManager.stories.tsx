@@ -24,6 +24,7 @@ const meta = {
   title: "Charakterbogen/Ausrüstung verwalten",
   component: Example,
   parameters: {
+    controls: { disable: true },
     docs: {
       story: { inline: false, height: "700px" },
       description: {

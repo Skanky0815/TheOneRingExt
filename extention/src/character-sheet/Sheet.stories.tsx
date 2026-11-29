@@ -1,7 +1,18 @@
+import {
+  sheetArgs,
+  sheetArgTypes,
+  type SheetStoryArgs,
+} from "../storybook/decorators";
 import { createControlledDice } from "../storybook/controlledDice";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { CharacterSheetProvider } from "./context/CharacterSheetContext";
+import CharacterSheetContext, {
+  CharacterSheetProvider,
+} from "./context/CharacterSheetContext";
+import { useContext } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Alert, Typography } from "@mui/material";
+import { libraryPortrait } from "../storybook/portraitFixture";
 import { resetStore } from "../storybook/characterStore";
 import { character } from "../storybook/fixtures";
 import obr from "../storybook/obr";
@@ -14,6 +25,35 @@ import {
 } from "../storybook/decorators";
 import { findSheetDetail } from "./helper/sheetDetails";
 const controlled = createControlledDice();
+
+function PortraitSheet() {
+  const context = useContext(CharacterSheetContext)!;
+  const hero = context.character;
+  const portrait = useQuery({
+    queryKey: [
+      "storybook-portrait",
+      hero?.sheet.culture,
+      hero?.sheet.calling,
+      "männlich",
+    ],
+    queryFn: () => libraryPortrait(hero!.sheet.culture, hero!.sheet.calling),
+    enabled: !!hero && !hero.portrait && !context.isLoading,
+  });
+  if (!hero || context.isLoading || hero.portrait) return <Sheet />;
+  if (portrait.isPending)
+    return (
+      <Typography role="status">Beispielporträt wird geladen …</Typography>
+    );
+  if (portrait.isError)
+    return <Alert severity="error">{portrait.error.message}</Alert>;
+  return (
+    <CharacterSheetContext.Provider
+      value={{ ...context, character: { ...hero, portrait: portrait.data } }}
+    >
+      <Sheet />
+    </CharacterSheetContext.Provider>
+  );
+}
 const meta = {
   title: "Abläufe/Charakterbogen",
   parameters: {
@@ -26,17 +66,26 @@ const meta = {
   },
 
   component: Sheet,
+  argTypes: sheetArgTypes,
+  args: sheetArgs,
   decorators: [withSheet],
-} satisfies Meta<typeof Sheet>;
+} satisfies Meta<SheetStoryArgs<typeof Sheet>>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Populated: Story = {
+  render: () => <PortraitSheet />,
   parameters: {
     docs: {
-      description: { story: "Vollständiger Bogen des Beispielhelden Alaric." },
+      description: {
+        story:
+          "Vollständiger Bogen des Beispielhelden Alaric mit einem zur Kultur und Berufung passenden Porträt aus der Sammlung.",
+      },
     },
   },
   play: async ({ canvasElement }) => {
+    await within(canvasElement).findByRole("img", {
+      name: "Porträt von Alaric",
+    });
     await expect(
       within(canvasElement).getByRole("heading", { name: "Alaric" }),
     ).toBeVisible();
@@ -81,8 +130,8 @@ export const CultureAndPatronDetails: Story = {
   },
 };
 export const Loading: Story = {
+  args: { loading: true },
   parameters: {
-    loading: true,
     docs: {
       description: {
         story: "Ladeansicht, solange noch keine Charakterdaten verfügbar sind.",
@@ -97,8 +146,8 @@ export const Loading: Story = {
   },
 };
 export const Empty: Story = {
+  args: { empty: true },
   parameters: {
-    empty: true,
     docs: {
       description: {
         story: "Ansicht ohne aktiven Charakter mit Schaltfläche zum Erstellen.",
@@ -117,6 +166,7 @@ export const Empty: Story = {
 
 export const NumericRollBoundaries: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story:
@@ -204,6 +254,7 @@ export const NumericRollBoundaries: Story = {
 
 export const ResourceFieldMapping: Story = {
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story:
@@ -250,11 +301,12 @@ export const ResourceFieldMapping: Story = {
 };
 
 export const PortraitBehindRing: Story = {
+  parameters: { controls: { disable: true } },
   beforeEach: async () => {
-    const { default: imageUrl } =
-      await import("../assets/img/illustrations/rangers-of-the-north.webp");
-    const { roundPortrait } = await import("../portraits/portrait");
-    const portrait = await roundPortrait(await (await fetch(imageUrl)).blob());
+    const portrait = await libraryPortrait(
+      character.sheet.culture,
+      character.sheet.calling,
+    );
     resetStore([{ ...character, portrait }]);
   },
   render: () => (

@@ -4,7 +4,8 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { PATRONS } from "../../assets/Patrons";
 
 const meta = {
-  title: "Charaktererstellung/PatronCard",
+  title: "Charaktererstellung/Komponenten/Gönnerkarte",
+  id: "charaktererstellung-patroncard",
   component: PatronPreview,
   argTypes: { patron: { control: "select", options: patronOptions } },
   parameters: {
@@ -20,19 +21,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Vorschau: Story = {};
-export const Beschreibungsvorschau: Story = {
-  args: { patron: "Nál, die Schmiedin" },
-  play: async ({ canvasElement }) => {
-    expect(
-      within(canvasElement).getByRole("heading", {
-        name: "Nál, die Schmiedin",
-      }),
-    ).toBeVisible();
-  },
-};
-
-export const KeyboardSelection: Story = {
+export const Default: Story = {
+  name: "Interaktiv",
   play: async ({ canvasElement, args }) => {
     const patron =
       typeof args.patron === "string"
@@ -50,17 +40,8 @@ export const KeyboardSelection: Story = {
     await expect(args.onSelect).toHaveBeenCalledWith(patron.id);
   },
 };
-export const Selected: Story = {
-  args: { selected: true, patron: PATRONS[1] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Bilbo Beutlin" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.getByText("Ausgewählt")).toBeVisible();
-  },
-};
 export const MissingImage: Story = {
+  name: "Fehlendes Bild",
   args: { patron: { ...PATRONS[0], image: null } },
   play: async ({ canvasElement }) => {
     await expect(
@@ -69,6 +50,7 @@ export const MissingImage: Story = {
   },
 };
 export const BrokenImage: Story = {
+  name: "Ladefehler",
   args: { patron: { ...PATRONS[0], image: "data:image/png;base64,invalid" } },
   play: async ({ canvasElement }) => {
     await expect(
@@ -77,6 +59,7 @@ export const BrokenImage: Story = {
   },
 };
 export const NarrowWithLongText: Story = {
+  name: "Schmaler Textumbruch",
   args: {
     patron: { ...PATRONS[5], description: PATRONS[5].description.repeat(3) },
   },

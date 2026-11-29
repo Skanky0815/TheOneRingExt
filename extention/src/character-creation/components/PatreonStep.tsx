@@ -1,4 +1,6 @@
-import { Alert, Box, Stack, TextField, Typography } from "@mui/material";
+import { CreationCardGrid } from "./CreationCardGrid";
+import { CreationStepLayout } from "./CreationStepLayout";
+import { Alert, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { StepActions } from "./StepActions.tsx";
 import useCreate from "../hook/useCreate";
@@ -28,22 +30,25 @@ export const PatreonStep = ({ onNext, onBack }: PatreonStepProps) => {
     Number.isSafeInteger(value + patron.bonus),
   );
   return (
-    <Stack spacing={2}>
-      <Typography variant="h3">Gönner</Typography>
+    <CreationStepLayout
+      title="Gönner"
+      actions={
+        <StepActions
+          onNext={() => {
+            if (!valid) return;
+            setPatron(id, value);
+            onNext();
+          }}
+          onBack={onBack}
+          nextDisabled={!valid}
+        />
+      }
+    >
       <Typography>
         Übernimm den gemeinsam gewählten Gönner und Gemeinschaftsgrundwert
         deiner Gruppe. Die Auswahl wird lokal in diesem Helden gespeichert.
       </Typography>
-      <Box
-        role="group"
-        aria-label="Gönner der Gruppe"
-        sx={{
-          display: "grid",
-          gridTemplateColumns:
-            "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
-          gap: 2,
-        }}
-      >
+      <CreationCardGrid label="Gönner der Gruppe">
         {PATRONS.map((option) => (
           <PatronCard
             key={option.id}
@@ -55,7 +60,7 @@ export const PatreonStep = ({ onNext, onBack }: PatreonStepProps) => {
         {PREPARED_PATRONS.map((option) => (
           <PreparedPatronCard key={option.id} patron={option} />
         ))}
-      </Box>
+      </CreationCardGrid>
       <TextField
         label="Gemeinschaft ohne Gönnerbonus"
         type="number"
@@ -81,15 +86,6 @@ export const PatreonStep = ({ onNext, onBack }: PatreonStepProps) => {
           </Alert>
         </>
       )}
-      <StepActions
-        onNext={() => {
-          if (!valid) return;
-          setPatron(id, value);
-          onNext();
-        }}
-        onBack={onBack}
-        nextDisabled={!valid}
-      />
-    </Stack>
+    </CreationStepLayout>
   );
 };

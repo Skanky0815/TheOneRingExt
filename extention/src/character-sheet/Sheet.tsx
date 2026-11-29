@@ -1,6 +1,16 @@
+import RefreshIcon from "@mui/icons-material/Refresh";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import { findPatron } from "../assets/Patrons";
-import { IconButton, Tooltip, Alert, Button, Box, Divider, Stack, Typography } from "@mui/material";
+import {
+  IconButton,
+  Tooltip,
+  Alert,
+  Button,
+  Box,
+  Divider,
+  Stack,
+  Typography,
+} from "@mui/material";
 import ValueInput from "./component/ValueInput.tsx";
 import { PortraitRing } from "../portraits/PortraitRing";
 import StrengthBox from "./component/StrengthBox.tsx";
@@ -24,7 +34,15 @@ import { CharacterDetailField } from "./component/CharacterDetailField";
 export default function Sheet() {
   const { character, isLoading, error, retry } = useCharacterSheet();
 
-  if (error) return <Stack spacing={2}><Alert severity="error">{error.message}</Alert><Button onClick={retry}>Erneut versuchen</Button></Stack>;
+  if (error)
+    return (
+      <Stack spacing={2}>
+        <Alert severity="error">{error.message}</Alert>
+        <Button startIcon={<RefreshIcon />} onClick={retry}>
+          Erneut versuchen
+        </Button>
+      </Stack>
+    );
 
   if (isLoading) {
     return <Loading />;
@@ -85,9 +103,15 @@ export default function Sheet() {
       </Stack>
       <Stack direction="row" spacing={2}>
         <Stack spacing={2} sx={{ flex: 1 }}>
-          <CharacterDetailField kind="culture" value={character.sheet.culture} />
+          <CharacterDetailField
+            kind="culture"
+            value={character.sheet.culture}
+          />
           <Text label="Kulturelle Gabe" content={character.sheet?.blessing} />
-          <CharacterDetailField kind="calling" value={character.sheet.calling} />
+          <CharacterDetailField
+            kind="calling"
+            value={character.sheet.calling}
+          />
           <Text label="Schattenpfad" content={character.sheet?.shadowPath} />
         </Stack>
         <Box sx={{ flex: 1, textAlign: "center" }}>
@@ -95,10 +119,20 @@ export default function Sheet() {
         </Box>
         <Stack spacing={2} sx={{ flex: 1 }}>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-            <CharacterDetailField kind="patron" value={character.sheet.patreon} labelPosition="right" />
-            {patron && <Tooltip title={`Gemeinschaftsbonus: +${patron.bonus}. ${patron.effect}`}>
-              <IconButton size="small" aria-label="Gönnerwirkung anzeigen"><InfoOutlined fontSize="small" /></IconButton>
-            </Tooltip>}
+            <CharacterDetailField
+              kind="patron"
+              value={character.sheet.patreon}
+              labelPosition="right"
+            />
+            {patron && (
+              <Tooltip
+                title={`Gemeinschaftsbonus: +${patron.bonus}. ${patron.effect}`}
+              >
+                <IconButton size="small" aria-label="Gönnerwirkung anzeigen">
+                  <InfoOutlined fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
           </Stack>
           <Text
             label="Einzigartige Merkmale"

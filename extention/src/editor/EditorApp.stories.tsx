@@ -24,6 +24,7 @@ const meta = {
     await store.create(character);
   },
   parameters: {
+    controls: { disable: true },
     layout: "fullscreen",
     docs: {
       description: {
@@ -79,7 +80,7 @@ export const VollstaendigeErstellung: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Neuen Helden erstellen" }),
+      await canvas.findByRole("button", { name: "Neuen Helden erstellen" }),
     );
     const next = async () => {
       await waitFor(() =>

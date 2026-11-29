@@ -3,6 +3,8 @@ import { createIndexedDbStore } from "../storage/indexedDb";
 import { character } from "../storybook/fixtures";
 import { createEditorRepository, EDITOR_PLAYER } from "./repository";
 import { parseCharacters } from "../storage/transfer";
+import { loadLibraryPortrait, PORTRAIT_LIBRARY } from "../portraits/library";
+import { roundPortrait, portraitBlob } from "../portraits/portrait";
 
 const databases: string[] = [];
 function source() {
@@ -21,6 +23,49 @@ afterEach(async () => {
     });
 });
 describe("Eigenständiger Editor mit echter IndexedDB", () => {
+  it("speichert echte Bibliotheksbilder rund und erhält sie nach erneutem Öffnen und JSON-Import", async () => {
+    const database = source();
+    const editor = createEditorRepository(database);
+    await editor.create(character);
+    for (const entry of PORTRAIT_LIBRARY) {
+      const portrait = await roundPortrait(await loadLibraryPortrait(entry));
+      const bitmap = await createImageBitmap(portraitBlob(portrait));
+      expect([bitmap.width, bitmap.height]).toEqual([256, 256]);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 256;
+      const context = canvas.getContext("2d")!;
+      context.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      expect(context.getImageData(0, 0, 1, 1).data[3]).toBe(0);
+      expect(context.getImageData(128, 128, 1, 1).data[3]).toBe(255);
+      await editor.portrait(character.id, portrait);
+      expect(
+        (await createEditorRepository(database).list()).find(
+          (hero) => hero.id === character.id,
+        )?.portrait,
+      ).toEqual(portrait);
+      const json = await editor.exportJSON(character.id);
+      expect(parseCharacters(json)[0].portrait).toEqual(portrait);
+      const previousIds = new Set((await editor.list()).map((hero) => hero.id));
+      expect(await editor.importJSON(json)).toBe(1);
+      const originals = await editor.list();
+      expect(
+        originals.find((hero) => hero.id === character.id)?.portrait,
+      ).toEqual(portrait);
+      const latest = originals.find((hero) => !previousIds.has(hero.id))!;
+      // Re-Rasterung beim Import darf die transparenten Ränder erneut maskieren.
+      const imported = await createImageBitmap(portraitBlob(latest.portrait!));
+      expect([imported.width, imported.height]).toEqual([256, 256]);
+      const originalCenter = [...context.getImageData(128, 128, 1, 1).data];
+      context.clearRect(0, 0, 256, 256);
+      context.drawImage(imported, 0, 0);
+      expect([...context.getImageData(128, 128, 1, 1).data]).toEqual(
+        originalCenter,
+      );
+      imported.close();
+      await editor.remove(latest.id);
+    }
+  }, 60_000);
   it("trennt Editor und Owlbear, erhält Inventar/Ressourcen und importiert neue Kopien ohne Raum", async () => {
     const editorSource = source(),
       owlbearSource = source();

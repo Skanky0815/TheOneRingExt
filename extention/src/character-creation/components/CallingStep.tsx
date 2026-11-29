@@ -1,7 +1,8 @@
+import { CreationCardGrid } from "./CreationCardGrid";
+import { CreationStepLayout } from "./CreationStepLayout";
 import { CALLING_ILLUSTRATIONS } from "../../assets/illustrations";
 import { useState } from "react";
 import { CreationChoiceCard } from "./CreationChoiceCard";
-import { Stack, Typography } from "@mui/material";
 import { Callings } from "../../assets/Callings.ts";
 import { CallingCard } from "./CallingCard.tsx";
 import useCreate from "../hook/useCreate.ts";
@@ -19,11 +20,18 @@ export const CallingStep = ({ onNext, onBack }: CallingProps) => {
   const [active, setActive] = useState<string | null>(null);
 
   return (
-    <Stack spacing={1}>
-      <Typography variant="h3">Berufungen</Typography>
-
+    <CreationStepLayout
+      title="Berufungen"
+      actions={
+        <StepActions
+          onNext={onNext}
+          onBack={onBack}
+          nextDisabled={active !== null || !selectedCalling}
+        />
+      }
+    >
       <>
-        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+        <CreationCardGrid>
           {Callings.map((calling) => (
             <CreationChoiceCard
               key={calling.name}
@@ -37,7 +45,7 @@ export const CallingStep = ({ onNext, onBack }: CallingProps) => {
           {PREPARED_CALLINGS.map((calling) => (
             <PreparedCallingCard key={calling.name} calling={calling} />
           ))}
-        </Stack>
+        </CreationCardGrid>
       </>
       {Callings.filter((calling) => calling.name === active).map((calling) => (
         <CallingCard
@@ -55,12 +63,6 @@ export const CallingStep = ({ onNext, onBack }: CallingProps) => {
           }}
         />
       ))}
-
-      <StepActions
-        onNext={onNext}
-        onBack={onBack}
-        nextDisabled={active !== null || !selectedCalling}
-      />
-    </Stack>
+    </CreationStepLayout>
   );
 };

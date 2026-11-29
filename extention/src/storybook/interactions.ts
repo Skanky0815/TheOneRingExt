@@ -1,5 +1,34 @@
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { culture, calling } from "./fixtures";
+
+export async function checkStepViewport(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement);
+  await waitFor(() =>
+    expect(canvas.getAllByRole("region", { name: /: Auswahl$/ })).toHaveLength(
+      1,
+    ),
+  );
+  const region = canvas.getByRole("region", { name: /: Auswahl$/ });
+  const root = region.parentElement!;
+  const heading = root.querySelector("h3")!;
+  const next = within(root).getByRole("button", { name: "weiter" });
+  const viewportHeight = canvasElement.ownerDocument.defaultView!.innerHeight;
+  await waitFor(() => {
+    expect(heading.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+    expect(next.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      viewportHeight,
+    );
+    expect(region.clientHeight).toBeGreaterThan(0);
+  });
+  const top = heading.getBoundingClientRect().top;
+  const bottom = next.getBoundingClientRect().bottom;
+  region.scrollTop = region.scrollHeight;
+  fireEvent.scroll(region);
+  expect(heading.getBoundingClientRect().top).toBeCloseTo(top, 0);
+  expect(next.getBoundingClientRect().bottom).toBeCloseTo(bottom, 0);
+  region.scrollTop = 0;
+  fireEvent.scroll(region);
+}
 
 export async function selectCulture(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);

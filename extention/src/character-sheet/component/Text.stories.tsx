@@ -15,13 +15,15 @@ const meta = {
     label: { description: "Beschriftung unterhalb der Textzeile." },
     content: { description: "Anzuzeigender Inhalt." },
     lablePosition: {
+      control: "inline-radio",
+      options: ["left", "right"],
       description:
         "Ausrichtung der Beschriftung. Der Prop-Name entspricht der bestehenden Komponente.",
     },
   },
 
   component: Text,
-  args: { label: "Kultur", content: "Bardinger" },
+  args: { label: "Kultur", content: "Bardinger", lablePosition: "left" },
 } satisfies Meta<typeof Text>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {

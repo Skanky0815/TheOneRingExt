@@ -8,11 +8,13 @@ export function SelectionIllustration({
   alt,
   fit = "contain",
   loading = "lazy",
+  aspectRatio = "3 / 2",
 }: {
   src?: string;
   alt: string;
   fit?: "contain" | "cover";
   loading?: "eager" | "lazy";
+  aspectRatio?: string;
 }) {
   const [failedSource, setFailedSource] = useState<string | null>(null);
   return src && failedSource !== src ? (
@@ -25,7 +27,7 @@ export function SelectionIllustration({
       sx={{
         display: "block",
         width: "100%",
-        aspectRatio: "3 / 2",
+        aspectRatio,
         objectFit: fit,
         bgcolor: "#f2e6cf",
       }}
@@ -35,7 +37,7 @@ export function SelectionIllustration({
       role="img"
       aria-label={`${alt}: Bild nicht verfügbar`}
       sx={{
-        aspectRatio: "3 / 2",
+        aspectRatio,
         bgcolor: "#f2e6cf",
         display: "grid",
         placeItems: "center",

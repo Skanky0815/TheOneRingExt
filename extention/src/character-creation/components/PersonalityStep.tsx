@@ -1,6 +1,8 @@
+import { CreationStepLayout } from "./CreationStepLayout";
 import { useState } from "react";
 import { PortraitEditor } from "../../portraits/PortraitEditor";
-import { Alert, Stack, TextField, Typography } from "@mui/material";
+import { filterPortraits } from "../../portraits/library";
+import { Alert, TextField } from "@mui/material";
 import { StepActions } from "./StepActions.tsx";
 import useCreate from "../hook/useCreate.ts";
 
@@ -11,13 +13,27 @@ interface PersonalityStepProps {
 
 export const PersonalityStep = ({ onNext, onBack }: PersonalityStepProps) => {
   const [portraitBusy, setPortraitBusy] = useState(false);
-  const { addPersonality, setPortrait, character, isSaving, creationError } =
-    useCreate();
+  const {
+    addPersonality,
+    setPortrait,
+    portraitChoice,
+    character,
+    isSaving,
+    creationError,
+  } = useCreate();
 
   return (
-    <Stack spacing={2}>
-      <Typography variant="h3">Persönlichkeit</Typography>
-
+    <CreationStepLayout
+      title="Persönlichkeit"
+      actions={
+        <StepActions
+          onNext={onNext}
+          onBack={onBack}
+          backDisabled={isSaving || portraitBusy}
+          nextDisabled={isSaving || portraitBusy || !character.name.trim()}
+        />
+      }
+    >
       <TextField
         label="Name"
         value={character.name}
@@ -26,6 +42,18 @@ export const PersonalityStep = ({ onNext, onBack }: PersonalityStepProps) => {
       />
 
       <PortraitEditor
+        choices={
+          character.sheet.culture && character.sheet.calling
+            ? filterPortraits({
+                culture: character.sheet.culture,
+                calling: character.sheet.calling,
+                gender: "",
+              }).sort((a, b) => a.gender.localeCompare(b.gender, "de"))
+            : []
+        }
+        selectedChoice={portraitChoice}
+        culture={character.sheet.culture}
+        calling={character.sheet.calling}
         name={character.name}
         portrait={character.portrait}
         onChange={setPortrait}
@@ -34,11 +62,6 @@ export const PersonalityStep = ({ onNext, onBack }: PersonalityStepProps) => {
       />
 
       {creationError && <Alert severity="error">{creationError}</Alert>}
-      <StepActions
-        onNext={onNext}
-        onBack={onBack}
-        nextDisabled={isSaving || portraitBusy || !character.name.trim()}
-      />
-    </Stack>
+    </CreationStepLayout>
   );
 };

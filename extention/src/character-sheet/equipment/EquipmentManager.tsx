@@ -1,3 +1,6 @@
+import AddIcon from "@mui/icons-material/Add";
+import CloseIcon from "@mui/icons-material/Close";
+import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
 import {
   Alert,
   Box,
@@ -92,6 +95,7 @@ export default function EquipmentManager({
   return (
     <>
       <Button
+        startIcon={<Inventory2Outlined />}
         size="small"
         variant="outlined"
         onClick={() => {
@@ -193,6 +197,7 @@ export default function EquipmentManager({
                   ))}
               </TextField>
               <Button
+                startIcon={<AddIcon />}
                 variant="contained"
                 disabled={busy || !saveEquipment}
                 onClick={() =>
@@ -381,7 +386,11 @@ export default function EquipmentManager({
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button disabled={busy} onClick={() => setOpen(false)}>
+          <Button
+            startIcon={<CloseIcon />}
+            disabled={busy}
+            onClick={() => setOpen(false)}
+          >
             Schließen
           </Button>
         </DialogActions>

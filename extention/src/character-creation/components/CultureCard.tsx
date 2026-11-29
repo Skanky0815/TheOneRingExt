@@ -33,7 +33,6 @@ import { getPlayerScope } from "../../libs/playerScope";
 import type { AttributeRoll } from "../../character-sheet/roll/rollProtocol";
 import { CombatCapabilities } from "../../assets/CombatCapabilities.ts";
 import type { CombatCapability } from "../../character-sheet/context/CharacterSheetContext.tsx";
-import { type CardRequirement } from "./CardCompletionMarker.tsx";
 
 type CultureCardProps = {
   open?: boolean;
@@ -199,32 +198,14 @@ function AvailableCultureCard({
     CombatCapabilities.SPEARS,
   ];
 
-  const requirements: CardRequirement[] = [
-    ...(culture.attributeBonus
-      ? [
-          {
-            label: "Attribut für die kulturelle Gabe wählen",
-            met: Boolean(bonusAttribute),
-          },
-        ]
-      : []),
-    {
-      label: "Attributreihe wählen",
-      met: selectedAttributeRow !== undefined,
-    },
-    {
-      label: `Einzigartige Merkmale (${selectedFeatures.length}/${culture.distinctiveFeatures.limit})`,
-      met: selectedFeatures.length === culture.distinctiveFeatures.limit,
-    },
-    {
-      label: `Kampffähigkeiten (${selectedCombatCapabilities.length}/${culture.combatProficiencies.length})`,
-      met:
-        selectedCombatCapabilities.length ===
-        culture.combatProficiencies.length,
-    },
-  ];
-
-  const isComplete = requirements.every((requirement) => requirement.met);
+  const attributesComplete =
+    selectedAttributeRow !== undefined &&
+    (!culture.attributeBonus || Boolean(bonusAttribute));
+  const featuresComplete =
+    selectedFeatures.length === culture.distinctiveFeatures.limit;
+  const combatComplete =
+    selectedCombatCapabilities.length === culture.combatProficiencies.length;
+  const isComplete = attributesComplete && featuresComplete && combatComplete;
 
   return (
     <CreationDetails
@@ -242,10 +223,12 @@ function AvailableCultureCard({
         )
       }
     >
-      <DetailSection title="Beschreibung">
-        <Typography sx={{ mb: 2 }}>{culture.description}</Typography>
-      </DetailSection>
-      <DetailSection title="Attribute" required={true} initiallyOpen={true}>
+      <DetailSection
+        title="Attribute"
+        required={true}
+        complete={attributesComplete}
+        initiallyOpen={true}
+      >
         <Stack spacing={1}>
           {rollError && <Alert severity="error">{rollError}</Alert>}
           {attributeRoll !== null && (
@@ -417,6 +400,7 @@ function AvailableCultureCard({
       <DetailSection
         title="Kampffähigkeiten"
         required={true}
+        complete={combatComplete}
         initiallyOpen={false}
       >
         <TableContainer>
@@ -514,6 +498,7 @@ function AvailableCultureCard({
       <DetailSection
         title="Einzigartige Merkmale"
         required={true}
+        complete={featuresComplete}
         initiallyOpen={false}
       >
         <>

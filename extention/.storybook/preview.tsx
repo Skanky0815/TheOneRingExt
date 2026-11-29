@@ -1,3 +1,9 @@
+import {
+  Title,
+  Description,
+  Primary,
+  Controls,
+} from "@storybook/addon-docs/blocks";
 import { OwlbearContextProvider } from "../src/context/OwlbearContext";
 import type { Preview } from "@storybook/react-vite";
 import { create } from "storybook/theming";
@@ -12,9 +18,45 @@ import { resetObr } from "../src/storybook/obr";
 const preview: Preview = {
   tags: ["autodocs"],
   parameters: {
+    options: {
+      storySort: {
+        order: [
+          "Abläufe",
+          "Charaktererstellung",
+          [
+            "Ablauf",
+            "Schritte",
+            [
+              "Kultur",
+              "Berufung",
+              "Erfahrung",
+              "Ausrüstung",
+              "Belohnung und Vorteil",
+              "Gönner",
+              "Persönlichkeit",
+            ],
+            "Komponenten",
+            ["Kulturkarte", "Berufungskarte", "Gönnerkarte", "Navigation"],
+            "Illustrationen",
+            "Tests",
+          ],
+          "Charakterbogen",
+          "Komponenten",
+          "Helden",
+        ],
+      },
+    },
     layout: "padded",
-    controls: { expanded: true },
+    controls: { expanded: true, exclude: /^on[A-Z]/ },
     docs: {
+      page: () => (
+        <>
+          <Title />
+          <Description />
+          <Primary />
+          <Controls />
+        </>
+      ),
       theme: create({
         base: "light",
         appBg: "#ece1b8",
@@ -43,17 +85,17 @@ const preview: Preview = {
       );
       return (
         <OwlbearContextProvider>
-<QueryClientProvider client={client}>
-          <PluginThemeProvider>
-            <CssBaseline />
-            <NavigationContextProvider>
-              <Box sx={{ p: 2 }}>
-                <Story />
-              </Box>
-            </NavigationContextProvider>
-          </PluginThemeProvider>
-        </QueryClientProvider>
-</OwlbearContextProvider>
+          <QueryClientProvider client={client}>
+            <PluginThemeProvider>
+              <CssBaseline />
+              <NavigationContextProvider>
+                <Box sx={{ p: 2 }}>
+                  <Story />
+                </Box>
+              </NavigationContextProvider>
+            </PluginThemeProvider>
+          </QueryClientProvider>
+        </OwlbearContextProvider>
       );
     },
   ],

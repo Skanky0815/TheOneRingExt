@@ -1,3 +1,4 @@
+import { CreationStepLayout } from "./CreationStepLayout";
 import {
   Accordion,
   AccordionActions,
@@ -31,7 +32,16 @@ export const RewardBenefitStep = ({
   );
 
   return (
-    <Stack spacing={2}>
+    <CreationStepLayout
+      title="Belohnung und Vorteil"
+      actions={
+        <StepActions
+          onNext={onNext}
+          onBack={onBack}
+          nextDisabled={character.sheet.rewards.length !== 1}
+        />
+      }
+    >
       <Stack direction="row" spacing={2}>
         <Box sx={{ flex: 1 }}>
           <Typography variant="h3">Anfangsbelohnung</Typography>
@@ -77,12 +87,7 @@ export const RewardBenefitStep = ({
           Wähle eine Anfangsbelohnung und ein dazu passendes Ausrüstungsteil.
         </Alert>
       )}
-      <StepActions
-        onNext={onNext}
-        onBack={onBack}
-        nextDisabled={character.sheet.rewards.length !== 1}
-      />
-    </Stack>
+    </CreationStepLayout>
   );
 };
 

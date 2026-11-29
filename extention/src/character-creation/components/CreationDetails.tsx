@@ -1,3 +1,5 @@
+import CloseIcon from "@mui/icons-material/Close";
+import CheckIcon from "@mui/icons-material/Check";
 import {
   Accordion,
   AccordionDetails,
@@ -10,7 +12,8 @@ import {
   DialogTitle,
   Typography,
 } from "@mui/material";
-import { ExpandMore } from "@mui/icons-material";
+import ExpandMore from "@mui/icons-material/ExpandMore";
+import { alpha } from "@mui/material/styles";
 import {
   createContext,
   useContext,
@@ -24,14 +27,27 @@ const SectionContext = createContext<{
   setExpanded: (id: string | null) => void;
 } | null>(null);
 
+export function DetailSections({ children }: { children: ReactNode }) {
+  const [expanded, setExpanded] = useState<string | null | undefined>(
+    undefined,
+  );
+  return (
+    <SectionContext.Provider value={{ expanded, setExpanded }}>
+      {children}
+    </SectionContext.Provider>
+  );
+}
+
 export function DetailSection({
   title,
   required = false,
+  complete = false,
   initiallyOpen = false,
   children,
 }: {
   title: string;
   required?: boolean;
+  complete?: boolean;
   initiallyOpen?: boolean;
   children: ReactNode;
 }) {
@@ -49,18 +65,37 @@ export function DetailSection({
       }
       onChange={(_, expanded) => sections?.setExpanded(expanded ? id : null)}
       disableGutters
+      square
+      elevation={0}
     >
       <AccordionSummary
-        expandIcon={<ExpandMore />}
+        expandIcon={<ExpandMore sx={{ color: "inherit" }} />}
         id={`${id}-title`}
         aria-controls={`${id}-content`}
+        sx={
+          required
+            ? (theme) => {
+                const color = complete
+                  ? theme.palette.primary.main
+                  : theme.palette.secondary.main;
+                return {
+                  color,
+                  bgcolor: alpha(color, 0.08),
+                  borderLeft: `3px solid ${color}`,
+                  "& .MuiAccordionSummary-expandIconWrapper": {
+                    color: "inherit",
+                  },
+                };
+              }
+            : undefined
+        }
       >
         <Typography component="span">
           {title}
           {required && (
             <Typography
               component="span"
-              color="error.main"
+              color="inherit"
               aria-label="Pflichtbereich"
             >
               {" "}
@@ -90,25 +125,25 @@ export function CreationDetails({
   children: ReactNode;
 }) {
   const id = useId();
-  const [expanded, setExpanded] = useState<string | null | undefined>(
-    undefined,
-  );
   const content = (
     <>
       <DialogTitle id={id} variant="h2">
         {title}
       </DialogTitle>
-      <DialogContent dividers>
-        <Typography variant="body2" sx={{ mb: 2 }}>
+      <DialogContent dividers sx={{ px: 0 }}>
+        <Typography variant="body2" sx={{ mb: 2, px: 3 }}>
           Mit * markierte Bereiche erfordern eine Auswahl.
         </Typography>
-        <SectionContext.Provider value={{ expanded, setExpanded }}>
-          {children}
-        </SectionContext.Provider>
+        <DetailSections>{children}</DetailSections>
       </DialogContent>
       <DialogActions>
-        {onCancel && <Button onClick={onCancel}>Abbrechen</Button>}
+        {onCancel && (
+          <Button startIcon={<CloseIcon />} onClick={onCancel}>
+            Abbrechen
+          </Button>
+        )}
         <Button
+          startIcon={<CheckIcon />}
           variant="contained"
           disabled={!complete}
           aria-label={`${title} übernehmen`}

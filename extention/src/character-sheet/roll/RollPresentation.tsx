@@ -1,3 +1,4 @@
+import CloseIcon from "@mui/icons-material/Close";
 import {
   useCallback,
   useEffect,
@@ -214,7 +215,9 @@ export function RollResultDialog({
         {warning && <Alert severity="warning">{warning}</Alert>}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Schließen</Button>
+        <Button startIcon={<CloseIcon />} onClick={onClose}>
+          Schließen
+        </Button>
       </DialogActions>
     </Dialog>
   );

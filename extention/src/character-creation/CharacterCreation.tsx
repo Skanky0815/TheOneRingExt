@@ -1,3 +1,4 @@
+import { CreationScrollContext } from "./context/CreationScrollContext";
 import {
   Stack,
   Step,
@@ -66,100 +67,105 @@ export default function CharacterCreation({
   };
 
   return (
-    <Container maxWidth="md">
-      <Stack spacing={2} sx={{ paddingY: 2 }}>
-        <Typography variant="h1" sx={{ textAlign: "center" }}>
-          Neuen Charakter erstellen
-        </Typography>
+    <CreationScrollContext.Provider value={true}>
+      <Container maxWidth="md">
+        <Stack spacing={2} sx={{ paddingY: 2 }}>
+          <Typography variant="h1" sx={{ textAlign: "center" }}>
+            Neuen Charakter erstellen
+          </Typography>
 
-        <Stepper activeStep={activeStep} orientation="vertical">
-          <Step>
-            <StepLabel>
-              Kultur{" "}
-              {selectedCulture && (
-                <Typography variant="h4">{selectedCulture.name}</Typography>
-              )}
-            </StepLabel>
-            <StepContent>
-              <CultureStep onNext={handleNext} onBack={handleClose} />
-            </StepContent>
-          </Step>
-          <Step>
-            <StepLabel>
-              Berufungen
-              {selectedCalling && (
-                <Typography variant="h4">{selectedCalling.name}</Typography>
-              )}
-            </StepLabel>
-            <StepContent>
-              <CallingStep onNext={handleNext} onBack={handleBack} />
-            </StepContent>
-          </Step>
-          <Step>
-            <StepLabel>Erfahrung</StepLabel>
-            <StepContent>
-              <PreviousExperienceStep onNext={handleNext} onBack={handleBack} />
-            </StepContent>
-          </Step>
-          <Step>
-            <StepLabel>
-              Ausrüstung
-              {equipmentNames.length > 0 && (
-                <Typography
-                  variant="h4"
-                  component="span"
-                  sx={{ display: "block", overflowWrap: "anywhere" }}
-                >
-                  {equipmentNames.join(", ")}
-                </Typography>
-              )}
-            </StepLabel>
-            <StepContent>
-              <EquipmentStep onNext={handleNext} onBack={handleBack} />
-            </StepContent>
-          </Step>
-          <Step>
-            <StepLabel>
-              Belohnung und Vorteil
-              {character.sheet.rewards.length > 0 && (
-                <Typography
-                  variant="h4"
-                  component="span"
-                  sx={{ display: "block", overflowWrap: "anywhere" }}
-                >
-                  {character.sheet.rewards.join(", ")}
-                </Typography>
-              )}
-            </StepLabel>
-            <StepContent>
-              <RewardBenefitStep onNext={handleNext} onBack={handleBack} />
-            </StepContent>
-          </Step>
-          <Step>
-            <StepLabel>
-              Gönner
-              {patronSelection && (
-                <Typography
-                  variant="h4"
-                  component="span"
-                  sx={{ display: "block", overflowWrap: "anywhere" }}
-                >
-                  {character.sheet.patreon}
-                </Typography>
-              )}
-            </StepLabel>
-            <StepContent>
-              <PatreonStep onNext={handleNext} onBack={handleBack} />
-            </StepContent>
-          </Step>
-          <Step>
-            <StepLabel>Persönlichkeit</StepLabel>
-            <StepContent>
-              <PersonalityStep onNext={handleSave} onBack={handleBack} />
-            </StepContent>
-          </Step>
-        </Stepper>
-      </Stack>
-    </Container>
+          <Stepper activeStep={activeStep} orientation="vertical">
+            <Step>
+              <StepLabel>
+                Kultur{" "}
+                {selectedCulture && (
+                  <Typography variant="h4">{selectedCulture.name}</Typography>
+                )}
+              </StepLabel>
+              <StepContent>
+                <CultureStep onNext={handleNext} onBack={handleClose} />
+              </StepContent>
+            </Step>
+            <Step>
+              <StepLabel>
+                Berufungen
+                {selectedCalling && (
+                  <Typography variant="h4">{selectedCalling.name}</Typography>
+                )}
+              </StepLabel>
+              <StepContent>
+                <CallingStep onNext={handleNext} onBack={handleBack} />
+              </StepContent>
+            </Step>
+            <Step>
+              <StepLabel>Erfahrung</StepLabel>
+              <StepContent>
+                <PreviousExperienceStep
+                  onNext={handleNext}
+                  onBack={handleBack}
+                />
+              </StepContent>
+            </Step>
+            <Step>
+              <StepLabel>
+                Ausrüstung
+                {equipmentNames.length > 0 && (
+                  <Typography
+                    variant="h4"
+                    component="span"
+                    sx={{ display: "block", overflowWrap: "anywhere" }}
+                  >
+                    {equipmentNames.join(", ")}
+                  </Typography>
+                )}
+              </StepLabel>
+              <StepContent>
+                <EquipmentStep onNext={handleNext} onBack={handleBack} />
+              </StepContent>
+            </Step>
+            <Step>
+              <StepLabel>
+                Belohnung und Vorteil
+                {character.sheet.rewards.length > 0 && (
+                  <Typography
+                    variant="h4"
+                    component="span"
+                    sx={{ display: "block", overflowWrap: "anywhere" }}
+                  >
+                    {character.sheet.rewards.join(", ")}
+                  </Typography>
+                )}
+              </StepLabel>
+              <StepContent>
+                <RewardBenefitStep onNext={handleNext} onBack={handleBack} />
+              </StepContent>
+            </Step>
+            <Step>
+              <StepLabel>
+                Gönner
+                {patronSelection && (
+                  <Typography
+                    variant="h4"
+                    component="span"
+                    sx={{ display: "block", overflowWrap: "anywhere" }}
+                  >
+                    {character.sheet.patreon}
+                  </Typography>
+                )}
+              </StepLabel>
+              <StepContent>
+                <PatreonStep onNext={handleNext} onBack={handleBack} />
+              </StepContent>
+            </Step>
+            <Step>
+              <StepLabel>Persönlichkeit</StepLabel>
+              <StepContent>
+                <PersonalityStep onNext={handleSave} onBack={handleBack} />
+              </StepContent>
+            </Step>
+          </Stepper>
+        </Stack>
+      </Container>
+    </CreationScrollContext.Provider>
   );
 }

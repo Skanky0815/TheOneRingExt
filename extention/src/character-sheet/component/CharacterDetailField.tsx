@@ -1,3 +1,4 @@
+import CloseIcon from "@mui/icons-material/Close";
 import { useId, useState } from "react";
 import {
   Alert,
@@ -100,7 +101,7 @@ export function CharacterDetailField({
           )}
         </DialogContent>
         <DialogActions>
-          <Button size="small" onClick={close}>
+          <Button startIcon={<CloseIcon />} size="small" onClick={close}>
             Schließen
           </Button>
         </DialogActions>

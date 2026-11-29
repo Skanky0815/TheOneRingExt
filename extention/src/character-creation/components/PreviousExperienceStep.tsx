@@ -1,3 +1,4 @@
+import { CreationStepLayout } from "./CreationStepLayout";
 import {
   Box,
   Card,
@@ -11,10 +12,6 @@ import {
 } from "@mui/material";
 import { StepActions } from "./StepActions.tsx";
 import { useState } from "react";
-import {
-  CardCompletionMarker,
-  type CardRequirement,
-} from "./CardCompletionMarker.tsx";
 import useCreate from "../hook/useCreate.ts";
 import Rating, { EmptyBox, FilledBox } from "../../component/Rating.tsx";
 import type { Skill } from "../../assets/Cultuers.ts";
@@ -81,13 +78,6 @@ export const PreviousExperienceStep = ({
   const totalSpent = spent + spentCombatCapabilities;
   const points = TOTAL_POINTS - totalSpent;
 
-  const requirements: CardRequirement[] = [
-    {
-      label: `Verteilte Punkte (${points}/${TOTAL_POINTS})`,
-      met: points === 0,
-    },
-  ];
-
   const handleSkillChange = ({ name }: Skill, value: number) => {
     const base = baseValues[name] ?? 0;
     const current = draftValues[name] ?? 0;
@@ -147,14 +137,17 @@ export const PreviousExperienceStep = ({
   };
 
   return (
-    <Stack spacing={2}>
-      <Typography variant="h3">Bisherige Erfahrung</Typography>
-      <Card
-        sx={{
-          position: "relative",
-        }}
-      >
-        <CardCompletionMarker requirements={requirements} />
+    <CreationStepLayout
+      title="Bisherige Erfahrung"
+      actions={
+        <StepActions
+          onNext={handleNext}
+          onBack={onBack}
+          nextDisabled={points !== 0}
+        />
+      }
+    >
+      <Card>
         <CardHeader
           title={
             <Typography variant="h2">
@@ -269,13 +262,7 @@ export const PreviousExperienceStep = ({
           </Box>
         </CardContent>
       </Card>
-
-      <StepActions
-        onNext={handleNext}
-        onBack={onBack}
-        nextDisabled={points !== 0}
-      />
-    </Stack>
+    </CreationStepLayout>
   );
 };
 

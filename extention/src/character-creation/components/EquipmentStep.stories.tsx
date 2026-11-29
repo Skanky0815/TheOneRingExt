@@ -1,19 +1,26 @@
+import {
+  creationArgs,
+  creationArgTypes,
+  type CreationStoryArgs,
+} from "../../storybook/decorators";
 import { Box } from "@mui/material";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, within, userEvent } from "storybook/test";
 import { EquipmentStep } from "./EquipmentStep";
 import { withPreparedCreation } from "../../storybook/decorators";
 const meta = {
-  title: "Charaktererstellung/Schritte/EquipmentStep",
+  title: "Charaktererstellung/Schritte/Ausrüstung",
+  id: "charaktererstellung-schritte-equipmentstep",
   parameters: {
     docs: {
       description: {
         component:
-          "Auswahl von Waffen, Rüstung, Helm und Schild sowie nützlichen Gegenständen. Waffen lassen sich nach Kampffähigkeit filtern. Das Gegenstandslimit richtet sich in der Implementierung nach dem Lebensstandard der ausgewählten Kultur. Die Story verwendet einen lokal veränderbaren Beispielcharakter.",
+          "Vier Accordion-Bereiche für Waffen, Rüstung einschließlich Helm, Schilde und nützliche Gegenstände. Jeweils nur ein Bereich ist geöffnet; das responsive Kartenraster bleibt erhalten. Waffen lassen sich nach Kampffähigkeit filtern. Das Gegenstandslimit richtet sich in der Implementierung nach dem Lebensstandard der ausgewählten Kultur. Die Story verwendet einen lokal veränderbaren Beispielcharakter.",
       },
     },
   },
   argTypes: {
+    ...creationArgTypes,
     onNext: { description: "Setzt den übergeordneten Erstellungsablauf fort." },
     onBack: {
       description:
@@ -23,19 +30,40 @@ const meta = {
 
   component: EquipmentStep,
   decorators: [withPreparedCreation],
-  args: { onNext: fn(), onBack: fn() },
-} satisfies Meta<typeof EquipmentStep>;
+  args: { ...creationArgs, onNext: fn(), onBack: fn() },
+} satisfies Meta<CreationStoryArgs<typeof EquipmentStep>>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {
+  name: "Interaktiv",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
       canvas.getByRole("heading", { name: "Anfängliche Ausrüstung" }),
     ).toBeVisible();
+    const weapons = canvas.getByRole("button", { name: "Waffen" });
+    const armor = canvas.getByRole("button", { name: "Rüstung" });
+    const items = canvas.getByRole("button", {
+      name: "Nützliche Gegenstände",
+    });
+    expect(weapons).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(armor);
+    expect(armor).toHaveAttribute("aria-expanded", "true");
+    expect(weapons).toHaveAttribute("aria-expanded", "false");
+    const shields = canvas.getByRole("button", { name: "Schilde" });
+    await userEvent.click(shields);
+    expect(shields).toHaveAttribute("aria-expanded", "true");
+    expect(armor).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(items);
+    expect(shields).toHaveAttribute("aria-expanded", "false");
+    expect(items).toHaveAttribute("aria-expanded", "true");
+    expect(armor).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(weapons);
+    expect(items).toHaveAttribute("aria-expanded", "false");
   },
 };
 
 export const Narrow: StoryObj<typeof meta> = {
+  name: "Schmale Ansicht",
   render: (args) => (
     <Box sx={{ width: 320, maxWidth: "100%" }}>
       <EquipmentStep {...args} />

@@ -1,3 +1,8 @@
+import {
+  sheetArgs,
+  sheetArgTypes,
+  type SheetStoryArgs,
+} from "../../storybook/decorators";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { HeartSkillsBox } from "./HeartSkillsBox";
@@ -14,9 +19,11 @@ export default {
   },
 
   component: HeartSkillsBox,
+  argTypes: sheetArgTypes,
+  args: sheetArgs,
   decorators: [withSheet],
-} satisfies Meta<typeof HeartSkillsBox>;
-export const Default: StoryObj<typeof HeartSkillsBox> = {
+} satisfies Meta<SheetStoryArgs<typeof HeartSkillsBox>>;
+export const Default: StoryObj<SheetStoryArgs<typeof HeartSkillsBox>> = {
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByRole("button", { name: "Auftreten" }),

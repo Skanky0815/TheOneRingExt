@@ -1,3 +1,8 @@
+import {
+  sheetArgs,
+  sheetArgTypes,
+  type SheetStoryArgs,
+} from "../../storybook/decorators";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { useState } from "react";
@@ -23,8 +28,10 @@ const meta = {
     },
   },
   component: CurrentStatsBox,
+  argTypes: sheetArgTypes,
+  args: sheetArgs,
   decorators: [withSheet],
-} satisfies Meta<typeof CurrentStatsBox>;
+} satisfies Meta<SheetStoryArgs<typeof CurrentStatsBox>>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {
@@ -58,6 +65,7 @@ export const EditAndReload: Story = {
   beforeEach: () => resetStore([character]),
   render: () => <ReloadableStats />,
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story:
@@ -146,6 +154,7 @@ export const InvalidAndFailedSave: Story = {
     </CharacterSheetProvider>
   ),
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story:
@@ -210,6 +219,7 @@ export const ShadowScarsAndMisery: Story = {
     ]),
   render: () => <ReloadableStats />,
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         story:

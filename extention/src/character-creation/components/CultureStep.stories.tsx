@@ -5,7 +5,8 @@ import CultureStep from "./CultureStep";
 import { withCreation } from "../../storybook/decorators";
 import { PREPARED_CULTURES } from "../../assets/PreparedCultures";
 const meta = {
-  title: "Charaktererstellung/Schritte/CultureStep",
+  title: "Charaktererstellung/Schritte/Kultur",
+  id: "charaktererstellung-schritte-culturestep",
   parameters: {
     docs: {
       description: {
@@ -28,6 +29,7 @@ const meta = {
 } satisfies Meta<typeof CultureStep>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {
+  name: "Interaktiv",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -62,6 +64,7 @@ export const Default: StoryObj<typeof meta> = {
 };
 
 export const AuswahlUndRueckkehr: StoryObj<typeof meta> = {
+  name: "Auswahl und Rückkehr",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement),
       body = within(canvasElement.ownerDocument.body);
@@ -97,6 +100,7 @@ export const AuswahlUndRueckkehr: StoryObj<typeof meta> = {
 };
 
 export const Popup: StoryObj<typeof meta> = {
+  name: "Auswahl im Popup",
   play: async ({ canvasElement }) => {
     await userEvent.click(
       within(canvasElement).getByRole("button", {
@@ -109,14 +113,16 @@ export const Popup: StoryObj<typeof meta> = {
     );
     await waitFor(() => expect(dialog).toBeVisible());
     const ui = within(dialog);
-    await userEvent.click(ui.getByRole("button", { name: "Beschreibung" }));
+    await userEvent.click(
+      ui.getByRole("button", { name: "Abgeleitete Werte" }),
+    );
     await expect(ui.getByRole("button", { name: /Attribute/ })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
     await userEvent.click(ui.getByRole("button", { name: /Attribute/ }));
     await expect(
-      ui.getByRole("button", { name: "Beschreibung" }),
+      ui.getByRole("button", { name: "Abgeleitete Werte" }),
     ).toHaveAttribute("aria-expanded", "false");
     await expect(ui.getByRole("button", { name: /Attribute/ })).toHaveAttribute(
       "aria-expanded",

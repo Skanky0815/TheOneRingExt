@@ -1,3 +1,13 @@
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
+import CloseIcon from "@mui/icons-material/Close";
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
+import PersonAdd from "@mui/icons-material/PersonAdd";
+import FileUploadOutlined from "@mui/icons-material/FileUploadOutlined";
+import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -139,10 +149,21 @@ function EditorBody({
             component="nav"
             aria-label="Editor-Navigation"
           >
-            <Button onClick={() => navigate("")}>Meine Helden</Button>
-            <Button variant="contained" onClick={() => navigate("create")}>
-              Neuen Helden erstellen
+            <Button
+              startIcon={<GroupsOutlinedIcon />}
+              onClick={() => navigate("")}
+            >
+              Meine Helden
             </Button>
+            {route && route !== "create" && (
+              <Button
+                variant="outlined"
+                startIcon={<PersonAdd />}
+                onClick={() => navigate("create")}
+              >
+                Neuen Helden erstellen
+              </Button>
+            )}
           </Stack>
         </Box>
         <Box component="main" sx={{ minWidth: 0 }}>
@@ -174,7 +195,10 @@ function EditorBody({
           ) : heroes.error ? (
             <Stack spacing={2}>
               <Alert severity="error">{heroes.error.message}</Alert>
-              <Button onClick={() => void heroes.refetch()}>
+              <Button
+                startIcon={<RefreshIcon />}
+                onClick={() => void heroes.refetch()}
+              >
                 Erneut versuchen
               </Button>
             </Stack>
@@ -197,25 +221,37 @@ function EditorBody({
           ) : (
             <Stack spacing={2}>
               <Typography variant="h2">Meine Helden</Typography>
-              <Alert severity="info">
-                Helden werden nur in diesem Browser gespeichert. Exportiere eine
-                JSON-Sicherung für Backups, Gerätewechsel und den Import in
-                Owlbear. Ein Import legt neue Kopien an.
-              </Alert>
               <Stack
                 direction="row"
                 spacing={1}
                 useFlexGap
-                sx={{ flexWrap: "wrap" }}
+                sx={{ flexWrap: "wrap", flexShrink: 0 }}
+                role="group"
+                aria-label="Helden verwalten"
               >
                 <Button
+                  variant="outlined"
+                  startIcon={<PersonAdd />}
+                  aria-label="Neuen Helden erstellen"
+                  onClick={() => navigate("create")}
+                >
+                  Neu
+                </Button>
+                <Button
+                  variant="outlined"
+                  startIcon={<FileDownloadOutlined />}
                   disabled={!heroes.data?.length || mutation.isPending}
                   onClick={() => exportJSON()}
                 >
-                  Alle als JSON exportieren
+                  Export
                 </Button>
-                <Button component="label" disabled={mutation.isPending}>
-                  JSON importieren
+                <Button
+                  variant="outlined"
+                  startIcon={<FileUploadOutlined />}
+                  component="label"
+                  disabled={mutation.isPending}
+                >
+                  Import
                   <input
                     type="file"
                     hidden
@@ -237,6 +273,7 @@ function EditorBody({
                   />
                 </Button>
               </Stack>
+
               {heroes.data?.length === 0 && (
                 <Typography>
                   Noch keine Helden gespeichert. Erstelle einen Helden oder
@@ -278,6 +315,7 @@ function EditorBody({
                     </CardContent>
                     <CardActions sx={{ flexWrap: "wrap" }}>
                       <Button
+                        startIcon={<EditOutlinedIcon />}
                         onClick={() =>
                           navigate(`hero/${encodeURIComponent(item.id)}`)
                         }
@@ -285,18 +323,28 @@ function EditorBody({
                         Bearbeiten
                       </Button>
                       <Button
+                        startIcon={<FileDownloadOutlinedIcon />}
                         disabled={mutation.isPending}
                         onClick={() => exportJSON(item.id)}
                       >
                         JSON exportieren
                       </Button>
-                      <Button color="error" onClick={() => setRemove(item)}>
+                      <Button
+                        startIcon={<DeleteOutlineIcon />}
+                        color="error"
+                        onClick={() => setRemove(item)}
+                      >
                         Löschen
                       </Button>
                     </CardActions>
                   </Card>
                 ))}
               </Box>
+              <Alert severity="info">
+                Helden werden nur in diesem Browser gespeichert. Exportiere eine
+                JSON-Sicherung für Backups, Gerätewechsel und den Import in
+                Owlbear. Ein Import legt neue Kopien an.
+              </Alert>
             </Stack>
           )}
         </Box>
@@ -349,7 +397,9 @@ function EditorBody({
           und Kopien in Owlbear bleiben erhalten.
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setRemove(null)}>Abbrechen</Button>
+          <Button startIcon={<CloseIcon />} onClick={() => setRemove(null)}>
+            Abbrechen
+          </Button>
           <Button
             color="error"
             disabled={mutation.isPending}
@@ -402,14 +452,25 @@ function HeroEditor({
           onChange={(event) => setName(event.target.value)}
           disabled={busy}
         />
-        <Button type="submit" disabled={busy || !name.trim()}>
+        <Button
+          startIcon={<SaveOutlinedIcon />}
+          type="submit"
+          disabled={busy || !name.trim()}
+        >
           Namen speichern
         </Button>
-        <Button disabled={busy} onClick={onExport}>
+        <Button
+          variant="outlined"
+          startIcon={<FileDownloadOutlined />}
+          disabled={busy}
+          onClick={onExport}
+        >
           JSON exportieren
         </Button>
       </Stack>
       <PortraitEditor
+        culture={hero.sheet.culture}
+        calling={hero.sheet.calling}
         name={hero.name}
         portrait={hero.portrait}
         disabled={busy}

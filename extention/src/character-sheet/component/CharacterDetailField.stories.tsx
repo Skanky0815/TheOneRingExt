@@ -6,6 +6,10 @@ import { findSheetDetail } from "../helper/sheetDetails";
 const meta = {
   title: "Charakterbogen/Kultur und Gönner",
   component: CharacterDetailField,
+  argTypes: {
+    kind: { control: "select", options: ["culture", "calling", "patron"] },
+    value: { control: "text" },
+  },
   args: { kind: "patron", value: "Bilbo" },
   parameters: {
     docs: {
@@ -52,22 +56,7 @@ const meta = {
 } satisfies Meta<typeof CharacterDetailField>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const LegacyPatron: Story = {};
-export const Calling: Story = {
-  args: { kind: "calling", value: "Befehlshaber" },
-};
-export const PreparedCalling: Story = {
-  args: { kind: "calling", value: "Gelehrter" },
-};
-export const Culture: Story = {
-  args: { kind: "culture", value: "Waldläufer des Nordens" },
-};
-export const ExpansionPatron: Story = {
-  args: { value: "Fróra, Tochter Dwalins" },
-};
-export const ExpansionCulture: Story = {
-  args: { kind: "culture", value: "Elben aus Lórien" },
-};
+export const Default: Story = {};
 export const UnknownEntry: Story = {
   args: { value: "Alter eigener Gönner" },
   play: async ({ canvasElement }) => {

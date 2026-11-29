@@ -1,3 +1,8 @@
+import {
+  sheetArgs,
+  sheetArgTypes,
+  type SheetStoryArgs,
+} from "../../storybook/decorators";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import EquipmentBox from "./EquipmentBox";
@@ -18,15 +23,19 @@ export default {
   },
 
   component: EquipmentBox,
+  argTypes: sheetArgTypes,
+  args: sheetArgs,
   decorators: [withSheet],
-} satisfies Meta<typeof EquipmentBox>;
-export const Default: StoryObj<typeof EquipmentBox> = {
+} satisfies Meta<SheetStoryArgs<typeof EquipmentBox>>;
+export const Default: StoryObj<SheetStoryArgs<typeof EquipmentBox>> = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByText("Rüstung")).toBeVisible();
   },
 };
 
-const shieldValues = (parry: number): StoryObj<typeof EquipmentBox> => ({
+const shieldValues = (
+  parry: number,
+): StoryObj<SheetStoryArgs<typeof EquipmentBox>> => ({
   parameters: {
     docs: {
       description: {

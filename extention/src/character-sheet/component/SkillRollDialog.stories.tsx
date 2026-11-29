@@ -16,7 +16,6 @@ const meta = {
 } satisfies Meta<typeof SkillRollDialog>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Vorschau: Story = {};
 export const SichtbarkeitDirektWaehlen: Story = {
   play: async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
@@ -50,7 +49,4 @@ export const SichtbarkeitDirektWaehlen: Story = {
     );
     expect(args.onRoll).toHaveBeenCalledTimes(2);
   },
-};
-export const Schmal: Story = {
-  globals: { viewport: { value: "mobile1", isRotated: false } },
 };

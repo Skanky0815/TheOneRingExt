@@ -1,3 +1,4 @@
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import ValueInput from "./ValueInput";
 import {
   Alert,
@@ -291,6 +292,7 @@ function StatsForm({
           Werten berechnet.
         </Typography>
         <Button
+          startIcon={<SaveOutlinedIcon />}
           type="submit"
           variant="outlined"
           disabled={!changed || mutation.isPending}

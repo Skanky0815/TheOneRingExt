@@ -25,6 +25,14 @@ const meta = {
   title: "Charakterbogen/3D-Würfel auf dem Spielfeld",
   component: PhysicsDiceStage,
   args: { roll, onClose: fn() },
+  argTypes: {
+    roll: {
+      control: "object",
+      description:
+        "Wurf einschließlich Einzelwürfeln, Sichtbarkeit und Bedingungen.",
+    },
+    onClose: { control: false },
+  },
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (
@@ -62,9 +70,6 @@ export const Rollbewegung: Story = {
     );
     expect(args.onClose).toHaveBeenCalled();
   },
-};
-export const Privat: Story = {
-  args: { roll: { ...roll, visibility: "self" } },
 };
 export const Schmal: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },

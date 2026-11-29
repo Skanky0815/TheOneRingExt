@@ -1,9 +1,15 @@
+import {
+  creationArgs,
+  creationArgTypes,
+  type CreationStoryArgs,
+} from "../../storybook/decorators";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, within } from "storybook/test";
 import { RewardBenefitStep } from "./RewardBenefitStep";
 import { withPreparedCreation } from "../../storybook/decorators";
 const meta = {
-  title: "Charaktererstellung/Schritte/RewardBenefitStep",
+  title: "Charaktererstellung/Schritte/Belohnung und Vorteil",
+  id: "charaktererstellung-schritte-rewardbenefitstep",
   parameters: {
     docs: {
       description: {
@@ -13,6 +19,7 @@ const meta = {
     },
   },
   argTypes: {
+    ...creationArgTypes,
     onNext: { description: "Setzt den übergeordneten Erstellungsablauf fort." },
     onBack: {
       description:
@@ -22,10 +29,11 @@ const meta = {
 
   component: RewardBenefitStep,
   decorators: [withPreparedCreation],
-  args: { onNext: fn(), onBack: fn() },
-} satisfies Meta<typeof RewardBenefitStep>;
+  args: { ...creationArgs, onNext: fn(), onBack: fn() },
+} satisfies Meta<CreationStoryArgs<typeof RewardBenefitStep>>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {
+  name: "Interaktiv",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(

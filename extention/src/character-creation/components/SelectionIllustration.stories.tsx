@@ -2,10 +2,16 @@ import { PREPARED_CALLINGS } from "../../assets/PreparedCallings";
 import { PREPARED_CULTURES } from "../../assets/PreparedCultures";
 import { PATRONS } from "../../assets/Patrons";
 import { PREPARED_PATRONS } from "../../assets/PreparedPatrons";
+import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
 import { Box, Typography } from "@mui/material";
 import { SelectionIllustration } from "./SelectionIllustration";
+import {
+  PORTRAIT_CULTURES,
+  PORTRAIT_CALLINGS,
+  PORTRAIT_LIBRARY,
+} from "../../portraits/library";
 import eyeImage from "../../assets/img/dice/eye.svg";
 import image0 from "../../assets/img/illustrations/Buckler.webp";
 import image1 from "../../assets/img/illustrations/Shield.webp";
@@ -90,13 +96,17 @@ const groups = [
 function IllustrationGallery({
   title,
   items,
+  aspectRatio,
+  heading = "h2",
 }: {
   title: string;
   items: Illustration[];
+  aspectRatio?: string;
+  heading?: "h2" | "h3";
 }) {
   return (
     <Box component="section" aria-label={title}>
-      <Typography component="h2" variant="h5" sx={{ mb: 2 }}>
+      <Typography component={heading} variant="h5" sx={{ mb: 2 }}>
         {title}
       </Typography>
       <Box
@@ -113,6 +123,7 @@ function IllustrationGallery({
               src={item.src}
               alt={item.name}
               loading="eager"
+              aspectRatio={aspectRatio}
             />
             <Typography component="figcaption" sx={{ mt: 1 }}>
               {item.name}
@@ -123,16 +134,84 @@ function IllustrationGallery({
     </Box>
   );
 }
-const meta = {
-  title: "Charaktererstellung/Illustrationen",
-  component: SelectionIllustration,
-  args: { src: image17, alt: "Schwert" },
-} satisfies Meta<typeof SelectionIllustration>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-export const CompleteSeries: Story = {
-  name: "Übersicht",
-  render: () => (
+function PortraitGallery() {
+  return (
+    <Box
+      component="section"
+      aria-label="Porträts"
+      sx={{ display: "grid", gap: 4 }}
+    >
+      <Typography component="h2" variant="h5">
+        Porträts
+      </Typography>
+      {PORTRAIT_CULTURES.map((culture) => (
+        <IllustrationGallery
+          key={culture}
+          title={culture}
+          heading="h3"
+          aspectRatio="1 / 1"
+          items={PORTRAIT_LIBRARY.filter(
+            (portrait) => portrait.culture === culture,
+          )
+            .sort(
+              (a, b) =>
+                a.calling.localeCompare(b.calling, "de") ||
+                a.gender.localeCompare(b.gender, "de"),
+            )
+            .map((portrait) => ({
+              name: `${portrait.calling} · ${portrait.gender}`,
+              src: portrait.image,
+            }))}
+        />
+      ))}
+    </Box>
+  );
+}
+function Illustrations({
+  category,
+  selection,
+  culture,
+  calling,
+  gender,
+  ...image
+}: ComponentProps<typeof SelectionIllustration> & {
+  category: string;
+  selection: string;
+  culture: string;
+  calling: string;
+  gender: string;
+}) {
+  if (category === "Einzelbild") return <SelectionIllustration {...image} />;
+  if (category !== "Übersicht") {
+    const portrait =
+      category === "Porträts"
+        ? PORTRAIT_LIBRARY.find(
+            (item) =>
+              item.culture === culture &&
+              item.calling === calling &&
+              item.gender === gender,
+          )
+        : undefined;
+    const items = groups.find((group) => group.title === category)?.items;
+    const item = items?.find((item) => item.name === selection) ?? items?.[0];
+    const name = portrait
+      ? `${portrait.culture} · ${portrait.calling} · ${portrait.gender}`
+      : (item?.name ?? "Porträt");
+    return (
+      <Box component="figure" sx={{ m: 0, maxWidth: 768 }}>
+        <SelectionIllustration
+          src={portrait?.image ?? item?.src}
+          alt={name}
+          loading="eager"
+          aspectRatio={category === "Porträts" ? "1 / 1" : "3 / 2"}
+        />
+        <Typography component="figcaption" sx={{ mt: 1 }}>
+          {name}
+        </Typography>
+      </Box>
+    );
+  }
+  return (
     <Box sx={{ display: "grid", gap: 5 }}>
       <Typography component="h1" variant="h4">
         Illustrationen
@@ -144,41 +223,116 @@ export const CompleteSeries: Story = {
           items={group.items}
         />
       ))}
+      <PortraitGallery />
     </Box>
-  ),
+  );
+}
+const meta = {
+  title: "Charaktererstellung/Illustrationen",
+  id: "charaktererstellung-illustrationen",
+  component: Illustrations,
+  args: {
+    category: "Übersicht",
+    selection: "",
+    culture: PORTRAIT_CULTURES[0],
+    calling: PORTRAIT_CALLINGS[0],
+    gender: "männlich",
+    src: image17,
+    alt: "Schwert",
+    fit: "contain",
+    loading: "eager",
+    aspectRatio: "3 / 2",
+  },
+  argTypes: {
+    category: { control: false, table: { disable: true } },
+    selection: { control: false, table: { disable: true } },
+    culture: {
+      control: "select",
+      options: PORTRAIT_CULTURES,
+      if: { arg: "category", eq: "Porträts" },
+    },
+    calling: {
+      control: "select",
+      options: PORTRAIT_CALLINGS,
+      if: { arg: "category", eq: "Porträts" },
+    },
+    gender: {
+      control: "inline-radio",
+      options: ["männlich", "weiblich"],
+      if: { arg: "category", eq: "Porträts" },
+    },
+    src: { control: "text", if: { arg: "category", eq: "Einzelbild" } },
+    alt: { control: "text", if: { arg: "category", eq: "Einzelbild" } },
+    fit: {
+      control: "inline-radio",
+      options: ["contain", "cover"],
+      if: { arg: "category", eq: "Einzelbild" },
+    },
+    loading: {
+      control: "select",
+      options: ["eager", "lazy"],
+      if: { arg: "category", eq: "Einzelbild" },
+    },
+    aspectRatio: { control: "text", if: { arg: "category", eq: "Einzelbild" } },
+  },
+} satisfies Meta<typeof Illustrations>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const CompleteSeries: Story = {
+  name: "Sammlung",
   play: async ({ canvasElement }) => {
     const images = within(canvasElement).getAllByRole(
       "img",
     ) as HTMLImageElement[];
-    await expect(images).toHaveLength(54);
+    await expect(images).toHaveLength(198);
+    const portraits = within(
+      within(canvasElement).getByRole("region", { name: "Porträts" }),
+    ).getAllByRole("img");
+    await expect(portraits).toHaveLength(144);
     await waitFor(() => {
       for (const image of images) {
         expect(image.complete).toBe(true);
-        expect(image.naturalWidth).toBe(768);
+        expect(image.naturalWidth).toBe(portraits.includes(image) ? 512 : 768);
         expect(image.naturalHeight).toBe(512);
       }
     });
   },
 };
+const categoryStory = (category: string, items: Illustration[]): Story => ({
+  name: category,
+  args: { category, selection: items[0].name },
+  argTypes: {
+    selection: {
+      control: "select",
+      options: items.map((item) => item.name),
+      table: { disable: false },
+      description: "Illustration auswählen.",
+    },
+  },
+});
 export const Cultures: Story = {
+  ...categoryStory("Kulturen", cultures),
   name: "Kulturen",
-  render: () => <IllustrationGallery title="Kulturen" items={cultures} />,
 };
 export const Callings: Story = {
+  ...categoryStory("Berufungen", callings),
   name: "Berufungen",
-  render: () => <IllustrationGallery title="Berufungen" items={callings} />,
 };
 export const Equipment: Story = {
+  ...categoryStory("Ausrüstung", equipment),
   name: "Ausrüstung",
-  render: () => <IllustrationGallery title="Ausrüstung" items={equipment} />,
 };
 export const Patrons: Story = {
+  ...categoryStory("Gönner", patrons),
   name: "Gönner",
-  render: () => <IllustrationGallery title="Gönner" items={patrons} />,
+};
+export const Portraits: Story = {
+  name: "Porträts",
+  args: { category: "Porträts" },
 };
 export const MissingImage: Story = {
   name: "Bild fehlt – Saurons Auge",
-  args: { src: "", alt: "Waffenlos" },
+  args: { category: "Einzelbild", src: "", alt: "Waffenlos" },
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByRole("img", {
@@ -195,7 +349,11 @@ export const MissingImage: Story = {
 };
 export const BrokenImage: Story = {
   name: "Ladefehler – Saurons Auge",
-  args: { src: "data:image/png;base64,invalid", alt: "Schwert" },
+  args: {
+    category: "Einzelbild",
+    src: "data:image/png;base64,invalid",
+    alt: "Schwert",
+  },
   play: async ({ canvasElement }) => {
     await expect(
       await within(canvasElement).findByRole("img", {
@@ -209,12 +367,4 @@ export const BrokenImage: Story = {
       expect(eye.naturalWidth).toBeGreaterThan(0);
     });
   },
-};
-export const Narrow: Story = {
-  name: "Schmale Darstellung",
-  render: (args) => (
-    <Box sx={{ width: 240, maxWidth: "100%" }}>
-      <SelectionIllustration {...args} />
-    </Box>
-  ),
 };

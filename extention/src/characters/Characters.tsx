@@ -1,3 +1,4 @@
+import RefreshIcon from "@mui/icons-material/Refresh";
 import { PortraitEditor } from "../portraits/PortraitEditor";
 import {
   Alert,
@@ -30,7 +31,9 @@ import type { Character } from "../character-sheet/context/CharacterSheetContext
 import { useEffect, useRef, useState } from "react";
 import usePlayerScope from "../hook/usePlayerScope";
 import { useCharacterChanges } from "../storage/changes";
-import { Delete as DeleteIcon } from "@mui/icons-material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import FileUploadOutlined from "@mui/icons-material/FileUploadOutlined";
+import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
 import ValueInput from "../character-sheet/component/ValueInput.tsx";
 
 export default function Characters() {
@@ -154,7 +157,9 @@ export default function Characters() {
     return (
       <Stack spacing={2}>
         <Alert severity="error">{error.message}</Alert>
-        <Button onClick={() => void refetch()}>Erneut versuchen</Button>
+        <Button startIcon={<RefreshIcon />} onClick={() => void refetch()}>
+          Erneut versuchen
+        </Button>
       </Stack>
     );
   if (!characters || isLoading) {
@@ -172,60 +177,73 @@ export default function Characters() {
           {message.text}
         </Alert>
       )}
-      <Alert severity="info">
-        Helden werden nur in diesem Browser gespeichert. JSON-Sicherungen
-        ermöglichen Backups und Gerätewechsel. Importe werden als neue Kopien
-        angelegt.
-      </Alert>
-      <Typography variant="body2">
-        Beim Porträt-Upload speicherst du das runde Bild im Owlbear-Bilddialog.
-        Sobald es dort gespeichert ist, verknüpfst du es über „Tokenbild
-        auswählen“. Die Heldenauswahl verwendet danach das verknüpfte Bild ohne
-        weitere Dialoge. Porträtänderungen werden beim nächsten Auswählen auf
-        den Token übernommen.
-      </Typography>
-      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
-        <Button
-          onClick={() => exportMutation.mutate()}
-          disabled={characters.length === 0 || exportMutation.isPending}
-          loading={exportMutation.isPending}
+      <Stack
+        direction="row"
+        spacing={2}
+        useFlexGap
+        sx={{
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: "center", minWidth: 0 }}
         >
-          JSON exportieren
-        </Button>
-        <Button
-          component="label"
-          disabled={importMutation.isPending}
-          loading={importMutation.isPending}
+          <Typography variant="body1">Aktiver Charakter:</Typography>
+          <Typography variant="h3" sx={{ overflowWrap: "anywhere" }}>
+            {characters.find((c) => c.roomId === roomId)?.name}
+          </Typography>
+        </Stack>
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          role="group"
+          aria-label="Helden verwalten"
+          sx={{ flexWrap: "wrap", flexShrink: 0 }}
         >
-          JSON importieren
-          <input
-            type="file"
-            aria-label="JSON importieren"
-            accept=".json,application/json"
-            hidden
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) importMutation.mutate(file);
-            }}
-          />
-        </Button>
+          <CreateCharacterButton />
+          <Button
+            variant="outlined"
+            startIcon={<FileUploadOutlined />}
+            component="label"
+            disabled={importMutation.isPending}
+            loading={importMutation.isPending}
+          >
+            Import
+            <input
+              type="file"
+              aria-label="JSON importieren"
+              accept=".json,application/json"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) importMutation.mutate(file);
+              }}
+            />
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<FileDownloadOutlined />}
+            onClick={() => exportMutation.mutate()}
+            disabled={characters.length === 0 || exportMutation.isPending}
+            loading={exportMutation.isPending}
+          >
+            Export
+          </Button>
+        </Stack>
       </Stack>
+
       {characters.length === 0 && (
         <Typography>
           Noch keine Helden gespeichert. Erstelle einen Helden oder importiere
           eine JSON-Sicherung.
         </Typography>
       )}
-      <Stack direction="row" sx={{ justifyContent: "space-between" }}>
-        <Stack direction="row" spacing={1}>
-          <Typography variant="body1">Aktiver Charakter: </Typography>
-          <Typography variant="h3">
-            {characters.find((c) => c.roomId === roomId)?.name}
-          </Typography>
-        </Stack>
-        <CreateCharacterButton />
-      </Stack>
 
       <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: "wrap" }}>
         {characters.map((character) => (
@@ -312,6 +330,8 @@ export default function Characters() {
               sx={{ p: 2 }}
             >
               <PortraitEditor
+                culture={character.sheet.culture}
+                calling={character.sheet.calling}
                 compact
                 portrait={character.portrait}
                 name={character.name}
@@ -325,6 +345,11 @@ export default function Characters() {
           </Card>
         ))}
       </Stack>
+      <Alert severity="info">
+        Helden werden nur in diesem Browser gespeichert. JSON-Sicherungen
+        ermöglichen Backups und Gerätewechsel. Importe werden als neue Kopien
+        angelegt.
+      </Alert>
     </Stack>
   );
 }

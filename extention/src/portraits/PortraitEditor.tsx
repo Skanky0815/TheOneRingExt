@@ -1,13 +1,23 @@
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
+import PortraitOutlinedIcon from "@mui/icons-material/PortraitOutlined";
+import { CreationCardGrid } from "../character-creation/components/CreationCardGrid";
 import {
   Alert,
   Avatar,
   Button,
   Menu,
   MenuItem,
+  ListItemIcon,
   Stack,
   Typography,
+  Tooltip,
 } from "@mui/material";
 import { useEffect, useId, useRef, useState } from "react";
+import FileUploadOutlined from "@mui/icons-material/FileUploadOutlined";
+import PhotoLibraryOutlined from "@mui/icons-material/PhotoLibraryOutlined";
+import CloudUploadOutlined from "@mui/icons-material/CloudUploadOutlined";
+import LinkOutlined from "@mui/icons-material/LinkOutlined";
+import { CreationChoiceCard } from "../character-creation/components/CreationChoiceCard";
 import OBR from "@owlbear-rodeo/sdk";
 import { useStandalone } from "../context/StandaloneContext";
 import {
@@ -16,6 +26,8 @@ import {
   uploadPortraitAsset,
 } from "./portraitAsset";
 import { roundPortrait, type Portrait } from "./portrait";
+import { PortraitLibrary } from "./PortraitLibrary";
+import { loadLibraryPortrait, type LibraryPortrait } from "./library";
 
 export function PortraitEditor({
   portrait,
@@ -24,13 +36,24 @@ export function PortraitEditor({
   disabled = false,
   onBusyChange,
   compact = false,
+  culture,
+  calling,
+  choices,
+  selectedChoice,
 }: {
   portrait?: Portrait | null;
   name: string;
-  onChange: (portrait: Portrait | null) => void | Promise<void>;
+  onChange: (
+    portrait: Portrait | null,
+    choice?: string | null,
+  ) => void | Promise<void>;
   disabled?: boolean;
   compact?: boolean;
   onBusyChange?: (busy: boolean) => void;
+  culture?: string;
+  calling?: string;
+  choices?: readonly LibraryPortrait[];
+  selectedChoice?: string | null;
 }) {
   const standalone = useStandalone();
   const [busy, setBusy] = useState(false),
@@ -40,6 +63,8 @@ export function PortraitEditor({
   const [linked, setLinked] = useState<boolean | null>(null);
   const menuId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const pendingImage = useRef<AbortController | null>(null);
   const menuRequest = useRef(0);
   const closeMenu = () => {
     menuRequest.current++;
@@ -73,9 +98,14 @@ export function PortraitEditor({
     active.current = true;
     return () => {
       active.current = false;
+      pendingImage.current?.abort();
     };
   }, []);
-  const change = async (file?: File, action?: "upload" | "link") => {
+  const change = async (
+    file?: Blob | ((signal: AbortSignal) => Promise<Blob>),
+    action?: "upload" | "link",
+    choice: string | null = "upload",
+  ) => {
     if (locked.current || disabled) return;
     closeMenu();
     locked.current = true;
@@ -83,6 +113,8 @@ export function PortraitEditor({
     onBusyChange?.(true);
     setError(null);
     setMessage(null);
+    const controller = new AbortController();
+    pendingImage.current = controller;
     try {
       if (action && portrait) {
         if (action === "link") {
@@ -99,9 +131,14 @@ export function PortraitEditor({
             );
         }
       } else {
-        const next = file ? await roundPortrait(file) : null;
-        if (active.current) await onChange(next);
-        if (next && active.current && OBR.isReady && !standalone) {
+        const blob =
+          typeof file === "function" ? await file(controller.signal) : file;
+        const next = blob ? await roundPortrait(blob) : null;
+        if (active.current) {
+          await onChange(next, next ? choice : null);
+          if (active.current) setLibraryOpen(false);
+        }
+        if (next && active.current && OBR.isReady && !standalone && !choices) {
           await uploadPortraitAsset(next);
           if (active.current)
             setMessage(
@@ -117,6 +154,7 @@ export function PortraitEditor({
             : "Porträt konnte nicht gespeichert werden.",
         );
     } finally {
+      pendingImage.current = null;
       locked.current = false;
       if (active.current) {
         setBusy(false);
@@ -126,12 +164,88 @@ export function PortraitEditor({
   };
   return (
     <Stack spacing={1}>
+      {choices && (
+        <>
+          <Typography variant="h3">Porträt</Typography>
+          <Typography>
+            Passend zu {culture || "deiner Kultur"} ·{" "}
+            {calling || "deiner Berufung"}. Wähle ein Porträt oder lade ein
+            eigenes Bild hoch (optional). Das Porträt kannst du anschließend
+            auch als Token in Owlbear Rodeo verwenden.
+          </Typography>
+          {!choices.length && (
+            <Alert severity="info">
+              Für diese Kultur und Berufung gibt es noch kein vorgefertigtes
+              Porträt. Du kannst ein eigenes Bild hochladen.
+            </Alert>
+          )}
+          <CreationCardGrid>
+            {choices.map((option) => (
+              <CreationChoiceCard
+                key={option.id}
+                name={option.gender === "männlich" ? "Männlich" : "Weiblich"}
+                description={`${option.culture} · ${option.calling}`}
+                image={option.image}
+                avatar
+                selected={!!portrait && selectedChoice === option.id}
+                disabled={disabled || busy}
+                onOpen={() =>
+                  void change(
+                    (signal) => loadLibraryPortrait(option, signal),
+                    undefined,
+                    option.id,
+                  )
+                }
+              />
+            ))}
+            <CreationChoiceCard
+              name="Upload"
+              description="Eigenes Bild hochladen"
+              image={
+                selectedChoice === "upload" ? portrait?.dataUrl : undefined
+              }
+              placeholder={
+                <FileUploadOutlined
+                  sx={{ fontSize: 40, color: "primary.main" }}
+                />
+              }
+              avatar
+              selected={!!portrait && selectedChoice === "upload"}
+              disabled={disabled || busy}
+              onOpen={() => inputRef.current?.click()}
+            />
+          </CreationCardGrid>
+          {portrait &&
+            !choices.some((option) => option.id === selectedChoice) &&
+            selectedChoice !== "upload" && (
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                <Avatar
+                  src={portrait.dataUrl}
+                  alt={`Porträt von ${name || "deinem Helden"}`}
+                />
+                <Typography>
+                  Dein bisheriges Porträt bleibt erhalten. Die Vorschläge
+                  entsprechen deiner aktuellen Auswahl.
+                </Typography>
+              </Stack>
+            )}
+          {portrait && (
+            <Button
+              startIcon={<DeleteOutlineIcon />}
+              disabled={disabled || busy}
+              onClick={() => void change()}
+            >
+              Porträt entfernen
+            </Button>
+          )}
+        </>
+      )}
       <Stack
         direction="row"
         spacing={1}
         sx={{ alignItems: "center", flexWrap: "wrap" }}
       >
-        {!compact && (
+        {!compact && !choices && (
           <Avatar
             src={portrait?.dataUrl}
             alt={`Porträt von ${name || "deinem Helden"}`}
@@ -140,18 +254,32 @@ export function PortraitEditor({
             {name.at(0)}
           </Avatar>
         )}
-        <Button
-          variant="contained"
-          size="small"
-          aria-label={`Porträtaktionen für ${name || "deinen Helden"} öffnen`}
-          aria-haspopup="menu"
-          aria-expanded={!!anchor}
-          aria-controls={anchor ? menuId : undefined}
-          disabled={disabled || busy}
-          onClick={(event) => void openMenu(event.currentTarget)}
-        >
-          Porträt
-        </Button>
+        {!choices && (
+          <Tooltip
+            describeChild
+            title={
+              standalone
+                ? "PNG, JPEG oder WebP bis 5 MB. Das Bild wird mittig und rund für den Token zugeschnitten."
+                : "PNG, JPEG oder WebP bis 5 MB. Beim Porträt-Upload speicherst du das runde Bild im Owlbear-Bilddialog und verknüpfst es danach über „Tokenbild auswählen“. Die Heldenauswahl nutzt anschließend das verknüpfte Bild ohne weitere Dialoge. Porträtänderungen werden beim nächsten Auswählen auf den Token übernommen."
+            }
+          >
+            <span>
+              <Button
+                startIcon={<PortraitOutlinedIcon />}
+                variant="contained"
+                size="small"
+                aria-label={`Porträtaktionen für ${name || "deinen Helden"} öffnen`}
+                aria-haspopup="menu"
+                aria-expanded={!!anchor}
+                aria-controls={anchor ? menuId : undefined}
+                disabled={disabled || busy}
+                onClick={(event) => void openMenu(event.currentTarget)}
+              >
+                Porträt
+              </Button>
+            </span>
+          </Tooltip>
+        )}
         <input
           ref={inputRef}
           aria-label={`Porträt für ${name || "deinen Helden"} hochladen`}
@@ -171,6 +299,20 @@ export function PortraitEditor({
           ) : (
             [
               <MenuItem
+                key="library"
+                disabled={disabled || busy}
+                onClick={() => {
+                  closeMenu();
+                  setError(null);
+                  setLibraryOpen(true);
+                }}
+              >
+                <ListItemIcon>
+                  <PhotoLibraryOutlined fontSize="small" />
+                </ListItemIcon>
+                Porträt auswählen
+              </MenuItem>,
+              <MenuItem
                 key="file"
                 disabled={disabled || busy}
                 onClick={() => {
@@ -178,6 +320,9 @@ export function PortraitEditor({
                   inputRef.current?.click();
                 }}
               >
+                <ListItemIcon>
+                  <FileUploadOutlined fontSize="small" />
+                </ListItemIcon>
                 {portrait ? "Ersetzen" : "Hochladen"}
               </MenuItem>,
               portrait && OBR.isReady && !standalone && !linked && (
@@ -186,6 +331,9 @@ export function PortraitEditor({
                   disabled={disabled || busy}
                   onClick={() => void change(undefined, "upload")}
                 >
+                  <ListItemIcon>
+                    <CloudUploadOutlined fontSize="small" />
+                  </ListItemIcon>
                   In Owlbear speichern
                 </MenuItem>
               ),
@@ -195,6 +343,9 @@ export function PortraitEditor({
                   disabled={disabled || busy}
                   onClick={() => void change(undefined, "link")}
                 >
+                  <ListItemIcon>
+                    <LinkOutlined fontSize="small" />
+                  </ListItemIcon>
                   Tokenbild auswählen
                 </MenuItem>
               ),
@@ -204,6 +355,9 @@ export function PortraitEditor({
                   disabled={disabled || busy}
                   onClick={() => void change()}
                 >
+                  <ListItemIcon>
+                    <DeleteOutlineIcon fontSize="small" />
+                  </ListItemIcon>
                   Löschen
                 </MenuItem>
               ),
@@ -211,7 +365,7 @@ export function PortraitEditor({
           )}
         </Menu>
       </Stack>
-      {!compact && (
+      {choices && (
         <Typography variant="body2">
           PNG, JPEG oder WebP bis 5 MB. Mittiger, runder Ausschnitt für den
           Token.
@@ -222,6 +376,22 @@ export function PortraitEditor({
       )}
       {message && <Alert severity="info">{message}</Alert>}
       {error && <Alert severity="error">{error}</Alert>}
+      {libraryOpen && (
+        <PortraitLibrary
+          culture={culture}
+          calling={calling}
+          busy={busy}
+          error={error}
+          onClose={() => setLibraryOpen(false)}
+          onApply={(portrait) =>
+            void change(
+              (signal) => loadLibraryPortrait(portrait, signal),
+              undefined,
+              portrait.id,
+            )
+          }
+        />
+      )}
     </Stack>
   );
 }

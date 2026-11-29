@@ -34,6 +34,7 @@ const meta = {
     </CharacterSheetProvider>
   ),
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         component:
@@ -92,7 +93,9 @@ const start = async (
   if (options.illFavoured)
     await userEvent.click(body.getByRole("radio", { name: "Benachteiligt" }));
   const previous = controlled.roll.mock.calls.length;
-  await userEvent.click(body.getByRole("button", { name: "Öffentlich würfeln" }));
+  await userEvent.click(
+    body.getByRole("button", { name: "Öffentlich würfeln" }),
+  );
   await waitFor(() =>
     expect(controlled.roll).toHaveBeenCalledTimes(previous + 1),
   );
@@ -264,7 +267,9 @@ export const MissingIndividualDice: Story = {
       expect.anything(),
       "SUCCESS",
     );
-    await expect(body.getByRole("button", { name: "Öffentlich würfeln" })).toBeEnabled();
+    await expect(
+      body.getByRole("button", { name: "Öffentlich würfeln" }),
+    ).toBeEnabled();
     await expect(
       body.getByText(/Der Hoffnungspunkt bleibt verbraucht/),
     ).toBeVisible();

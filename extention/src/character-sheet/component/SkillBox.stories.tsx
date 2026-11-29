@@ -1,3 +1,8 @@
+import {
+  sheetArgs,
+  sheetArgTypes,
+  type SheetStoryArgs,
+} from "../../storybook/decorators";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import SkillBox from "./SkillBox";
@@ -13,14 +18,19 @@ const meta = {
     },
   },
   argTypes: {
+    ...sheetArgTypes,
     skills: { description: "Darzustellende Fertigkeiten." },
     tn: { description: "Gemeinsamer Schwellenwert für die Fertigkeitsproben." },
   },
 
   component: SkillBox,
-  args: { skills: [{ name: "Athletik", value: 2, favorite: false }], tn: 15 },
+  args: {
+    ...sheetArgs,
+    skills: [{ name: "Athletik", value: 2, favorite: false }],
+    tn: 15,
+  },
   decorators: [withSheet],
-} satisfies Meta<typeof SkillBox>;
+} satisfies Meta<SheetStoryArgs<typeof SkillBox>>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {
   play: async ({ canvasElement }) => {

@@ -64,7 +64,8 @@ interface CreateContextValue {
   selectedCalling: Calling | null;
   addCalling: (calling: Calling, selectedFavoriteSkill: string[]) => void;
   addPersonality: (name: string) => void;
-  setPortrait: (portrait: Portrait | null) => void;
+  portraitChoice: string | null;
+  setPortrait: (portrait: Portrait | null, choice?: string | null) => void;
   setSkillValue: (skill: Skill, newValue: number) => void;
   setCombatCapabilities: (
     combatCapability: CombatCapability,
@@ -99,6 +100,7 @@ export function CreateContextProvider({
   const standalone = useStandalone();
   const saving = useRef(false);
   const [hasSaved, setHasSaved] = useState(false);
+  const [portraitChoice, setPortraitChoice] = useState<string | null>(null);
   const [creationError, setCreationError] = useState<string | null>(null);
   // Die kulturellen Startwerte überleben das Aus-/Einblenden des Erfahrungsschritts.
   const [experienceBase, setExperienceBase] = useState<
@@ -519,8 +521,11 @@ export function CreateContextProvider({
         addCulture,
         selectedCalling,
         addCalling,
-        setPortrait: (portrait) =>
-          setCharacter((previous) => ({ ...previous, portrait })),
+        portraitChoice,
+        setPortrait: (portrait, choice = null) => {
+          setCharacter((previous) => ({ ...previous, portrait }));
+          setPortraitChoice(portrait ? choice : null);
+        },
         saveCharacter,
         isSaving: createCharacterMutation.isPending || hasSaved,
         creationError,

@@ -3,13 +3,19 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import CharacterCreation from "./CharacterCreation";
 import { withCreation } from "../storybook/decorators";
-import { selectCulture, selectCalling } from "../storybook/interactions";
+import {
+  selectCulture,
+  selectCalling,
+  checkStepViewport,
+} from "../storybook/interactions";
 import { culture, calling } from "../storybook/fixtures";
 import { requests } from "../storybook/characterStore";
 import obr from "../storybook/obr";
 const meta = {
-  title: "Abläufe/Charaktererstellung",
+  title: "Charaktererstellung/Ablauf",
+  id: "abläufe-charaktererstellung",
   parameters: {
+    controls: { disable: true },
     docs: {
       description: {
         component:
@@ -25,6 +31,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Initial: Story = {
+  name: "Interaktiv",
   parameters: {
     docs: {
       description: {
@@ -34,6 +41,7 @@ export const Initial: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await checkStepViewport(canvasElement);
     await expect(
       within(canvasElement).getByRole("button", { name: "weiter" }),
     ).toBeDisabled();
@@ -57,6 +65,7 @@ const completeWithWeaponReward = (
           1,
         ),
       );
+      await checkStepViewport(canvasElement);
       await userEvent.click(canvas.getByRole("button", { name: "weiter" }));
     };
     await selectCulture(canvasElement);
@@ -88,6 +97,7 @@ const completeWithWeaponReward = (
     await userEvent.click(
       canvas.getByRole("button", { name: "Langschwert auswählen" }),
     );
+    await userEvent.click(canvas.getByRole("button", { name: "Rüstung" }));
     await userEvent.click(
       canvas.getByRole("button", { name: "Lederwams auswählen" }),
     );
@@ -132,7 +142,10 @@ const completeWithWeaponReward = (
     await canvas.findByRole("heading", { name: "Gönner" });
     const rewardLabel = within(
       canvas
-        .getByText("Belohnung und Vorteil", { exact: true })
+        .getByText("Belohnung und Vorteil", {
+          exact: true,
+          selector: ".MuiStepLabel-label",
+        })
         .closest(".MuiStepLabel-label") as HTMLElement,
     );
     await expect(
@@ -158,6 +171,14 @@ const completeWithWeaponReward = (
     await expect(
       patronLabel.getByText("Bilbo Beutlin", { exact: true }),
     ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Männlich auswählen" }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "Männlich auswählen" }),
+      ).toHaveAttribute("aria-pressed", "true"),
+    );
     await waitFor(() =>
       expect(canvas.getAllByRole("button", { name: "abbrechen" })).toHaveLength(
         1,
@@ -175,11 +196,17 @@ const completeWithWeaponReward = (
     await expect(
       await canvas.findByRole("textbox", { name: "Name" }),
     ).toHaveValue("Alaric");
+    await expect(
+      canvas.getByRole("button", { name: "Männlich auswählen" }),
+    ).toHaveAttribute("aria-pressed", "true");
 
     await next();
     await waitFor(() =>
       expect(requests.find((r) => r.method === "post")?.data).toMatchObject({
         name: "Alaric",
+        portrait: {
+          dataUrl: expect.stringMatching(/^data:image\/png;base64,/),
+        },
         sheet: {
           culture: culture.name,
           calling: calling.name,
@@ -230,11 +257,21 @@ const completeWithWeaponReward = (
   },
 });
 
-export const Complete: Story = completeWithWeaponReward("Scharf");
-export const CompleteHeavyWeapon: Story = completeWithWeaponReward("Schwer");
-export const CompleteDeadlyWeapon: Story = completeWithWeaponReward("Tödlich");
+export const Complete: Story = {
+  ...completeWithWeaponReward("Scharf"),
+  name: "Charakter speichern",
+};
+export const CompleteHeavyWeapon: Story = {
+  ...completeWithWeaponReward("Schwer"),
+  name: "Schwere Waffenbelohnung",
+};
+export const CompleteDeadlyWeapon: Story = {
+  ...completeWithWeaponReward("Tödlich"),
+  name: "Tödliche Waffenbelohnung",
+};
 
 export const ExperienceBudgetOnReturn: Story = {
+  name: "Erfahrung beim Zurückgehen",
   parameters: {
     docs: {
       description: {
@@ -378,6 +415,7 @@ export const ExperienceBudgetOnReturn: Story = {
 };
 
 export const CultureCallingSelectionsOnReturn: Story = {
+  name: "Auswahl beim Zurückgehen",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const navigate = async (name: string) => {

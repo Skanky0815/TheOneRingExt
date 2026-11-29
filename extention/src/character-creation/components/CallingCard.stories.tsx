@@ -4,7 +4,8 @@ import { expect, fn, within } from "storybook/test";
 import { calling } from "../../storybook/fixtures";
 import { selectCalling } from "../../storybook/interactions";
 const meta = {
-  title: "Charaktererstellung/CallingCard",
+  title: "Charaktererstellung/Komponenten/Berufungskarte",
+  id: "charaktererstellung-callingcard",
   parameters: {
     docs: {
       description: {
@@ -19,7 +20,11 @@ const meta = {
       control: "select",
       options: callingOptions,
     },
-    selected: { description: "Markiert die bereits übernommene Berufung." },
+    selected: {
+      control: false,
+      table: { disable: true },
+      description: "Markiert die bereits übernommene Berufung.",
+    },
     onSelect: {
       description:
         "Übergibt die Berufung und die ausgewählten bevorzugten Fertigkeiten.",
@@ -30,25 +35,9 @@ const meta = {
   args: { calling: calling.name, selected: false, onSelect: fn() },
 } satisfies Meta<typeof CallingPreview>;
 export default meta;
-export const Vorschau: StoryObj<typeof meta> = {};
-export const WeitereBerufung: StoryObj<typeof meta> = {
-  args: { calling: "Bote" },
-  play: async ({ canvasElement }) => {
-    expect(
-      within(canvasElement).getByRole("heading", { name: "Bote" }),
-    ).toBeVisible();
-  },
-};
-export const Beschreibungsvorschau: StoryObj<typeof meta> = {
-  args: { calling: "Gelehrter" },
-  play: async ({ canvasElement }) => {
-    expect(
-      within(canvasElement).getByRole("heading", { name: "Gelehrter" }),
-    ).toBeVisible();
-  },
-};
 
-export const Selection: StoryObj<typeof meta> = {
+export const Default: StoryObj<typeof meta> = {
+  name: "Interaktiv",
   parameters: {
     docs: {
       description: {
@@ -58,7 +47,12 @@ export const Selection: StoryObj<typeof meta> = {
     },
   },
   play: async ({ canvasElement, args }) => {
+    const favorites = within(canvasElement).getByRole("button", {
+      name: /Bevorzugte Fähigkeiten/,
+    });
+    await expect(favorites).toHaveStyle({ color: "rgb(136, 0, 0)" });
     await selectCalling(canvasElement);
+    await expect(favorites).toHaveStyle({ color: "rgb(47, 82, 51)" });
     await expect(args.onSelect).toHaveBeenCalledWith(
       calling,
       calling.favoriteSkills.skills.slice(0, calling.favoriteSkills.limit),

@@ -1,3 +1,5 @@
+import { ControlledValue } from "../../storybook/ControlledValue";
+import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within, fn } from "storybook/test";
 import Attribute from "./Attribute";
@@ -24,6 +26,23 @@ const meta = {
   },
 
   component: Attribute,
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <ControlledValue
+        key={JSON.stringify(args.value)}
+        value={args.value}
+        onChange={(value) => {
+          args.onValueChange?.(value);
+          updateArgs({ value });
+        }}
+      >
+        {(value, onChange) => (
+          <Attribute {...args} value={value} onValueChange={onChange} />
+        )}
+      </ControlledValue>
+    );
+  },
   args: {
     title: "Kraft",
     value: 5,

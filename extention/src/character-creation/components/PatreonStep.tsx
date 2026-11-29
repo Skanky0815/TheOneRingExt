@@ -1,7 +1,7 @@
+import { useDraftState } from "../drafts/context";
 import { CreationCardGrid } from "./CreationCardGrid";
 import { CreationStepLayout } from "./CreationStepLayout";
 import { Alert, TextField, Typography } from "@mui/material";
-import { useState } from "react";
 import { StepActions } from "./StepActions.tsx";
 import useCreate from "../hook/useCreate";
 import { findPatron, PATRONS, startingFellowship } from "../../assets/Patrons";
@@ -16,8 +16,9 @@ interface PatreonStepProps {
 
 export const PatreonStep = ({ onNext, onBack }: PatreonStepProps) => {
   const { patronSelection, setPatron } = useCreate();
-  const [id, setId] = useState(patronSelection?.id ?? "");
-  const [base, setBase] = useState(
+  const [id, setId] = useDraftState("patronId", patronSelection?.id ?? "");
+  const [base, setBase] = useDraftState(
+    "patronBase",
     patronSelection ? String(patronSelection.base) : "",
   );
   const patron = findPatron(id);

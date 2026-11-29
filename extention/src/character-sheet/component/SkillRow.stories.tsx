@@ -332,9 +332,11 @@ export const StartFailureRefundsHope: Story = {
     await userEvent.click(
       body.getByRole("button", { name: "Öffentlich würfeln" }),
     );
-    await expect(
-      await body.findByText("Die sichere Zufallsquelle ist nicht verfügbar."),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        body.getByText("Die sichere Zufallsquelle ist nicht verfügbar."),
+      ).toBeVisible(),
+    );
     await expect(
       (requests.findLast((r) => r.method === "put")?.data as Character).sheet
         .currentStats.hope,

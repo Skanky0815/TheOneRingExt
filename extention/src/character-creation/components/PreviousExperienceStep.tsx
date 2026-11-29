@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { DraftContext, useDraftState } from "../drafts/context";
 import { CreationStepLayout } from "./CreationStepLayout";
 import {
   confirmDiscardChanges,
@@ -38,6 +40,8 @@ export const PreviousExperienceStep = ({
     string | undefined
   >();
 
+  const draftSession = useContext(DraftContext);
+  const baseKey = JSON.stringify(experienceBase);
   const allSkills = [
     ...character.sheet.skills.strength,
     ...character.sheet.skills.heart,
@@ -50,12 +54,13 @@ export const PreviousExperienceStep = ({
 
   // Arbeitswerte dieses Schritts. Sie werden erst beim Klick auf "Weiter"
   // in den Charakter übernommen.
-  const [draftValues, setDraftValues] = useState<Record<string, number>>(() =>
-    Object.fromEntries(allSkills.map(({ name, value }) => [name, value])),
+  const [draftValues, setDraftValues] = useDraftState<Record<string, number>>(
+    `experienceSkills:${baseKey}`,
+    () => Object.fromEntries(allSkills.map(({ name, value }) => [name, value])),
   );
-  const [draftCombatCapabilities, setDraftCombatCapabilities] = useState<
+  const [draftCombatCapabilities, setDraftCombatCapabilities] = useDraftState<
     Record<string, number>
-  >(() =>
+  >(`experienceCombat:${baseKey}`, () =>
     Object.fromEntries(
       character.sheet.combatCapabilities.map(({ name, value }) => [
         name,
@@ -86,7 +91,7 @@ export const PreviousExperienceStep = ({
     character.sheet.combatCapabilities.some(
       (skill) => draftCombatCapabilities[skill.name] !== skill.value,
     );
-  useUnsavedChanges(draftChanged);
+  useUnsavedChanges(!draftSession && draftChanged);
 
   const handleSkillChange = ({ name }: Skill, value: number) => {
     const base = baseValues[name] ?? 0;

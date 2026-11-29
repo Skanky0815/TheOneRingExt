@@ -1,3 +1,4 @@
+import { useDraftState, DraftContext } from "../drafts/context";
 import { useUnsavedChanges } from "../../hook/useUnsavedChanges";
 import type { Portrait } from "../../portraits/portrait";
 import { creationProblems } from "../helper/validateCreation";
@@ -19,6 +20,7 @@ import {
   useMemo,
   useState,
   useRef,
+  useContext,
 } from "react";
 import type { Calling } from "../../assets/Callings.ts";
 import { useMutation } from "@tanstack/react-query";
@@ -40,7 +42,6 @@ import type {
 } from "../../character-sheet/context/CharacterSheetContext.tsx";
 import { CombatCapabilities } from "../../assets/CombatCapabilities.ts";
 import updateSkillValue from "../helper/updateSkillValue.ts";
-import { ID } from "../../App.tsx";
 import type { Reward } from "../../assets/Rewards.ts";
 import applyInitialReward from "../helper/applyInitialReward.ts";
 import updateWeapon from "../helper/updateWeapon.ts";
@@ -99,27 +100,40 @@ export function CreateContextProvider({
 }) {
   usePlayerScope();
   const standalone = useStandalone();
+  const draftSession = useContext(DraftContext);
   const saving = useRef(false);
   const [hasSaved, setHasSaved] = useState(false);
-  const [portraitChoice, setPortraitChoice] = useState<string | null>(null);
-  const [creationError, setCreationError] = useState<string | null>(null);
-  // Die kulturellen Startwerte überleben das Aus-/Einblenden des Erfahrungsschritts.
-  const [experienceBase, setExperienceBase] = useState<
-    CreateContextValue["experienceBase"]
-  >({ skills: {}, combatCapabilities: {} });
-  const [selectedCulture, setSelectedCulture] = useState<Culture | null>(null);
-  const [patronSelection, setPatronSelection] =
-    useState<CreateContextValue["patronSelection"]>(null);
-  const [cultureChoices, setCultureChoices] = useState<CultureChoices | null>(
+  const [portraitChoice, setPortraitChoice] = useDraftState<string | null>(
+    "portraitChoice",
     null,
   );
-  const [callingFavorites, setCallingFavorites] = useState<string[]>([]);
-  const [selectedCalling, setSelectedCalling] = useState<Calling | null>(null);
-  const [selectedReward, setSelectedReward] = useState<{
+  const [creationError, setCreationError] = useState<string | null>(null);
+  // Die kulturellen Startwerte überleben das Aus-/Einblenden des Erfahrungsschritts.
+  const [experienceBase, setExperienceBase] = useDraftState<
+    CreateContextValue["experienceBase"]
+  >("experienceBase", { skills: {}, combatCapabilities: {} });
+  const [selectedCulture, setSelectedCulture] = useDraftState<Culture | null>(
+    "selectedCulture",
+    null,
+  );
+  const [patronSelection, setPatronSelection] = useDraftState<
+    CreateContextValue["patronSelection"]
+  >("patronSelection", null);
+  const [cultureChoices, setCultureChoices] =
+    useDraftState<CultureChoices | null>("cultureChoices", null);
+  const [callingFavorites, setCallingFavorites] = useDraftState<string[]>(
+    "callingFavorites",
+    [],
+  );
+  const [selectedCalling, setSelectedCalling] = useDraftState<Calling | null>(
+    "selectedCalling",
+    null,
+  );
+  const [selectedReward, setSelectedReward] = useDraftState<{
     reward: Reward;
     equipment: Equipment;
-  } | null>(null);
-  const [character, setCharacter] = useState<Character>({
+  } | null>("selectedReward", null);
+  const [character, setCharacter] = useDraftState<Character>("character", {
     id: "",
     roomId: null,
     name: "",
@@ -175,7 +189,8 @@ export function CreateContextProvider({
   });
   const [initialCharacter] = useState(character);
   useUnsavedChanges(
-    !hasSaved &&
+    !draftSession &&
+      !hasSaved &&
       (character !== initialCharacter ||
         !!selectedCulture ||
         !!selectedCalling ||
@@ -187,15 +202,23 @@ export function CreateContextProvider({
     mutationFn: persist,
     onSuccess: async (created) => {
       setHasSaved(true);
+      try {
+        draftSession?.clear();
+      } catch (error) {
+        setCreationError(
+          `Der Charakter wurde gespeichert. Der Entwurf konnte nicht entfernt werden: ${error instanceof Error ? error.message : "Speicherfehler"}`,
+        );
+      }
       if (standalone) {
         onSaved?.(created);
         return;
       }
+      // Character changes already travel through the local storage event channel.
+      // Sending the portrait through Owlbear's size-limited broadcast can fail.
+      await OBR.notification
+        .show("Charakter wurde erstellt", "SUCCESS")
+        .catch(() => {});
       try {
-        await OBR.notification.show("Charakter wurde erstellt", "SUCCESS");
-        await OBR.broadcast.sendMessage(`${ID}/character-created`, created, {
-          destination: "LOCAL",
-        });
         await OBR.popover.close("character-create");
       } catch {
         setCreationError(
@@ -249,10 +272,13 @@ export function CreateContextProvider({
     patronSelection,
   ]);
 
-  const setPatron = useCallback((id: string, base: number) => {
-    startingFellowship(base, id);
-    setPatronSelection({ id, base });
-  }, []);
+  const setPatron = useCallback(
+    (id: string, base: number) => {
+      startingFellowship(base, id);
+      setPatronSelection({ id, base });
+    },
+    [setPatronSelection],
+  );
 
   const saveCharacter = useCallback(() => {
     if (saving.current) return;
@@ -411,6 +437,8 @@ export function CreateContextProvider({
     [
       setCharacter,
       setSelectedCulture,
+      setCultureChoices,
+      setExperienceBase,
       selectedCulture,
       experienceBase,
       standalone,
@@ -422,7 +450,7 @@ export function CreateContextProvider({
       setSelectedCalling(calling);
       setCallingFavorites([...selectedFavoriteSkill]);
     },
-    [],
+    [setSelectedCalling, setCallingFavorites],
   );
 
   const setSkillValue = useCallback(
@@ -452,72 +480,93 @@ export function CreateContextProvider({
         },
       }));
     },
-    [],
+    [setCharacter],
   );
 
-  const addWeapon = useCallback((weapon: Weapon) => {
-    setCharacter((prev) => {
-      return {
+  const addWeapon = useCallback(
+    (weapon: Weapon) => {
+      setCharacter((prev) => {
+        return {
+          ...prev,
+          sheet: {
+            ...prev.sheet,
+            weapons: updateWeapon(prev.sheet.weapons, weapon),
+          },
+        };
+      });
+    },
+    [setCharacter],
+  );
+
+  const addArmor = useCallback(
+    (armor: Armor | null) => {
+      setCharacter((prev) => ({
         ...prev,
         sheet: {
           ...prev.sheet,
-          weapons: updateWeapon(prev.sheet.weapons, weapon),
+          armor: armor?.name === prev.sheet.armor?.name ? null : armor,
         },
-      };
-    });
-  }, []);
+      }));
+    },
+    [setCharacter],
+  );
+  const addShield = useCallback(
+    (shield: Shield | null) => {
+      setCharacter((prev) => ({
+        ...prev,
+        sheet: {
+          ...prev.sheet,
+          shield: shield?.name === prev.sheet.shield?.name ? null : shield,
+        },
+      }));
+    },
+    [setCharacter],
+  );
+  const addHelm = useCallback(
+    (helm: Helm | null) => {
+      setCharacter((prev) => ({
+        ...prev,
+        sheet: {
+          ...prev.sheet,
+          helm: helm?.name === prev.sheet.helm?.name ? null : helm,
+        },
+      }));
+    },
+    [setCharacter],
+  );
 
-  const addArmor = useCallback((armor: Armor | null) => {
-    setCharacter((prev) => ({
-      ...prev,
-      sheet: {
-        ...prev.sheet,
-        armor: armor?.name === prev.sheet.armor?.name ? null : armor,
-      },
-    }));
-  }, []);
-  const addShield = useCallback((shield: Shield | null) => {
-    setCharacter((prev) => ({
-      ...prev,
-      sheet: {
-        ...prev.sheet,
-        shield: shield?.name === prev.sheet.shield?.name ? null : shield,
-      },
-    }));
-  }, []);
-  const addHelm = useCallback((helm: Helm | null) => {
-    setCharacter((prev) => ({
-      ...prev,
-      sheet: {
-        ...prev.sheet,
-        helm: helm?.name === prev.sheet.helm?.name ? null : helm,
-      },
-    }));
-  }, []);
+  const addItem = useCallback(
+    (item: Item) => {
+      setCharacter((prev) => ({
+        ...prev,
+        sheet: {
+          ...prev.sheet,
+          items: [...prev.sheet.items, item],
+        },
+      }));
+    },
+    [setCharacter],
+  );
 
-  const addItem = useCallback((item: Item) => {
-    setCharacter((prev) => ({
-      ...prev,
-      sheet: {
-        ...prev.sheet,
-        items: [...prev.sheet.items, item],
-      },
-    }));
-  }, []);
+  const removeItem = useCallback(
+    (item: Item) => {
+      setCharacter((prev) => ({
+        ...prev,
+        sheet: {
+          ...prev.sheet,
+          items: [...prev.sheet.items.filter((i) => i.name !== item.name)],
+        },
+      }));
+    },
+    [setCharacter],
+  );
 
-  const removeItem = useCallback((item: Item) => {
-    setCharacter((prev) => ({
-      ...prev,
-      sheet: {
-        ...prev.sheet,
-        items: [...prev.sheet.items.filter((i) => i.name !== item.name)],
-      },
-    }));
-  }, []);
-
-  const addReward = useCallback((reward: Reward, equipment: Equipment) => {
-    setSelectedReward({ reward, equipment });
-  }, []);
+  const addReward = useCallback(
+    (reward: Reward, equipment: Equipment) => {
+      setSelectedReward({ reward, equipment });
+    },
+    [setSelectedReward],
+  );
 
   return (
     <CreateContext.Provider

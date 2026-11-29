@@ -12,7 +12,7 @@ createRoot(document.getElementById("root")!).render(
     <PluginThemeProvider>
       <CssBaseline />
       <QueryClientProvider client={client}>
-        <EditorApp />
+        <EditorApp drafts />
       </QueryClientProvider>
     </PluginThemeProvider>
   </StrictMode>,

@@ -1,3 +1,5 @@
+import { DraftStatus } from "./drafts/CreationDraftProvider";
+import { useDraftState } from "./drafts/context";
 import { confirmDiscardChanges } from "../hook/useUnsavedChanges";
 import { CreationScrollContext } from "./context/CreationScrollContext";
 import {
@@ -11,7 +13,7 @@ import {
   useTheme,
 } from "@mui/material";
 import Container from "@mui/material/Container";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import OBR from "@owlbear-rodeo/sdk";
 import CultureStep from "./components/CultureStep.tsx";
 import { CallingStep } from "./components/CallingStep.tsx";
@@ -38,7 +40,7 @@ export default function CharacterCreation({
 }: {
   onClose?: () => void;
 }) {
-  const [activeStep, setActiveStep] = useState(0);
+  const [activeStep, setActiveStep] = useDraftState("activeStep", 0);
   const mobile = useMediaQuery(useTheme().breakpoints.down("sm"));
   const height = useSyncExternalStore(subscribeViewport, viewportHeight);
   useEffect(() => {
@@ -147,13 +149,14 @@ export default function CharacterCreation({
             Neuen Charakter erstellen
           </Typography>
 
+          <DraftStatus />
           <Stepper
             activeStep={activeStep}
             orientation="vertical"
             sx={
               mobile
                 ? {
-                    height: "100%",
+                    flex: 1,
                     minHeight: 0,
                     "& > .MuiStep-root": { display: "none" },
                     [`& > .MuiStep-root:nth-of-type(${activeStep + 1})`]: {

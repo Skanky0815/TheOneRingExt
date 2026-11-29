@@ -1,7 +1,7 @@
+import { useDraftState } from "../drafts/context";
 import { CreationCardGrid } from "./CreationCardGrid";
 import { CreationStepLayout } from "./CreationStepLayout";
 import { CALLING_ILLUSTRATIONS } from "../../assets/illustrations";
-import { useState } from "react";
 import { CreationChoiceCard } from "./CreationChoiceCard";
 import { Callings } from "../../assets/Callings.ts";
 import { CallingCard } from "./CallingCard.tsx";
@@ -17,7 +17,10 @@ interface CallingProps {
 
 export const CallingStep = ({ onNext, onBack }: CallingProps) => {
   const { selectedCalling, addCalling, callingFavorites } = useCreate();
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useDraftState<string | null>(
+    "callingActive",
+    null,
+  );
 
   return (
     <CreationStepLayout

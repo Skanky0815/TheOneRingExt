@@ -83,19 +83,12 @@ function Actions({ character }: { character?: Character }) {
       <Stack
         direction="row"
         spacing={1}
-        sx={{ alignItems: "center", flexWrap: "wrap" }}
+        sx={{
+          alignItems: "center",
+          justifyContent: "flex-end",
+          flexWrap: "wrap",
+        }}
       >
-        <Tooltip title="Charakterbogen schließen">
-          <IconButton
-            aria-label="Charakterbogen schließen"
-            disabled={!OBR.isReady || close.isPending}
-            onClick={() => {
-              if (confirmDiscardChanges()) close.mutate();
-            }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </Tooltip>
         <Tooltip title={hint} describeChild>
           <span>
             <Button
@@ -116,6 +109,17 @@ function Actions({ character }: { character?: Character }) {
               Token platzieren
             </Button>
           </span>
+        </Tooltip>
+        <Tooltip title="Charakterbogen schließen">
+          <IconButton
+            aria-label="Charakterbogen schließen"
+            disabled={!OBR.isReady || close.isPending}
+            onClick={() => {
+              if (confirmDiscardChanges()) close.mutate();
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
         </Tooltip>
       </Stack>
       {error && (

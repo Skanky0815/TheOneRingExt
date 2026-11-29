@@ -1,3 +1,4 @@
+import { CreationDraftProvider } from "./character-creation/drafts/CreationDraftProvider";
 import { OwlbearContextProvider } from "./context/OwlbearContext";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -15,9 +16,11 @@ createRoot(document.getElementById("root")!).render(
       <PluginThemeProvider>
         <QueryClientProvider client={client}>
           <CssBaseline />
-          <CreateContextProvider>
-            <CharacterCreation />
-          </CreateContextProvider>
+          <CreationDraftProvider>
+            <CreateContextProvider>
+              <CharacterCreation />
+            </CreateContextProvider>
+          </CreationDraftProvider>
         </QueryClientProvider>
       </PluginThemeProvider>
     </OwlbearContextProvider>

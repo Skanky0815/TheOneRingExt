@@ -1,3 +1,4 @@
+import { useDraftState } from "../drafts/context";
 import { CreationStepLayout } from "./CreationStepLayout";
 import {
   Accordion,
@@ -11,7 +12,7 @@ import {
   Typography,
 } from "@mui/material";
 import { StepActions } from "./StepActions.tsx";
-import { type ReactNode, useState } from "react";
+import { type ReactNode } from "react";
 import { ALL_REWARDS } from "../../assets/Rewards.ts";
 import useCreate from "../hook/useCreate.ts";
 import { type Sheet } from "../../character-sheet/context/CharacterSheetContext.tsx";
@@ -27,7 +28,8 @@ export const RewardBenefitStep = ({
   onBack,
 }: RewardBenefitStepProps) => {
   const { character, selectedReward: initReward, addReward } = useCreate();
-  const [selectedReward, setSelectedReward] = useState<string | undefined>(
+  const [selectedReward, setSelectedReward] = useDraftState<string | undefined>(
+    "rewardName",
     initReward?.reward.name,
   );
 

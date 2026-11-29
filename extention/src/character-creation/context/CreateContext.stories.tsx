@@ -286,3 +286,22 @@ export const CloseFailureDoesNotDuplicateHero: Story = {
     ).toHaveLength(1);
   },
 };
+
+export const NotificationFailureStillCloses: Story = {
+  name: "Fehlende Erfolgsmeldung verhindert Schließen nicht",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Testheld vorbereiten" }),
+    );
+    obr.notification.show.mockRejectedValueOnce(
+      new Error("Test: Meldung nicht verfügbar"),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
+    await waitFor(() =>
+      expect(obr.popover.close).toHaveBeenCalledWith("character-create"),
+    );
+    expect(requests.filter((r) => r.method === "post")).toHaveLength(1);
+    expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+  },
+};

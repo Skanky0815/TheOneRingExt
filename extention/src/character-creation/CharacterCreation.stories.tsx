@@ -253,6 +253,12 @@ const completeWithWeaponReward = (
         },
       }),
     );
+    // Portrait data must remain in IndexedDB, not in a size-limited SDK broadcast.
+    await expect(
+      obr.broadcast.sendMessage.mock.calls.some(([channel]) =>
+        String(channel).endsWith("/character-created"),
+      ),
+    ).toBe(false);
     const saved = requests.find((r) => r.method === "post")?.data as Character;
     await expect(saved.sheet.currentStats).toEqual({
       endurance: saved.sheet.endurance,

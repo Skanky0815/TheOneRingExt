@@ -38,11 +38,16 @@ export function CreationStepLayout({
       )
         reveal();
     };
+    // Nachgeladene Schriften und veränderte Schrittbeschriftungen können den
+    // aktuellen Bereich auch nach dem Ende der Aufklappanimation verschieben.
+    const layout = new ResizeObserver(reveal);
+    if (stepper) layout.observe(stepper);
     reveal();
     window.addEventListener("resize", reveal);
     stepper?.addEventListener("transitionend", afterStepTransition);
     return () => {
       cancelAnimationFrame(frame);
+      layout.disconnect();
       window.removeEventListener("resize", reveal);
       stepper?.removeEventListener("transitionend", afterStepTransition);
     };

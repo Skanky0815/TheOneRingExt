@@ -131,7 +131,13 @@ export function LegalPages({
         lokalen Browser-Speicher (IndexedDB) dieses Geräts verarbeitet. Der
         Editor benötigt kein Benutzerkonto und überträgt diese Daten nicht an
         einen eigenen Server oder automatisch an Owlbear Rodeo. Für den Editor
-        wird ein eigener Speicherbereich verwendet.
+        wird ein eigener Speicherbereich verwendet. Unfertige Charakterentwürfe
+        einschließlich Name, Porträt, Auswahlen und aktuellem Schritt werden
+        zusätzlich im lokalen Browser-Speicher (localStorage)
+        zwischengespeichert, damit du nach dem Neuladen fortsetzen kannst. Ein
+        Entwurf wird nach erfolgreicher Erstellung des Helden oder beim
+        bewussten Neuanfang entfernt. Du kannst ihn auch über die Website-Daten
+        deines Browsers löschen.
       </Typography>
       <Typography>
         Porträts werden im Browser dekodiert und als rundes PNG aufbereitet. Die

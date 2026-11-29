@@ -1,3 +1,4 @@
+import { useDraftState } from "../drafts/context";
 import { CreationDetails, DetailSection } from "./CreationDetails";
 import { useStandalone } from "../../context/StandaloneContext";
 import { SelectionIllustration } from "./SelectionIllustration";
@@ -78,22 +79,28 @@ function AvailableCultureCard({
   onCancel,
 }: CultureCardProps) {
   const standalone = useStandalone();
-  const [bonusAttribute, setBonusAttribute] = useState<
+  const [bonusAttribute, setBonusAttribute] = useDraftState<
     keyof Attribute | undefined
-  >(initialChoices?.bonusAttribute);
-  const [selectedAttributeRow, setSelectedAttributeRow] = useState<
+  >(`culture:${culture.name}:bonus`, initialChoices?.bonusAttribute);
+  const [selectedAttributeRow, setSelectedAttributeRow] = useDraftState<
     number | undefined
-  >(initialChoices?.attributeRow);
+  >(`culture:${culture.name}:row`, initialChoices?.attributeRow);
   const [rollError, setRollError] = useState<string | null>(null);
-  const [attributeRoll, setAttributeRoll] = useState<number | null>(null);
+  const [attributeRoll, setAttributeRoll] = useDraftState<number | null>(
+    `culture:${culture.name}:roll`,
+    null,
+  );
   const pendingRoll = useRef<AbortController | null>(null);
   useEffect(() => () => pendingRoll.current?.abort(), []);
-  const [selectedFeatures, setSelectedFeatures] = useState<string[]>(
+  const [selectedFeatures, setSelectedFeatures] = useDraftState<string[]>(
+    `culture:${culture.name}:features`,
     () => initialChoices?.features ?? [],
   );
-  const [selectedCombatCapabilities, setSelectedCombatCapabilities] = useState<
-    CombatCapability[]
-  >(() => initialChoices?.combatCapabilities ?? []);
+  const [selectedCombatCapabilities, setSelectedCombatCapabilities] =
+    useDraftState<CombatCapability[]>(
+      `culture:${culture.name}:combat`,
+      () => initialChoices?.combatCapabilities ?? [],
+    );
 
   const handleFeatureSelection = (feature: string) => {
     setSelectedFeatures((prev) => {

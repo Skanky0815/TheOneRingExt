@@ -68,6 +68,26 @@ neuer Kopien ohne Raumzuordnung. Export und Import übertragen Porträt, Inventa
 und aktuelle Werte. Ein Export ist für einzelne oder alle gespeicherten Helden
 möglich. Löschen verlangt eine Bestätigung und betrifft nur den Editor-Speicher.
 
+Die Charaktererstellung sichert Entwürfe automatisch und synchron im lokalen
+`localStorage` (eigenes Format v1, Schlüsselpräfix `tor:creation-draft:`). Editor
+und Owlbear sind getrennt; in Owlbear gilt je Spieler und Raum ein Entwurf.
+Nach dem Neuladen kann der Entwurf fortgesetzt oder bewusst verworfen werden.
+Gesichert werden der aktive Schritt, übernommene Auswahlen, Name und Porträt sowie
+unfertige Kultur-/Berufungswahlen und noch nicht übernommene Erfahrungspunkte.
+Nach erfolgreichem Speichern des Helden wird der Entwurf entfernt; bei einem
+Speicherfehler bleibt er erhalten. Speicherfehler und Konflikte mit einem anderen
+Fenster werden angezeigt. Bei fehlendem Browser-Speicher ist die Erstellung
+auch ohne Entwurfsicherung möglich. Browserdaten löschen entfernt auch Entwürfe;
+sie sind keine geräteübergreifende Sicherung und gehören nicht zum JSON-Export
+fertiger Helden. Die Storybook-Standardvorschauen speichern keine Entwürfe;
+die gesonderten Entwurfsabläufe verwenden einen eigenen Testschlüssel.
+
+Der Owlbear-Speicherabschluss aktualisiert die Heldenansicht über den lokalen
+Speicherkanal und schließt anschließend das Erstellungsfenster. Der vollständige
+Charakter samt Porträt wird dabei nicht über den größenbegrenzten Owlbear-
+Broadcast versendet. Eine fehlgeschlagene Erfolgsmeldung verhindert das Schließen
+nicht; ein tatsächlicher Schließfehler bleibt sichtbar, ohne erneut zu speichern.
+
 Gespeicherte Helden können geöffnet und Name, Porträt, aktuelle Ressourcen und
 Inventar bearbeitet werden. Die Erstellungswerte und Fertigkeiten bleiben im
 Bogen schreibgeschützt; die Erstellung verwendet weiterhin nur freigegebene

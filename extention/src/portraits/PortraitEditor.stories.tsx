@@ -316,7 +316,7 @@ export const BibliothekAuswahlErsetzenUndEntfernen: Story = {
     await userEvent.click(
       dialog.getByRole("button", { name: "Kundige Botin auswählen" }),
     );
-    expect(dialog.getByText("Ausgewählt")).toBeVisible();
+    await waitFor(() => expect(dialog.getByText("Ausgewählt")).toBeVisible());
     expect(canvas.queryByRole("img")).not.toBeInTheDocument();
     await userEvent.click(dialog.getByRole("button", { name: "Übernehmen" }));
     await waitFor(() =>

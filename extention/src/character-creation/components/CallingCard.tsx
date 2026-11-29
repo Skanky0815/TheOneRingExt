@@ -1,7 +1,7 @@
+import { useDraftState } from "../drafts/context";
 import { CreationDetails, DetailSection } from "./CreationDetails";
 import { Chip, Stack, Typography } from "@mui/material";
 import type { Calling } from "../../assets/Callings.ts";
-import { useState } from "react";
 
 interface CallingCardProps {
   open?: boolean;
@@ -19,8 +19,9 @@ export const CallingCard = ({
   open,
   onCancel,
 }: CallingCardProps) => {
-  const [selectedFavoriteSkill, setSelectedFavoriteSkill] =
-    useState<string[]>(initialFavorites);
+  const [selectedFavoriteSkill, setSelectedFavoriteSkill] = useDraftState<
+    string[]
+  >(`calling:${calling.name}:favorites`, initialFavorites);
 
   const handleFavoriteSkillSelection = (feature: string) => {
     setSelectedFavoriteSkill((prev) => {

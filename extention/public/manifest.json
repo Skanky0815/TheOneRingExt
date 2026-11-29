@@ -1,14 +1,14 @@
 {
   "name": "The One Ring",
-  "version": "0.1.23",
+  "version": "0.1.24",
   "manifest_version": 1,
   "description": "Charaktererstellung, Heldenverwaltung und Würfelproben für Der Eine Ring (2. Edition). Mit lokaler Speicherung.",
-  "icon": "./logo.svg",
-  "background_url": "./dice-background.html",
+  "icon": "/logo.svg",
+  "background_url": "/dice-background.html",
   "action": {
     "title": "The One Ring",
-    "icon": "./icon.svg",
-    "popover": "./index.html",
+    "icon": "/icon.svg",
+    "popover": "/index.html",
     "height": 900,
     "width": 1034
   }

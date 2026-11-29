@@ -260,9 +260,9 @@ export const MissingIndividualDice: Story = {
     const request = await start(canvasElement, { hope: true });
     controlled.resolve(request.rollId, { featDice: [], successDice: [] });
     const body = within(canvasElement.ownerDocument.body);
-    await expect(
-      await body.findByText(/Würfelanzahl stimmt nicht/),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(body.getByText(/Würfelanzahl stimmt nicht/)).toBeVisible(),
+    );
     await expect(obr.notification.show).not.toHaveBeenCalledWith(
       expect.anything(),
       "SUCCESS",

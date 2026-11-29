@@ -1,6 +1,6 @@
+import { useDraftState } from "../drafts/context";
 import { CreationCardGrid } from "./CreationCardGrid";
 import { CreationStepLayout } from "./CreationStepLayout";
-import { useState } from "react";
 import { CreationChoiceCard } from "./CreationChoiceCard";
 import { SelectionIllustration } from "./SelectionIllustration";
 import { Typography } from "@mui/material";
@@ -19,7 +19,10 @@ interface CultureStepProps {
 
 export default function CultureStep({ onNext, onBack }: CultureStepProps) {
   const { selectedCulture, addCulture, cultureChoices } = useCreate();
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useDraftState<string | null>(
+    "cultureActive",
+    null,
+  );
 
   return (
     <CreationStepLayout

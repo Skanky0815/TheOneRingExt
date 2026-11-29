@@ -1,3 +1,4 @@
+import { CreationDraftProvider } from "../character-creation/drafts/CreationDraftProvider";
 import {
   confirmDiscardChanges,
   useUnsavedChanges,
@@ -71,14 +72,16 @@ function download(json: string) {
 export function EditorApp({
   store = repository,
   initialRoute,
+  drafts = false,
 }: {
   store?: EditorRepository;
   initialRoute?: string;
+  drafts?: boolean;
 }) {
   return (
     <StandaloneContext.Provider value={true}>
       <OwlbearContext.Provider value={scope}>
-        <EditorBody store={store} initialRoute={initialRoute} />
+        <EditorBody store={store} initialRoute={initialRoute} drafts={drafts} />
       </OwlbearContext.Provider>
     </StandaloneContext.Provider>
   );
@@ -87,9 +90,11 @@ export function EditorApp({
 function EditorBody({
   store,
   initialRoute,
+  drafts,
 }: {
   store: EditorRepository;
   initialRoute?: string;
+  drafts: boolean;
 }) {
   const [route, setRoute] = useState(
     () => initialRoute ?? window.location.hash.slice(1),
@@ -203,16 +208,18 @@ function EditorBody({
           {legal ? (
             <LegalPages page={route} />
           ) : route === "create" ? (
-            <CreateContextProvider
-              persist={store.create}
-              onSaved={(saved) => {
-                void refresh();
-                setMessage("Held lokal gespeichert.");
-                navigate(`hero/${encodeURIComponent(saved.id)}`, true);
-              }}
-            >
-              <CharacterCreation onClose={() => navigate("", true)} />
-            </CreateContextProvider>
+            <DraftBoundary enabled={drafts}>
+              <CreateContextProvider
+                persist={store.create}
+                onSaved={(saved) => {
+                  void refresh();
+                  setMessage("Held lokal gespeichert.");
+                  navigate(`hero/${encodeURIComponent(saved.id)}`, true);
+                }}
+              >
+                <CharacterCreation onClose={() => navigate("", true)} />
+              </CreateContextProvider>
+            </DraftBoundary>
           ) : heroes.isPending ? (
             <CharacterLoading
               variant={route.startsWith("hero/") ? "sheet" : "editor"}
@@ -526,5 +533,19 @@ function HeroEditor({
         <Sheet />
       </CharacterSheetContext.Provider>
     </Stack>
+  );
+}
+
+function DraftBoundary({
+  enabled,
+  children,
+}: {
+  enabled: boolean;
+  children: import("react").ReactNode;
+}) {
+  return enabled ? (
+    <CreationDraftProvider>{children}</CreationDraftProvider>
+  ) : (
+    children
   );
 }

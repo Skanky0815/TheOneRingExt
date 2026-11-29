@@ -463,7 +463,8 @@ nutzerseitige Porträts bleiben separate Aufgaben. Storybook enthält unter
 ## Porträts und Helden-Tokens (#12)
 
 Im Erstellungsschritt „Persönlichkeit“ steht der Upload direkt beim Namen. In der
-Heldenübersicht lassen sich Bilder hochladen, ersetzen oder entfernen. Unterstützt
+Heldenübersicht lassen sich Bilder über die Card Actions hochladen, ersetzen
+oder entfernen; der vorhandene Avatar dient als einzige Bildvorschau. Unterstützt
 werden PNG, JPEG und WebP bis 5 MB, höchstens 8192 Pixel je Seite und 20 Megapixel.
 Dateityp und Inhalt werden geprüft und im Browser dekodiert. Mittiger quadratischer
 Zuschnitt und kreisförmige Alphamaske ergeben ein transparentes PNG mit 256 × 256
@@ -478,7 +479,7 @@ Porträts zusätzlich dekodiert und erneut rund gerastert; ein beschädigtes Bil
 verhindert den gesamten Import. Im Charakterblatt liegt das Bild in der Mitte
 hinter dem vorhandenen Ring, in der Heldenübersicht erscheint es als Avatar.
 
-„Held auswählen und platzieren“ übernimmt die lokale Auswahl auch dann, wenn
+Ein Klick auf den Namen oder Avatar in der Heldenkarte übernimmt die lokale Auswahl auch dann, wenn
 keine Szene geöffnet ist oder die Token-Aktion scheitert. Die Oberfläche zeigt
 in diesem Fall eine Warnung und erlaubt dieselbe Auswahl erneut. Ohne Porträt
 wird ein mitgelieferter runder Ersatz-Token verwendet. Neue Tokens erscheinen in

@@ -53,7 +53,7 @@ export const SwitchActiveCharacter: StoryObj<typeof App> = {
     await userEvent.click(canvas.getByRole("tab", { name: "Charaktere" }));
     await userEvent.click(
       await canvas.findByRole("button", {
-        name: "Held Balin auswählen und platzieren",
+        name: "Held Balin auswählen",
       }),
     );
     await canvas.findByText(

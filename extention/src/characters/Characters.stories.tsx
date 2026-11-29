@@ -33,6 +33,18 @@ export const Populated: Story = {
         await within(canvasElement).findAllByRole("heading", { name: "Alaric" })
       )[0],
     ).toBeVisible();
+    const canvas = within(canvasElement);
+    const actions = canvas.getByRole("group", {
+      name: "Porträtaktionen für Alaric",
+    });
+    expect(
+      within(actions).getByRole("button", { name: "Porträt hochladen" }),
+    ).toBeVisible();
+    expect(
+      canvas.queryByRole("button", {
+        name: "Held Alaric auswählen und platzieren",
+      }),
+    ).not.toBeInTheDocument();
   },
 };
 export const Empty: Story = {
@@ -184,11 +196,11 @@ export const PortraitAndToken: Story = {
     await waitFor(() =>
       expect(
         canvas.getAllByRole("img", { name: "Porträt von Alaric" }),
-      ).toHaveLength(2),
+      ).toHaveLength(1),
     );
     await userEvent.click(
       canvas.getByRole("button", {
-        name: "Held Alaric auswählen und platzieren",
+        name: "Held Alaric auswählen",
       }),
     );
     // Cancelling the required asset picker keeps the hero selected without a token.
@@ -221,7 +233,7 @@ export const PortraitAndToken: Story = {
     try {
       await userEvent.click(
         canvas.getByRole("button", {
-          name: "Held Alaric auswählen und platzieren",
+          name: "Held Alaric auswählen",
         }),
       );
       await canvas.findByText(
@@ -232,7 +244,7 @@ export const PortraitAndToken: Story = {
       const calls = obr.assets.uploadImages.mock.calls.length;
       await userEvent.click(
         canvas.getByRole("button", {
-          name: "Held Alaric auswählen und platzieren",
+          name: "Held Alaric auswählen",
         }),
       );
       await waitFor(() =>
@@ -256,7 +268,7 @@ export const TokenWithoutPortrait: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(
       await canvas.findByRole("button", {
-        name: "Held Alaric auswählen und platzieren",
+        name: "Held Alaric auswählen",
       }),
     );
     await canvas.findByText(
@@ -264,7 +276,7 @@ export const TokenWithoutPortrait: Story = {
     );
     await userEvent.click(
       canvas.getByRole("button", {
-        name: "Held Alaric auswählen und platzieren",
+        name: "Held Alaric über Porträt auswählen",
       }),
     );
     await waitFor(() =>
@@ -281,7 +293,7 @@ export const NoReadyScene: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(
       await canvas.findByRole("button", {
-        name: "Held Alaric auswählen und platzieren",
+        name: "Held Alaric auswählen",
       }),
     );
     await canvas.findByText(/Held ist ausgewählt.*Szene/);

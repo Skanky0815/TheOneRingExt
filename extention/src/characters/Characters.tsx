@@ -2,6 +2,8 @@ import { PortraitEditor } from "../portraits/PortraitEditor";
 import {
   Alert,
   Button,
+  ButtonBase,
+  CardActions,
   Avatar,
   Card,
   CardContent,
@@ -235,14 +237,36 @@ export default function Characters() {
           >
             <CardHeader
               avatar={
-                <Avatar
-                  src={character.portrait?.dataUrl}
-                  alt={`Porträt von ${character.name}`}
+                <ButtonBase
+                  aria-label={`Held ${character.name} über Porträt auswählen`}
+                  disabled={changeActiveCharacterMutation.isPending}
+                  onClick={() => handleChangeActiveCharacter(character)}
+                  sx={{ borderRadius: "50%" }}
                 >
-                  {character.name.at(0)}
-                </Avatar>
+                  <Avatar
+                    src={character.portrait?.dataUrl}
+                    alt={`Porträt von ${character.name}`}
+                  >
+                    {character.name.at(0)}
+                  </Avatar>
+                </ButtonBase>
               }
-              title={<Typography variant="h3">{character.name}</Typography>}
+              title={
+                <Typography variant="h3">
+                  <ButtonBase
+                    aria-label={`Held ${character.name} auswählen`}
+                    disabled={changeActiveCharacterMutation.isPending}
+                    onClick={() => handleChangeActiveCharacter(character)}
+                    sx={{
+                      font: "inherit",
+                      color: "inherit",
+                      textAlign: "left",
+                    }}
+                  >
+                    {character.name}
+                  </ButtonBase>
+                </Typography>
+              }
               subheader={`${character.sheet?.culture} - ${character.sheet?.calling}`}
               action={
                 <Tooltip title="Den Charaker für immer löschen">
@@ -257,46 +281,44 @@ export default function Characters() {
               }
             />
             <CardContent>
-              <Stack spacing={2}>
-                <PortraitEditor
-                  portrait={character.portrait}
-                  name={character.name}
-                  disabled={changeActiveCharacterMutation.isPending}
-                  onChange={async (portrait) => {
-                    await savePortrait(character.id, portrait);
-                    await refresh();
-                  }}
+              <Stack
+                direction="row"
+                spacing={5}
+                sx={{ justifyContent: "center" }}
+              >
+                <ValueInput
+                  value={character.sheet.strength}
+                  label="Kraft"
+                  disabled
                 />
-                <Button
-                  variant="outlined"
-                  disabled={changeActiveCharacterMutation.isPending}
-                  onClick={() => handleChangeActiveCharacter(character)}
-                >
-                  Held {character.name} auswählen und platzieren
-                </Button>
-                <Stack
-                  direction="row"
-                  spacing={5}
-                  sx={{ justifyContent: "center" }}
-                >
-                  <ValueInput
-                    value={character.sheet.strength}
-                    label="Kraft"
-                    disabled
-                  />
-                  <ValueInput
-                    value={character.sheet.heart}
-                    label="Mut"
-                    disabled
-                  />
-                  <ValueInput
-                    value={character.sheet.wits}
-                    label="Verstand"
-                    disabled
-                  />
-                </Stack>
+                <ValueInput
+                  value={character.sheet.heart}
+                  label="Mut"
+                  disabled
+                />
+                <ValueInput
+                  value={character.sheet.wits}
+                  label="Verstand"
+                  disabled
+                />
               </Stack>
             </CardContent>
+            <CardActions
+              role="group"
+              aria-label={`Porträtaktionen für ${character.name}`}
+              sx={{ px: 2, pt: 0, pb: 2 }}
+            >
+              <PortraitEditor
+                compact
+                portrait={character.portrait}
+                name={character.name}
+                disabled={changeActiveCharacterMutation.isPending}
+                onChange={async (portrait) => {
+                  await savePortrait(character.id, portrait);
+                  await refresh();
+                }}
+              />
+            </CardActions>
           </Card>
         ))}
       </Stack>

@@ -8,11 +8,13 @@ export function PortraitEditor({
   onChange,
   disabled = false,
   onBusyChange,
+  compact = false,
 }: {
   portrait?: Portrait | null;
   name: string;
   onChange: (portrait: Portrait | null) => void | Promise<void>;
   disabled?: boolean;
+  compact?: boolean;
   onBusyChange?: (busy: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false),
@@ -56,13 +58,15 @@ export function PortraitEditor({
         spacing={1}
         sx={{ alignItems: "center", flexWrap: "wrap" }}
       >
-        <Avatar
-          src={portrait?.dataUrl}
-          alt={`Porträt von ${name || "deinem Helden"}`}
-          sx={{ width: 64, height: 64 }}
-        >
-          {name.at(0)}
-        </Avatar>
+        {!compact && (
+          <Avatar
+            src={portrait?.dataUrl}
+            alt={`Porträt von ${name || "deinem Helden"}`}
+            sx={{ width: 64, height: 64 }}
+          >
+            {name.at(0)}
+          </Avatar>
+        )}
         <Button component="label" size="small" disabled={disabled || busy}>
           {portrait ? "Porträt ersetzen" : "Porträt hochladen"}
           <input
@@ -88,9 +92,12 @@ export function PortraitEditor({
           </Button>
         )}
       </Stack>
-      <Typography variant="body2">
-        PNG, JPEG oder WebP bis 5 MB. Mittiger, runder Ausschnitt für den Token.
-      </Typography>
+      {!compact && (
+        <Typography variant="body2">
+          PNG, JPEG oder WebP bis 5 MB. Mittiger, runder Ausschnitt für den
+          Token.
+        </Typography>
+      )}
       {busy && (
         <Typography role="status">Porträt wird gespeichert …</Typography>
       )}

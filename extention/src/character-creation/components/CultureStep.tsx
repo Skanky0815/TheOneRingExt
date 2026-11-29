@@ -44,7 +44,7 @@ export default function CultureStep({ onNext, onBack }: CultureStepProps) {
         </Typography>
       )}
       <>
-        <CreationCardGrid>
+        <CreationCardGrid maxColumns={2}>
           {Cultures.map((culture) =>
             cultureProblems(culture).length ? (
               <CultureCard

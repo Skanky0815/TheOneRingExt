@@ -31,7 +31,7 @@ export const CallingStep = ({ onNext, onBack }: CallingProps) => {
       }
     >
       <>
-        <CreationCardGrid>
+        <CreationCardGrid maxColumns={2}>
           {Callings.map((calling) => (
             <CreationChoiceCard
               key={calling.name}

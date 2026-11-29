@@ -178,7 +178,7 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
                   onClick={() => setCombatCapabilityFilter([])}
                 />
               </Stack>
-              <CreationCardGrid>
+              <CreationCardGrid maxColumns={2}>
                 {weapons
                   .filter((weapon) =>
                     combatCapabilityFilter.includes(weapon.combatCapability),
@@ -247,7 +247,7 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
           </DetailSection>
           <DetailSection title="Rüstung">
             <Stack spacing={2}>
-              <CreationCardGrid>
+              <CreationCardGrid maxColumns={2}>
                 {ALL_ARMORS.map((armor, index) => (
                   <Card
                     key={`${index}-armor-card`}
@@ -340,7 +340,7 @@ export const EquipmentStep = ({ onNext, onBack }: EquipmentStepProps) => {
           </DetailSection>
           <DetailSection title="Schilde">
             <Stack spacing={2}>
-              <CreationCardGrid>
+              <CreationCardGrid maxColumns={2}>
                 {ALL_SHIELDS.map((shield, index) => (
                   <Card
                     key={`${index}-shild-card`}

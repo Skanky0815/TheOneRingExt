@@ -589,7 +589,7 @@ Auch die nachträgliche Porträtauswahl verwendet die Avatar-Karten der
 Charaktererstellung: runder Avatar, Porträtname, Kultur, Berufung und Geschlecht
 als Untertitel sowie die gemeinsame Markierung für die aktuelle Auswahl.
 Im Erfahrungsschritt stehen die drei Fertigkeitsblöcke auf schmalen Ansichten
-untereinander; erst ab 780 Pixel verfügbarer Inhaltsbreite erscheinen sie
+untereinander; ab 720 Pixel verfügbarer Inhaltsbreite erscheinen sie
 nebeneinander. Die Kampffähigkeiten nutzen auf schmalen Ansichten die volle Breite.
 
 Assets und vollständige Imagegen-Prompts liegen unter
@@ -741,7 +741,9 @@ sind Controls deaktiviert, damit keine wirkungslosen Einstellungen angeboten
 werden. Diese Fälle werden direkt über die jeweilige Story ausprobiert.
 
 Die Auswahlkarten der Erstellung nutzen ein gemeinsames Raster: eine Spalte
-unter 600 Pixel verfügbarer Breite, zwei ab 600 und drei ab 780 Pixel.
+unter 600 Pixel verfügbarer Breite und zwei ab 600 Pixel. Kultur, Berufung,
+Ausrüstung und Gönner bleiben auf Desktop auf zwei Spalten begrenzt.
+Porträtkarten können ab 780 Pixel verfügbarer Breite drei Spalten verwenden.
 Die Breite des Inhaltsbereichs entscheidet, auch in schmalen Einbettungen.
 
 Alle Erstellungsschritte verwenden einen eigenen scrollbaren Inhaltsbereich.

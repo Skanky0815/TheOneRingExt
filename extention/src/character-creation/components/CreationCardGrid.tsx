@@ -4,9 +4,11 @@ import type { ReactNode } from "react";
 export function CreationCardGrid({
   children,
   label,
+  maxColumns = 3,
 }: {
   children: ReactNode;
   label?: string;
+  maxColumns?: 2 | 3;
 }) {
   return (
     <Box
@@ -24,7 +26,7 @@ export function CreationCardGrid({
             gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
           },
           "@container (min-width: 780px)": {
-            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+            gridTemplateColumns: `repeat(${maxColumns}, minmax(0, 1fr))`,
           },
           "& > .MuiCard-root": {
             width: "100%",

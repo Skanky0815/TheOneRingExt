@@ -181,7 +181,7 @@ export const PreviousExperienceStep = ({
               display: "grid",
               gridTemplateColumns: "minmax(0, 1fr)",
               gap: 2,
-              "@container (min-width: 780px)": {
+              "@container (min-width: 720px)": {
                 gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
               },
             }}
@@ -224,7 +224,7 @@ export const PreviousExperienceStep = ({
             sx={{
               width: "100%",
               marginTop: 2,
-              "@container (min-width: 780px)": {
+              "@container (min-width: 720px)": {
                 width: "calc((100% - 32px) / 3)",
               },
             }}

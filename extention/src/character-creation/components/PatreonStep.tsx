@@ -48,7 +48,7 @@ export const PatreonStep = ({ onNext, onBack }: PatreonStepProps) => {
         Übernimm den gemeinsam gewählten Gönner und Gemeinschaftsgrundwert
         deiner Gruppe. Die Auswahl wird lokal in diesem Helden gespeichert.
       </Typography>
-      <CreationCardGrid label="Gönner der Gruppe">
+      <CreationCardGrid maxColumns={2} label="Gönner der Gruppe">
         {PATRONS.map((option) => (
           <PatronCard
             key={option.id}

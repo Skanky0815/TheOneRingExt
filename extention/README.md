@@ -47,8 +47,8 @@ früher falsch vergebene Boni lassen sich daraus nicht rekonstruieren.
 
 Die Korrektur ist idempotent und wird beim nächsten Schreiben mitgespeichert.
 Da sie die bestehende Struktur unverändert lässt, bleiben IndexedDB-Schema v1
-erhalten. Das aktuelle Sicherungsformat ist wegen der Porträts inzwischen v3;
-Sicherungen v1 und v2 werden weiterhin angenommen.
+erhalten. Das aktuelle Sicherungsformat ist wegen des Inventars inzwischen v4;
+Sicherungen v1, v2 und v3 werden weiterhin angenommen.
 
 ## Charaktererstellung: Stand von #7
 
@@ -102,16 +102,19 @@ erhalten einen Hinweis. Die Ansicht ist rein informativ und speichert nichts.
 Die Erweiterungsvorschauen sind ebenfalls nachschlagbar, ohne ihre noch offenen
 Erstellungsregeln freizuschalten.
 
-Zusätzlich zeigt die Auswahl fünf **vorläufige, nicht auswählbare Vorschauen**
+Zusätzlich zeigt die Auswahl sieben **vorläufige, nicht auswählbare Vorschauen**
 aus `assets/PreparedPatrons.ts`: Celeborn und Galadriel als gemeinsamen Eintrag
 aus *Realms of the Three Rings* sowie Fróra (Tochter Dwalins), Mjolin von Harmelt,
 Daza Redhanded und Nál, die Schmiedin, aus *Moria – Through the Doors of Durin*.
+Auf Nutzerangabe ergänzt sind Saruman aus *Ruinen des Verlorenen Reiches* und
+Elrond aus *Bruchtal / Rivendell*. Náls Beschreibung und Bild zeigen sie nach
+Nutzerkorrektur als hochbetagt und gebrechlich.
 Bezeichnungen, Vollständigkeit, Gemeinschaftsboni und Sonderwirkungen sind noch
 am jeweiligen Buch abzugleichen. Der Nutzer hat diesen Abgleich ausdrücklich auf
 später verschoben. Es wird auch kein vorläufiger Nullbonus vergeben. Die
 Vorschauen gehören nicht zur Auswahl-/Speicherliste `PATRONS`; vorhandene
 Gönnerzuordnungen und Sicherungen ändern sich dadurch nicht.
-Die fünf Vorschauen besitzen eigene Imagegen-Illustrationen im Stil der
+Die sieben Vorschauen besitzen eigene Imagegen-Illustrationen im Stil der
 vorhandenen Gönnerkarten. Optimierte WebP-Dateien, Alternativtexte, verzögertes
 Laden und eine Ersatzdarstellung bei Bildfehlern sind eingebunden. Prompts und
 Originalpfade stehen in `src/assets/img/patrons/PROVENANCE.md`; die Motive sind
@@ -158,8 +161,8 @@ In der Heldenübersicht lassen sich JSON-Sicherungen exportieren und importieren
 Importe werden vollständig strukturell geprüft und mit neuen IDs ohne Raumzuordnung
 als Kopien gespeichert. Die Prüfung ersetzt keine Prüfung der Spielregeln.
 Bestehende Helden bleiben erhalten. Sicherungen haben die Kennung
-`the-one-ring.characters` und Formatversion `3`; unbekannte Versionen werden
-abgelehnt. Versionen `1` und `2` werden weiterhin eingelesen. In Version `1`
+`the-one-ring.characters` und Formatversion `4`; unbekannte Versionen werden
+abgelehnt. Versionen `1`, `2` und `3` werden weiterhin eingelesen. In Version `1`
 werden ohne aktuelle Werte Ausdauer und Hoffnung auf das Maximum gesetzt, die übrigen Werte auf 0 bzw.
 nicht verwundet und einen leeren Verletzungstext. Es gibt keine automatische Übernahme bisheriger Serverdaten.
 
@@ -188,8 +191,10 @@ Maximum; Erschöpfung, Schatten und Schattenmale sind nichtnegative ganze Zahlen
 Verwundung und Verletzung werden manuell gepflegt. Automatische Rast, Heilung und
 Folgen von Würfelwürfen sind nicht Teil dieser Bearbeitung.
 
-Die Ausrüstungsbelastung zählt jede Waffe einmal, auch wenn der Bogen mehrere
-Griffvarianten führt. Erschöpfung erhöht die Gesamtbelastung. Bei aktueller
+Die Ausrüstungsbelastung zählt jedes mitgeführte Waffenexemplar einmal;
+Griffvarianten desselben Gegenstands werden nicht doppelt gezählt. Bei alten Bögen
+ohne Inventar bleiben gleichnamige Einträge bis zur Übernahme wie bisher
+zusammengefasst; mehrdeutige Duplikate werden bei der Übernahme gekennzeichnet. Erschöpfung erhöht die Gesamtbelastung. Bei aktueller
 Ausdauer kleiner oder gleich der Gesamtbelastung wird „Erschöpft“ angezeigt;
 oberhalb der Schwelle verschwindet der Zustand wieder. Grundlage:
 [Free League, Ausdauer](https://www.freeleagueunbound.com/the-one-ring/rules-index/endurance/).
@@ -449,16 +454,19 @@ Die Auswahlkarten verwenden 41 neue Aquarell-/Tuscheillustrationen im Stil der
 Gönnerbilder: 23 Ausrüstungsteile, zwölf Kulturen und sechs Berufungen. Optimierte
 WebP-Dateien liegen unter `src/assets/img/illustrations/`; Herkunft, Inventar und
 Prompts stehen dort in `PROVENANCE.md` bzw. `../illustration-manifest.json`.
-`REVIEW.html` zeigt die vollständige neue Serie. Die 24 ersetzten PNG-Dateien
+Die sortierte Storybook-Galerie ersetzt die frühere HTML-Bildvorschau. Die 24 ersetzten PNG-Dateien
 sind entfernt; die Anwendung und Storybook verwenden die neuen WebP-Dateien.
 
 Ausrüstungsbilder werden vollständig eingepasst, Personenmotive füllen die
 Bildfläche. Alle haben Alternativtexte, verzögertes Laden und eine sichtbare
-Ersatzdarstellung bei fehlendem/defektem Bild. Berufungsbilder sind reine
+Ersatzdarstellung mit Saurons Auge bei fehlendem/defektem Bild. Berufungsbilder sind reine
 Darstellungsdaten; Charaktere und JSON-Sicherungen behalten ihr Format. Die
 Bardinger werden durch das neue Bild nicht freigeschaltet. Logo, Icons und
 nutzerseitige Porträts bleiben separate Aufgaben. Storybook enthält unter
-`Charaktererstellung/Illustrationen` die gesamte Serie und Fehlerfälle.
+`Charaktererstellung/Illustrationen` die gesamte Serie mit 54 Bildern in den
+Kategorien Kulturen, Berufungen, Ausrüstung und Gönner sowie Fehlerfälle. Jede
+Kategorie ist alphabetisch sortiert und als eigene Seite verfügbar; die früheren
+„Vorbereitete …“-Seiten wurden in die bestehenden Karten-Vorschauen integriert.
 
 ## Porträts und Helden-Tokens (#12)
 
@@ -473,7 +481,7 @@ Quelldatei werden nicht übernommen. Der Bildausschnitt ist derzeit nicht versch
 
 `Character.portrait` ist ein optionales eingebettetes PNG. Alte Helden ohne Feld
 bleiben unverändert nutzbar; die bestehende IndexedDB-Objektstruktur benötigt keine
-neue Datenbankversion. JSON-Format v3 nimmt das Porträt mit, liest weiterhin v1/v2
+neue Datenbankversion. JSON-Format v4 nimmt Porträt und optionales Inventar mit, liest weiterhin v1/v2/v3
 und importiert neue IDs ohne Raumzuordnung. Vor dem atomaren Import werden alle
 Porträts zusätzlich dekodiert und erneut rund gerastert; ein beschädigtes Bild
 verhindert den gesamten Import. Im Charakterblatt liegt das Bild in der Mitte
@@ -522,3 +530,44 @@ runde Pixel/Transparenz, IndexedDB, JSON und alte Sicherungen. Storybook prüft
 Upload/Ersetzen/Entfernen, Bilddialog-Abbruch, Cache-Wiederverwendung, Importfehler,
 Heldenwechsel und das Porträt hinter dem Ring. Der echte Raumtest einschließlich
 Bilddialogen und einem zweiten Spieler ist vor Abschluss von #12 noch erforderlich.
+
+
+## Ausrüstung im Charakterbogen (#17)
+
+„Waffen verwalten“ bzw. „Ausrüstung verwalten“ öffnet die gemeinsame Verwaltung.
+Gegenstände aus dem Katalog werden als eigene Instanzen mit stabiler ID aufgenommen.
+Jedes Exemplar behält seine Werte und zugeordneten Belohnungen; neue Exemplare
+übernehmen keine Boni eines vorhandenen Gegenstands. Sämtliche mitgeführten Waffen
+sind im Bogen erreichbar. Waffenwechsel und Griffwahl bestimmen die aktive Waffe.
+Rüstung, Helm und Schild können angelegt, abgelegt, zurückgelassen und wieder
+aufgenommen werden. Zurücklassen löscht keinen Gegenstand; Aufnehmen legt ihn nicht
+automatisch wieder an. Zweihandführung und geführter Schild schließen einander aus,
+auch beim Faustschild. Aktionskosten im Kampf werden noch nicht automatisch verbraucht
+(Begegnungsverwaltung bleibt #20).
+
+Bestätigte Regelbasis: Der Eine Ring, 2. Edition ohne Hausregeln. Der Nutzer hat für
+#17 bestätigt: Beim Ablegen werden die vollständigen Belastungswerte von Helm und
+Rüstung abgezogen, auch wenn die Gegenstände weiter mitgeführt werden. Mitgeführte
+Waffen und abgelegte, mitgeführte Schilde zählen weiter; zurückgelassene Gegenstände
+zählen nicht. Schutz stammt aus angelegter Rüstung/Helm, Schildparade nur aus dem
+angelegten Schild. Eine konkrete GRW-Seitenstelle wurde noch nicht geliefert.
+Ausdauer, Hoffnung, Verletzungen und alle anderen aktuellen Ressourcen bleiben bei
+Ausrüstungsänderungen erhalten; Erschöpft folgt der aktualisierten Belastung.
+
+Das optionale `sheet.inventory` besitzt Datenversion 1. JSON-Export verwendet Format
+v4 und liest v1–v3 weiterhin ein. Die IndexedDB-Struktur bleibt Version 1, da weder
+Tabellen noch Indizes geändert werden. Alte Datensätze bleiben unverändert lesbar.
+Erst die erste Ausrüstungsaktion übernimmt den aktuellen Bogen innerhalb derselben
+Schreibtransaktion ins Inventar. IDs für alte Gegenstände sind deterministisch.
+Eindeutige Griffvarianten mit übereinstimmenden individuellen Werten werden als ein
+Gegenstand erhalten. Mehrdeutige gleichnamige Einträge bleiben getrennt und werden
+mit einem Prüfhinweis angezeigt; unklare Belohnungstexte werden nicht willkürlich
+zugeordnet und bleiben im Bogen erhalten. Eine aktive Waffe wird für Altbestand
+nicht geraten. `weapons`, `armor`, `helm` und `shield` bleiben abgeleitete Felder für
+den Bogen; `parry` bleibt der Grundwert ohne Schildbonus.
+
+Ausrüstungsbefehle werden atomar auf den neuesten gespeicherten Stand angewandt.
+Parallele Änderungen an Hoffnung und anderen aktuellen Werten überschreiben damit
+keine Gegenstände und umgekehrt. Der Erfolg wird erst nach Transaktionsabschluss
+angezeigt. JSON-Import validiert IDs, Werte, Verweise, Handbelegung, Version und
+Ablageort vor dem Schreiben vollständig.

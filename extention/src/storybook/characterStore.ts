@@ -1,3 +1,4 @@
+import { applyEquipmentCommand } from "../character-sheet/equipment/inventory";
 import { applyCurrentStatsPatch } from "../character-sheet/helper/currentStats";
 import { character } from "./fixtures";
 import type { Character } from "../character-sheet/context/CharacterSheetContext";
@@ -50,6 +51,11 @@ const store: CharacterStore = {
     return store.update(playerId, id, { sheet: { ...normalized.sheet,
       currentStats: applyCurrentStatsPatch(normalized.sheet.currentStats, patch, options),
     } });
+  },
+  async changeEquipment(playerId, id, command) {
+    const previous = characters.find(c => c.id === id);
+    if (!previous) throw new Error("Charakter nicht gefunden.");
+    return store.update(playerId, id, { sheet: applyEquipmentCommand(previous.sheet, command) });
   },
   async changeHope(playerId, id, delta) {
     const previous = characters.find(c => c.id === id);

@@ -29,3 +29,10 @@ export async function changeHope(id: string, delta: -1 | 1) {
   const updated = await store.changeHope(playerId, id, delta);
   notifyCharacterChange(playerId); return updated;
 }
+
+export async function changeEquipment(id: string, command: import("../equipment/inventory").EquipmentCommand) {
+  const { playerId } = getPlayerScope();
+  const updated = await store.changeEquipment(playerId, id, command);
+  notifyCharacterChange(playerId);
+  return updated;
+}

@@ -1,3 +1,4 @@
+import EquipmentManager from "../equipment/EquipmentManager";
 import { Box, Stack, Typography } from "@mui/material";
 import useCharacterSheet from "../hook/useCharacterSheet.ts";
 import { type Armor, type Helm, type Shield } from "../../assets/WarGear.ts";
@@ -77,6 +78,7 @@ export default function EquipmentBox() {
           equipment={character.sheet.shield}
         />
       )) || <EmptyEquipmentRow name="Schild" typeName="Parade" />}
+      <EquipmentManager key={character?.id} />
     </Stack>
   );
 }

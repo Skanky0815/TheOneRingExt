@@ -8,7 +8,7 @@ export default {
     docs: {
       description: {
         component:
-          "Waffenübersicht mit Schaden, Verletzung und Belastung. Die Waffenschaltflächen rufen den Angriff-Callback auf. Das Hinzufügen über die Plus-Schaltflächen und die eigentliche Angriffsabwicklung sind derzeit noch nicht umgesetzt.",
+          "Waffenübersicht mit Schaden, Verletzung und Belastung. Die Waffenschaltflächen rufen den Angriff-Callback auf. Alle mitgeführten Waffen bleiben sichtbar. „Waffen verwalten“ öffnet das Inventar; die eigentliche Angriffsabwicklung ist noch nicht umgesetzt. Diese Anzeige-Story nutzt einen festen Bogen; die interaktiven Tests stehen unter „Ausrüstung verwalten“.",
       },
     },
   },

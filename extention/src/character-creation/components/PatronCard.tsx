@@ -7,8 +7,8 @@ import {
   Divider,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
 import type { Patron } from "../../assets/Patrons";
+import { SelectionIllustration } from "./SelectionIllustration";
 
 export default function PatronCard({
   patron,
@@ -19,8 +19,6 @@ export default function PatronCard({
   selected: boolean;
   onSelect: (id: string) => void;
 }) {
-  const [failedImage, setFailedImage] = useState<string | null>(null);
-  const hasImage = patron.image && failedImage !== patron.image;
   return (
     <Card
       sx={{
@@ -50,35 +48,11 @@ export default function PatronCard({
             overflow: "hidden",
           }}
         >
-          {hasImage ? (
-            <Box
-              component="img"
-              src={patron.image!}
-              alt={patron.imageAlt}
-              loading="lazy"
-              onError={() => setFailedImage(patron.image)}
-              sx={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                display: "block",
-              }}
-            />
-          ) : (
-            <Box
-              role="img"
-              aria-label={`Kein Bild für ${patron.name}`}
-              sx={{
-                height: "100%",
-                display: "grid",
-                placeItems: "center",
-                p: 2,
-                textAlign: "center",
-              }}
-            >
-              <Typography variant="body2">Bild nicht verfügbar</Typography>
-            </Box>
-          )}
+          <SelectionIllustration
+            src={patron.image ?? undefined}
+            alt={patron.imageAlt}
+            fit="cover"
+          />
           {selected && (
             <Chip
               label="Ausgewählt"

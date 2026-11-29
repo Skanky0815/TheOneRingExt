@@ -18,7 +18,7 @@ import {
   type Weapon as WeaponGear,
 } from "../../assets/WarGear.ts";
 import { type Override, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchCharacterForRoom, updateCharacter, updateCurrentStats, changeHope } from "../action/character.ts";
+import { fetchCharacterForRoom, updateCharacter, updateCurrentStats, changeHope, changeEquipment } from "../action/character.ts";
 import { CombatCapabilities } from "../../assets/CombatCapabilities.ts";
 import type {
   HeartSkills,
@@ -27,6 +27,7 @@ import type {
 } from "../../assets/Skills.ts";
 
 export type Sheet = {
+  inventory?: import("../equipment/inventory").Inventory;
   currentStats: CurrentStats;
   treasure: number;
   adventure: number;
@@ -104,6 +105,7 @@ interface CharacterSheetContextValue {
   isLoading: boolean;
   error?: Error | null;
   retry?: () => void;
+  saveEquipment?: (command: import("../equipment/inventory").EquipmentCommand) => Promise<void>;
   saveCurrentStats: (patch: Partial<CurrentStats>, options?: CurrentStatsOptions) => Promise<void>;
   setMetadataValue: (key: string, value: number) => Promise<void>;
   attributeCheck: (options: RollOptions, targetNumber: number) => Promise<void>;
@@ -146,6 +148,13 @@ export function CharacterSheetProvider({ children, rollDice = nativeDiceProvider
     if (!character) throw new Error("Kein aktiver Charakter verfügbar.");
     await updateCurrentStats(character.id, patch, options);
     await queryClient.invalidateQueries({ queryKey: ["character", playerId, roomId] });
+  }, [character, queryClient, playerId, roomId]);
+
+  const saveEquipment = useCallback(async (command: import("../equipment/inventory").EquipmentCommand) => {
+    if (!character) throw new Error("Kein aktiver Charakter verfügbar.");
+    await changeEquipment(character.id, command);
+    await queryClient.invalidateQueries({ queryKey: ["character", playerId, roomId] });
+    await queryClient.invalidateQueries({ queryKey: ["characters", playerId] });
   }, [character, queryClient, playerId, roomId]);
 
   const pendingRolls = useRef(new Set<AbortController>());
@@ -229,10 +238,11 @@ export function CharacterSheetProvider({ children, rollDice = nativeDiceProvider
       isLoading,
       setMetadataValue,
       saveCurrentStats,
+      saveEquipment,
       attributeCheck,
       attackCheck,
     }),
-    [character, isLoading, error, refetch, setMetadataValue, saveCurrentStats, attributeCheck, attackCheck],
+    [character, isLoading, error, refetch, setMetadataValue, saveCurrentStats, saveEquipment, attributeCheck, attackCheck],
   );
 
   return (

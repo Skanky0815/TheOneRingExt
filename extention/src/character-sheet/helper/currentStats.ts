@@ -1,3 +1,4 @@
+import { inventoryLoad } from "../equipment/inventory";
 import type { Sheet } from "../context/CharacterSheetContext";
 
 export type CurrentStats = {
@@ -27,8 +28,9 @@ export function initialCurrentStats(
 
 /** Mehrere Einträge derselben Waffe sind Griffvarianten, keine weiteren Waffen. */
 export function equipmentLoad(
-  sheet: Pick<Sheet, "weapons" | "armor" | "helm" | "shield">,
+  sheet: Pick<Sheet, "weapons" | "armor" | "helm" | "shield" | "inventory">,
 ): number {
+  if (sheet.inventory) return inventoryLoad(sheet.inventory);
   const weapons = new Map(
     sheet.weapons.map((weapon) => [weapon.name, weapon.load]),
   );

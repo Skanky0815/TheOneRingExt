@@ -1,7 +1,7 @@
+import { CulturePreview, cultureOptions } from "../../storybook/CardPreviews";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Cultures, type Culture } from "../../assets/Cultuers";
-import { CultureCard } from "./CultureCard";
 import { culture } from "../../storybook/fixtures";
 import { selectCulture } from "../../storybook/interactions";
 const meta = {
@@ -16,7 +16,9 @@ const meta = {
   },
   argTypes: {
     culture: {
-      description: "Hinterlegte Kultur mit ihren Auswahlmöglichkeiten.",
+      description: "Kultur auswählen und die zugehörige Karte anzeigen.",
+      control: "select",
+      options: cultureOptions,
     },
     selected: { description: "Markiert die bereits übernommene Kultur." },
     onSelect: {
@@ -25,10 +27,23 @@ const meta = {
     },
   },
 
-  component: CultureCard,
-  args: { culture, selected: false, onSelect: fn() },
-} satisfies Meta<typeof CultureCard>;
+  component: CulturePreview,
+  args: { culture: culture.name, selected: false, onSelect: fn() },
+} satisfies Meta<typeof CulturePreview>;
 export default meta;
+export const Vorschau: StoryObj<typeof meta> = {};
+export const Erweiterungsvorschau: StoryObj<typeof meta> = {
+  args: { culture: "Zwerge aus Nogrod und Belegost" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(
+      canvas.getByRole("heading", { name: "Zwerge aus Nogrod und Belegost" }),
+    ).toBeVisible();
+    expect(canvas.getByText("Noch nicht verfügbar")).toBeVisible();
+    expect(canvas.queryByRole("combobox")).not.toBeInTheDocument();
+  },
+};
+
 export const Selection: StoryObj<typeof meta> = {
   parameters: {
     docs: {

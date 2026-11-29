@@ -1,12 +1,12 @@
+import { PatronPreview, patronOptions } from "../../storybook/CardPreviews";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Box } from "@mui/material";
 import { expect, fn, userEvent, within } from "storybook/test";
-import PatronCard from "./PatronCard";
 import { PATRONS } from "../../assets/Patrons";
 
 const meta = {
   title: "Charaktererstellung/PatronCard",
-  component: PatronCard,
+  component: PatronPreview,
+  argTypes: { patron: { control: "select", options: patronOptions } },
   parameters: {
     docs: {
       description: {
@@ -15,28 +15,39 @@ const meta = {
       },
     },
   },
-  args: { patron: PATRONS[0], selected: false, onSelect: fn() },
-  render: (args) => (
-    <Box sx={{ width: 320, maxWidth: "100%" }}>
-      <PatronCard {...args} />
-    </Box>
-  ),
-} satisfies Meta<typeof PatronCard>;
+  args: { patron: PATRONS[0].name, selected: false, onSelect: fn() },
+} satisfies Meta<typeof PatronPreview>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const Vorschau: Story = {};
+export const Beschreibungsvorschau: Story = {
+  args: { patron: "Nál, die Schmiedin" },
+  play: async ({ canvasElement }) => {
+    expect(
+      within(canvasElement).getByRole("heading", {
+        name: "Nál, die Schmiedin",
+      }),
+    ).toBeVisible();
+  },
+};
+
 export const KeyboardSelection: Story = {
   play: async ({ canvasElement, args }) => {
+    const patron =
+      typeof args.patron === "string"
+        ? PATRONS.find((item) => item.name === args.patron)!
+        : args.patron;
     const card = within(canvasElement).getByRole("button", {
-      name: args.patron.name,
+      name: patron.name,
     });
     await expect(card).toHaveAttribute("aria-pressed", "false");
     await expect(
-      within(canvasElement).getByRole("img", { name: args.patron.imageAlt }),
+      within(canvasElement).getByRole("img", { name: patron.imageAlt }),
     ).toBeVisible();
     card.focus();
     await userEvent.keyboard("[Space]");
-    await expect(args.onSelect).toHaveBeenCalledWith(args.patron.id);
+    await expect(args.onSelect).toHaveBeenCalledWith(patron.id);
   },
 };
 export const Selected: Story = {
@@ -53,7 +64,7 @@ export const MissingImage: Story = {
   args: { patron: { ...PATRONS[0], image: null } },
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByRole("img", { name: /Kein Bild/ }),
+      within(canvasElement).getByRole("img", { name: /Bild nicht verfügbar/ }),
     ).toBeVisible();
   },
 };
@@ -70,9 +81,9 @@ export const NarrowWithLongText: Story = {
     patron: { ...PATRONS[5], description: PATRONS[5].description.repeat(3) },
   },
   render: (args) => (
-    <Box sx={{ width: 240, maxWidth: "100%" }}>
-      <PatronCard {...args} />
-    </Box>
+    <div style={{ width: 240, maxWidth: "100%" }}>
+      <PatronPreview {...args} />
+    </div>
   ),
   play: async ({ canvasElement }) => {
     const card = within(canvasElement).getByRole("button", {

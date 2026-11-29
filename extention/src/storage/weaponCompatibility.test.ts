@@ -93,7 +93,7 @@ describe("Kompatibilität alter Waffenbezeichnungen", () => {
     expect(result.sheet.weapons[2].description).toBe("Eigener Hinweis");
   });
 
-  it.each([1, 2])(
+  it.each([1, 2, 3])(
     "übernimmt alte v%s-Sicherungen und exportiert die korrigierten Daten",
     (version) => {
       const json = JSON.stringify({
@@ -108,7 +108,7 @@ describe("Kompatibilität alter Waffenbezeichnungen", () => {
         description: "Fernkampfwaffe, 2-händig",
       });
       const exported = JSON.parse(serializeCharacters([imported]));
-      expect(exported.version).toBe(3);
+      expect(exported.version).toBe(4);
       expect(exported.characters[0].sheet.weapons[0].name).toBe("Großbogen");
       expect(exported.characters[0].roomId).toBeNull();
       expect(parseCharacters(JSON.stringify(exported))).toEqual([

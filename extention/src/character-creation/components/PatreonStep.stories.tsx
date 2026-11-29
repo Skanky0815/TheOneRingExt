@@ -31,7 +31,9 @@ export const Default: StoryObj<typeof meta> = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Gönner" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "weiter" })).toBeDisabled();
-    await expect(canvas.getAllByText("Noch nicht verfügbar")).toHaveLength(5);
+    await expect(canvas.getAllByText("Noch nicht verfügbar")).toHaveLength(
+      PREPARED_PATRONS.length,
+    );
     for (const patron of PREPARED_PATRONS) {
       const heading = canvas.getByRole("heading", { name: patron.name });
       const card = within(heading.closest(".MuiCard-root") as HTMLElement);

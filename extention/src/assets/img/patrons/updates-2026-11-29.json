@@ -1,0 +1,29 @@
+[
+  {
+    "id": "nal",
+    "name": "Nál, die Schmiedin",
+    "subject": "Nal the dwarf smith as an extremely old and visibly frail female dwarf: deeply lined face, sunken cheeks, sparse wispy white hair in thin braids, small slightly stooped body, thin wrinkled hands resting on a walking stick. She is seated in a wooden armchair wrapped in a warm wool shawl beside an old quiet dwarven workshop. An anvil and well-worn smithing tools in the background recall her craft, but she is resting, not hammering or standing at work. Convey great age, physical fragility, dignity and a keen thoughtful gaze, no caricature, no horror.",
+    "prompt": "Use case: illustration-story. Asset type: patron preview card for a Tolkien tabletop companion. Subject: Nal the dwarf smith as an extremely old and visibly frail female dwarf: deeply lined face, sunken cheeks, sparse wispy white hair in thin braids, small slightly stooped body, thin wrinkled hands resting on a walking stick. She is seated in a wooden armchair wrapped in a warm wool shawl beside an old quiet dwarven workshop. An anvil and well-worn smithing tools in the background recall her craft, but she is resting, not hammering or standing at work. Convey great age, physical fragility, dignity and a keen thoughtful gaze, no caricature, no horror.. Original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied reference only in medium and palette: textured ivory paper, subdued earthy pigments, softly shaded forms, delicate legible detail, gentle natural light. Landscape 3:2, medium portrait with generous margins and a meaningful glimpse of the requested setting. Do not reproduce the reference character. No text, border, labels, logos or watermark; no film still, no resemblance to actors, no copied official art.",
+    "source": "exec-09914e00-aac6-400e-abce-7699fe681780.png",
+    "asset": "patrons/nal.webp",
+    "updated": "2026-11-29"
+  },
+  {
+    "id": "saruman",
+    "name": "Saruman der Weiße",
+    "subject": "Saruman the White, an original interpretation of an elderly learned wizard with long straight white hair, long white beard, strong eyebrows, a broad high forehead and an inscrutable dignified expression. Wearing simple flowing ivory-white robes, standing inside a tall dark stone tower study with manuscripts and a high narrow window looking over green country. One hand rests on a plain carved staff. Scholarly authority and mystery, not a battle scene, no actor likeness.",
+    "prompt": "Use case: illustration-story. Asset type: patron preview card for a Tolkien tabletop companion. Subject: Saruman the White, an original interpretation of an elderly learned wizard with long straight white hair, long white beard, strong eyebrows, a broad high forehead and an inscrutable dignified expression. Wearing simple flowing ivory-white robes, standing inside a tall dark stone tower study with manuscripts and a high narrow window looking over green country. One hand rests on a plain carved staff. Scholarly authority and mystery, not a battle scene, no actor likeness.. Original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied reference only in medium and palette: textured ivory paper, subdued earthy pigments, softly shaded forms, delicate legible detail, gentle natural light. Landscape 3:2, medium portrait with generous margins and a meaningful glimpse of the requested setting. Do not reproduce the reference character. No text, border, labels, logos or watermark; no film still, no resemblance to actors, no copied official art.",
+    "source": "exec-81f5b8e3-a4de-4b6d-87ec-0e5b78321f07.png",
+    "asset": "patrons/saruman.webp",
+    "updated": "2026-11-29"
+  },
+  {
+    "id": "elrond",
+    "name": "Elrond Halbelb",
+    "subject": "Elrond Half-elven, an original interpretation of an ageless wise elf lord with long dark hair, grey eyes and a restrained silver circlet, dressed in muted blue-grey and silver robes. Seated on a graceful stone terrace in Rivendell, a closed book beside his hand, the valley's waterfalls, autumn trees and elegant refuge buildings behind him. Calm, welcoming and thoughtful, both his face and the refuge setting clearly visible, no actor likeness.",
+    "prompt": "Use case: illustration-story. Asset type: patron preview card for a Tolkien tabletop companion. Subject: Elrond Half-elven, an original interpretation of an ageless wise elf lord with long dark hair, grey eyes and a restrained silver circlet, dressed in muted blue-grey and silver robes. Seated on a graceful stone terrace in Rivendell, a closed book beside his hand, the valley's waterfalls, autumn trees and elegant refuge buildings behind him. Calm, welcoming and thoughtful, both his face and the refuge setting clearly visible, no actor likeness.. Original hand-painted watercolor and fine ink fantasy storybook illustration matching the supplied reference only in medium and palette: textured ivory paper, subdued earthy pigments, softly shaded forms, delicate legible detail, gentle natural light. Landscape 3:2, medium portrait with generous margins and a meaningful glimpse of the requested setting. Do not reproduce the reference character. No text, border, labels, logos or watermark; no film still, no resemblance to actors, no copied official art.",
+    "source": "exec-a6582586-0e74-49f2-b958-d15204e2cdf6.png",
+    "asset": "patrons/elrond.webp",
+    "updated": "2026-11-29"
+  }
+]

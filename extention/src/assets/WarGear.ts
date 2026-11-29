@@ -39,19 +39,19 @@ export type Weapon = {
   combatCapability: CombatCapabilities;
   description: string | null;
   sharp: boolean;
-} & Equipment;
+} & Equipment & { type: "Weapon" };
 
 export type Armor = {
   protection: string;
-} & Equipment;
+} & Equipment & { type: "Armor" };
 
 export type Helm = {
   protection: string;
-} & Equipment;
+} & Equipment & { type: "Helm" };
 
 export type Shield = {
   parry: number;
-} & Equipment;
+} & Equipment & { type: "Shield" };
 
 export const ALL_WEAPONS: Weapon[] = [
   {

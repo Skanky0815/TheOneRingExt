@@ -40,6 +40,11 @@ describe("Beschreibungen im Charakterbogen", () => {
     ).toBeTruthy();
     expect(findSheetDetail("patron", "frora")?.image).toBeTruthy();
     expect(() => startingFellowship(4, "frora")).toThrow();
+    for (const name of ["Saruman", "Elrond"]) {
+      expect(findSheetDetail("patron", name)?.image).toBeTruthy();
+      expect(findSheetDetail("patron", name)?.description).toBeTruthy();
+      expect(() => startingFellowship(4, name.toLowerCase())).toThrow();
+    }
     expect(JSON.stringify({ Cultures, PATRONS })).toBe(before);
   });
 });

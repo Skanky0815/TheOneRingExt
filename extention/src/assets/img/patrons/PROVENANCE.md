@@ -95,8 +95,32 @@ Original: `/Users/ricoschulz/.codex/generated_images/01a22118-d3ef-7a31-b6d4-503
 
 Use case: illustration-story. Asset type: patron selection card for a Tolkien tabletop roleplaying companion. Original hand-painted watercolor and fine ink fantasy storybook illustration on textured ivory paper, subdued earthy pigments, softly shaded, detailed but legible at small sizes. Landscape 3:2, waist-up portrait, centered with generous clear margins around head and hands, gentle natural light. No text, borders, labels, logos or watermark. Original interpretation, no resemblance to film actors, no copied official art. Subject: Daza Redhanded, a sturdy veteran dwarf adventurer with weathered face and dark braided hair, practical worn travelling cloak and red leather work gloves, standing near a rugged mountain path and ancient dwarf stonework, alert determined expression, no blood or gore, no text.
 
-#### nal.webp
+#### nal.webp – erste Fassung (ersetzt am 29.11.2026)
 
 Original: `/Users/ricoschulz/.codex/generated_images/01a22118-d3ef-7a31-b6d4-503901e470fc/exec-7065ec4f-ad4f-48fe-98a9-e7a8012a3233.png`
 
 Use case: illustration-story. Asset type: patron selection card for a Tolkien tabletop roleplaying companion. Original hand-painted watercolor and fine ink fantasy storybook illustration on textured ivory paper, subdued earthy pigments, softly shaded, detailed but legible at small sizes. Landscape 3:2, waist-up portrait, centered with generous clear margins around head and hands, gentle natural light. No text, borders, labels, logos or watermark. Original interpretation, no resemblance to film actors, no copied official art. Subject: Nal the smith, a sturdy adult female dwarf craftswoman, dark braided hair tied away from the face, calm capable expression, heavy leather smithing apron over muted blue-grey sleeves, holding a small smithing hammer at rest beside an anvil, softly glowing forge and old carved stone workshop behind her.
+
+## Korrektur und neue Gönnervorschauen am 29.11.2026
+
+Náls hohes Alter und Gebrechlichkeit wurden vom Nutzer ausdrücklich korrigiert.
+Die alte kräftige Schmiedin ist durch eine hochbetagte, gebrechliche Zwergin im
+Sessel mit Stock und Decke ersetzt. Bild, Alttext und eigene Beschreibung wurden
+angepasst; die ID `nal` bleibt erhalten.
+
+Saruman (Ruinen des Verlorenen Reiches) und Elrond (Bruchtal/Rivendell) wurden auf
+Nutzerangabe als Vorschauen ergänzt. Buchzuordnung und genaue Regelwirkungen
+bleiben am jeweiligen Buch zu prüfen. Keine 5e-Regeln oder fremde Editionen
+übernehmen; keine Gemeinschaftsboni vergeben und keine Auswahl freischalten.
+Die neuen deutschen Flufftexte sind eigene Kurzbeschreibungen.
+
+Alle drei Illustrationen wurden mit integriertem Imagegen erzeugt, mit
+`gandalf.webp` als Stilreferenz, anschließend ohne Inhaltsbearbeitung als WebP
+768 × 512, Qualität 82 optimiert. Finale Prompts, Motive und Original-Dateinamen
+stehen in `updates-2026-11-29.json`. Original-PNGs verbleiben im Codex-
+Imagegen-Ausgabeverzeichnis. Keine Filmstills oder kopierten Verlagsbilder.
+
+Recherchegrenze: Die [offizielle Verlagsseite zu Ruins of the Lost Realm](https://freeleaguepublishing.com/shop/the-one-ring/ruins-of-the-lost-realm/)
+belegt das Buch, aber nicht den hier noch ungeprüften Gönner-Regelvertrag. Für
+Elrond ist die Nutzerangabe Bruchtal/Rivendell Grundlage; die frei gefundene
+5e-Verlagsseite wird ausdrücklich nicht als 2e-Regelquelle verwendet.

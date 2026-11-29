@@ -19,7 +19,8 @@ Charakterbogen mit eigenen 3D-Würfeln für Würfelproben.
 - **Heldenverwaltung:** Charaktere anzeigen, einem Raum zuordnen und löschen;
   der aktive Held ist gegen Löschen geschützt.
 - **Charakterbogen:** Attribute, Fertigkeiten, Kampffähigkeiten und Ausrüstung;
-  aktuelle Ressourcen, Schattenmale, Verwundung und Verletzungen lokal speichern.
+  einzelne Ausrüstungsgegenstände verwalten, Waffen wechseln sowie Helm und Schild
+  ablegen. Aktuelle Ressourcen, Schattenmale, Verwundung und Verletzungen lokal speichern.
   Erschöpft und Verzweifelt werden automatisch angezeigt.
 - **Eigene 3D-Würfel:** Würfeldialog und Auswertung von Fertigkeitsproben mit Gandalf,
   Auge, Erfolgszeichen sowie Erschöpft und Verzweifelt.
@@ -123,7 +124,7 @@ gezielt konvertiert werden. Historische Serverhinweise: [server/README.md](serve
 
 ## GitHub Pages, Versionen und Releases
 
-Die Versionsquelle ist `extention/package.json`, zunächst **0.1.0**.
+Die Versionsquelle ist `extention/package.json`.
 Paket-Lock und Owlbear-Manifest müssen dieselbe Version enthalten.
 `npm version` aktualisiert die Paketdateien und synchronisiert über das
 `version`-Skript das Manifest:

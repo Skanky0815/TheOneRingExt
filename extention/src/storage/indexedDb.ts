@@ -1,3 +1,4 @@
+import { applyEquipmentCommand, type EquipmentCommand } from "../character-sheet/equipment/inventory";
 import {
   applyCurrentStatsPatch,
   type CurrentStatsOptions,
@@ -20,6 +21,7 @@ export interface CharacterStore {
     patch: Partial<CurrentStats>,
     options?: CurrentStatsOptions,
   ): Promise<Character>;
+  changeEquipment(playerId: string, id: string, command: EquipmentCommand): Promise<Character>;
   changeHope(playerId: string, id: string, delta: -1 | 1): Promise<Character>;
   remove(playerId: string, id: string, roomId: string): Promise<void>;
   select(playerId: string, id: string, roomId: string): Promise<void>;
@@ -192,6 +194,9 @@ export function createIndexedDbStore(
           ),
         },
       }));
+    },
+    async changeEquipment(playerId, id, command) {
+      return change(playerId, id, (previous) => ({ ...previous, sheet: applyEquipmentCommand(previous.sheet, command) }));
     },
     async changeHope(playerId, id, delta) {
       if (delta !== -1 && delta !== 1) throw new Error("Ungültige Hoffnungskosten.");

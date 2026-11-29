@@ -1,3 +1,5 @@
+import sarumanImage from "./img/patrons/saruman.webp";
+import elrondImage from "./img/patrons/elrond.webp";
 import celebornGaladrielImage from "./img/patrons/celeborn-galadriel.webp";
 import froraImage from "./img/patrons/frora.webp";
 import mjolinImage from "./img/patrons/mjolin.webp";
@@ -60,10 +62,31 @@ export const PREPARED_PATRONS: readonly PreparedPatron[] = [
   {
     id: "nal",
     image: nalImage,
-    imageAlt: "Nál mit Schmiedeschürze und Hammer an einem Amboss vor der Esse",
+    imageAlt:
+      "Hochbetagte, gebrechliche Nál mit weißen Haaren, Decke und Stock im Sessel ihrer Werkstatt",
     name: "Nál, die Schmiedin",
     sourceBook: "Moria – Through the Doors of Durin",
     description:
-      "Die Schmiedin Nál eröffnet einen weiteren Zugang zu den zwergischen Interessen an Moria. Ihre Rolle als Auftraggeberin kann eine Gemeinschaft in die Tiefen von Khazad-dûm führen und die Erkundung mit den Hoffnungen eines einzelnen Zwergs verbinden.",
+      "Nál ist eine hochbetagte und gebrechliche Zwergenschmiedin. Ihr wacher Blick und ihre lange Erfahrung stehen im Kontrast zu ihrer körperlichen Schwäche. Als Auftraggeberin kann sie die Gemeinschaft mit den zwergischen Hoffnungen auf Moria verbinden.",
+  },
+  {
+    id: "saruman",
+    image: sarumanImage,
+    imageAlt:
+      "Saruman in weißen Gewändern mit Stab und alten Schriften in seiner Turmstube",
+    name: "Saruman der Weiße",
+    sourceBook: "Ruinen des Verlorenen Reiches",
+    description:
+      "Der Weiße Zauberer sucht nach altem Wissen und verschollenen Geheimnissen. Eine Gemeinschaft kann für ihn Spuren in den Ruinen Eriadors verfolgen. Seine höflichen Aufträge lassen dabei nicht immer erkennen, welchen größeren Plänen sie dienen.",
+  },
+  {
+    id: "elrond",
+    image: elrondImage,
+    imageAlt:
+      "Elrond mit dunklem Haar und silbernem Reif auf einer Terrasse über dem Tal von Bruchtal",
+    name: "Elrond Halbelb",
+    sourceBook: "Bruchtal / Rivendell",
+    description:
+      "In Bruchtal bewahrt Elrond die Erinnerung an vergangene Zeitalter. Reisende finden in seinem Haus Gastfreundschaft, Rat und eine Zuflucht vor den Gefahren der Welt. Eine Gemeinschaft kann von dort aufbrechen, um altes Wissen zu suchen und bedrohte Freunde zu unterstützen.",
   },
 ];

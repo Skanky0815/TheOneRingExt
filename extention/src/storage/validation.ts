@@ -1,3 +1,9 @@
+import {
+  projectInventory,
+  weaponHands,
+  type Inventory,
+  type InventoryItem,
+} from "../character-sheet/equipment/inventory";
 import { validatePortrait } from "../portraits/portrait";
 import { initialCurrentStats } from "../character-sheet/helper/currentStats";
 import { migrateWeaponData } from "./weaponCompatibility";
@@ -76,6 +82,112 @@ function gear(value: unknown, path: string, type: "Armor" | "Helm" | "Shield") {
   return type === "Shield"
     ? { ...base, parry: number(item.parry, `${path}.parry`) }
     : { ...base, protection: text(item.protection, `${path}.protection`) };
+}
+
+function weapon(
+  entry: unknown,
+  path: string,
+): import("../character-sheet/context/CharacterSheetContext").Weapon {
+  const item = object(entry, path);
+  if (
+    !Object.values(CombatCapabilities).includes(
+      item.combatCapability as CombatCapabilities,
+    )
+  )
+    return invalid(`${path}.combatCapability`);
+  return {
+    name: text(item.name, `${path}.name`),
+    type: "Weapon",
+    image: text(item.image ?? "", `${path}.image`),
+    load: number(item.load, `${path}.load`),
+    damage: number(item.damage, `${path}.damage`),
+    injury: item.injury === null ? null : number(item.injury, `${path}.injury`),
+    combatCapability: item.combatCapability as CombatCapabilities,
+    description:
+      item.description == null
+        ? null
+        : text(item.description, `${path}.description`),
+    sharp: bool(item.sharp ?? false, `${path}.sharp`),
+  };
+}
+
+function inventory(value: unknown): Inventory {
+  const data = object(value, "inventory");
+  if (data.version !== 1) return invalid("inventory.version");
+  const items = array(
+    data.items,
+    "inventory.items",
+    (entry, path): InventoryItem => {
+      const item = object(entry, path);
+      const raw = object(item.gear, `${path}.gear`);
+      if (!["Weapon", "Armor", "Helm", "Shield"].includes(String(raw.type)))
+        return invalid(`${path}.gear.type`);
+      const parsed =
+        raw.type === "Weapon"
+          ? weapon(raw, `${path}.gear`)
+          : gear(raw, `${path}.gear`, raw.type as "Armor" | "Helm" | "Shield")!;
+      const id = text(item.id, `${path}.id`);
+      if (!id.trim()) return invalid(`${path}.id`);
+      if (item.location !== "carried" && item.location !== "ground")
+        return invalid(`${path}.location`);
+      if (item.hands !== 1 && item.hands !== 2) return invalid(`${path}.hands`);
+      const result: InventoryItem = {
+        id,
+        gear: parsed as InventoryItem["gear"],
+        location: item.location,
+        hands: item.hands,
+        alternativeInjury:
+          item.alternativeInjury === null
+            ? null
+            : number(item.alternativeInjury, `${path}.alternativeInjury`),
+        rewards: array(item.rewards, `${path}.rewards`, text),
+      };
+      if (
+        result.gear.type !== "Weapon" &&
+        (result.alternativeInjury !== null || result.hands !== 1)
+      )
+        return invalid(path);
+      if (result.alternativeInjury !== null && weaponHands(result).length !== 2)
+        return invalid(`${path}.alternativeInjury`);
+      if (!weaponHands(result).includes(result.hands))
+        return invalid(`${path}.hands`);
+      return result;
+    },
+  );
+  if (new Set(items.map((item) => item.id)).size !== items.length)
+    return invalid("inventory.ids");
+  const result: Inventory = {
+    version: 1,
+    items,
+    activeWeaponId: null,
+    armorId: null,
+    helmId: null,
+    shieldId: null,
+    migrationNotes: array(
+      data.migrationNotes,
+      "inventory.migrationNotes",
+      text,
+    ),
+  };
+  for (const [key, type] of [
+    ["activeWeaponId", "Weapon"],
+    ["armorId", "Armor"],
+    ["helmId", "Helm"],
+    ["shieldId", "Shield"],
+  ] as const) {
+    const id = data[key] === null ? null : text(data[key], `inventory.${key}`);
+    const found = items.find((item) => item.id === id);
+    if (
+      id !== null &&
+      (!found || found.gear.type !== type || found.location !== "carried")
+    )
+      return invalid(`inventory.${key}`);
+    result[key] = id;
+  }
+  const active = items.find((item) => item.id === result.activeWeaponId);
+  if (active?.hands === 2 && result.shieldId)
+    return invalid("inventory.Schild und Zweihandwaffe");
+  return result;
 }
 
 /** Strukturprüfung, keine Prüfung von Spielregeln oder Erstellungsbudgets. */
@@ -160,30 +272,7 @@ export function validateCharacter(value: unknown): Character {
         };
       },
     ),
-    weapons: array(s.weapons, "weapons", (entry, path) => {
-      const item = object(entry, path);
-      if (
-        !Object.values(CombatCapabilities).includes(
-          item.combatCapability as CombatCapabilities,
-        )
-      )
-        return invalid(`${path}.combatCapability`);
-      return {
-        name: text(item.name, `${path}.name`),
-        type: "Weapon",
-        image: text(item.image ?? "", `${path}.image`),
-        load: number(item.load, `${path}.load`),
-        damage: number(item.damage, `${path}.damage`),
-        injury:
-          item.injury === null ? null : number(item.injury, `${path}.injury`),
-        combatCapability: item.combatCapability as CombatCapabilities,
-        description:
-          item.description == null
-            ? null
-            : text(item.description, `${path}.description`),
-        sharp: bool(item.sharp ?? false, `${path}.sharp`),
-      };
-    }),
+    weapons: array(s.weapons, "weapons", weapon),
     armor: gear(s.armor, "armor", "Armor") as Armor | null,
     helm: gear(s.helm, "helm", "Helm") as Helm | null,
     shield: gear(s.shield, "shield", "Shield") as Shield | null,
@@ -205,6 +294,15 @@ export function validateCharacter(value: unknown): Character {
   };
   const roomId =
     character.roomId === null ? null : text(character.roomId, "roomId");
-  const portrait=validatePortrait(character.portrait);
-  return { id, name, roomId, ...(portrait ? {portrait}:{}), sheet: migrateWeaponData(sheet) };
+  const portrait = validatePortrait(character.portrait);
+  return {
+    id,
+    name,
+    roomId,
+    ...(portrait ? { portrait } : {}),
+    sheet:
+      s.inventory === undefined
+        ? migrateWeaponData(sheet)
+        : projectInventory(sheet, inventory(s.inventory)),
+  };
 }

@@ -1,22 +1,21 @@
 import { Box, Button, Stack, Tooltip, Typography } from "@mui/material";
 import useCharacterSheet from "../hook/useCharacterSheet.ts";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import type { Weapon } from "../context/CharacterSheetContext.tsx";
-import { Add as AddIcon } from "@mui/icons-material";
+import EquipmentManager from "../equipment/EquipmentManager";
 
 interface WeaponRowProps {
   weapon: Weapon;
+  status?: string;
   onClick: (weapon: Weapon) => Promise<void>;
 }
 
-function WeaponRow({ weapon, onClick }: WeaponRowProps) {
+function WeaponRow({ weapon, onClick, status }: WeaponRowProps) {
   const [loading, setLoading] = useState(false);
 
   function handleAttack() {
     setLoading(true);
-    onClick(weapon).then(() => {
-      setLoading(false);
-    });
+    onClick(weapon).then(() => setLoading(false));
   }
 
   return (
@@ -45,6 +44,7 @@ function WeaponRow({ weapon, onClick }: WeaponRowProps) {
             {weapon.name}
           </Button>
         )}
+        {status && <Typography variant="caption">{status}</Typography>}
       </Box>
       <Box sx={{ borderBottom: "solid 1px #2e2424", width: 0.13 }}>
         <Typography align="right">{weapon.damage}</Typography>
@@ -55,30 +55,6 @@ function WeaponRow({ weapon, onClick }: WeaponRowProps) {
       <Box sx={{ borderBottom: "solid 1px #2e2424", width: 0.13 }}>
         <Typography align="right">{weapon.load || "-"}</Typography>
       </Box>
-    </Stack>
-  );
-}
-
-function EmptyWeaponRow() {
-  function handleAddWeapon() {
-    console.debug("TODO: Show weapon selection dialog");
-  }
-
-  return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: "bottom" }}>
-      <Box
-        sx={{
-          borderBottom: "solid 1px #2e2424",
-          width: 0.61,
-        }}
-      >
-        <Button fullWidth size="small" onClick={handleAddWeapon}>
-          <AddIcon />
-        </Button>
-      </Box>
-      <Box sx={{ borderBottom: "solid 1px #2e2424", width: 0.13 }} />
-      <Box sx={{ borderBottom: "solid 1px #2e2424", width: 0.13 }} />
-      <Box sx={{ borderBottom: "solid 1px #2e2424", width: 0.13 }} />
     </Stack>
   );
 }
@@ -112,16 +88,28 @@ export default function WarGearBox() {
           </Typography>
         </Tooltip>
       </Stack>
-      {[0, 1, 2, 3].map((i) => (
-        <Fragment key={i}>
-          {(character?.sheet.weapons[i] && (
-            <WeaponRow
-              weapon={character.sheet.weapons[i]}
-              onClick={attackCheck}
-            />
-          )) || <EmptyWeaponRow />}
-        </Fragment>
-      ))}
+      {character?.sheet.weapons.map((weapon, index) => {
+        const item = character.sheet.inventory?.items.filter(
+          (item) => item.location === "carried" && item.gear.type === "Weapon",
+        )[index];
+        return (
+          <WeaponRow
+            key={item?.id ?? index}
+            weapon={weapon}
+            onClick={attackCheck}
+            status={
+              item
+                ? character.sheet.inventory?.activeWeaponId === item.id
+                  ? item.hands === 1
+                    ? "Einhändig geführt"
+                    : "Zweihändig geführt"
+                  : "Mitgeführt"
+                : undefined
+            }
+          />
+        );
+      })}
+      <EquipmentManager key={character?.id} label="Waffen verwalten" />
     </Stack>
   );
 }

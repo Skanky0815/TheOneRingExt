@@ -24,7 +24,7 @@ describe("Runde Porträts und persistente Sicherungen", () => {
       const [saved] = await createIndexedDbStore(dbName).list("a");
       expect(saved.portrait).toEqual(portrait);
       const backup = serializeCharacters([saved]);
-      expect(JSON.parse(backup).version).toBe(3);
+      expect(JSON.parse(backup).version).toBe(4);
       const imported = parseCharacters(backup);
       await store.importCopies("a", imported);
       const rows = await store.list("a");
@@ -68,7 +68,7 @@ describe("Runde Porträts und persistente Sicherungen", () => {
       validatePortrait({ dataUrl: "data:image/svg+xml;base64,AAAA" }),
     ).toThrow();
   });
-  it.each([1, 2])(
+  it.each([1, 2, 3])(
     "übernimmt v%i ohne Porträt und erhält die Bogenwerte",
     (version) => {
       const backup = JSON.parse(serializeCharacters([character]));

@@ -1,9 +1,12 @@
 import { PREPARED_CALLINGS } from "../../assets/PreparedCallings";
 import { PREPARED_CULTURES } from "../../assets/PreparedCultures";
+import { PATRONS } from "../../assets/Patrons";
+import { PREPARED_PATRONS } from "../../assets/PreparedPatrons";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
 import { Box, Typography } from "@mui/material";
 import { SelectionIllustration } from "./SelectionIllustration";
+import eyeImage from "../../assets/img/dice/eye.svg";
 import image0 from "../../assets/img/illustrations/Buckler.webp";
 import image1 from "../../assets/img/illustrations/Shield.webp";
 import image2 from "../../assets/img/illustrations/GreatShield.webp";
@@ -31,15 +34,26 @@ import image23 from "../../assets/img/illustrations/rangers-of-the-north.webp";
 import image24 from "../../assets/img/illustrations/bardings.webp";
 import image25 from "../../assets/img/illustrations/captain.webp";
 import image26 from "../../assets/img/illustrations/messenger.webp";
-const illustrations = [
-  ...PREPARED_CALLINGS.map((calling) => ({
-    name: calling.name,
-    src: calling.image,
-  })),
+type Illustration = { name: string; src?: string };
+const byName = (a: Illustration, b: Illustration) =>
+  a.name.localeCompare(b.name, "de");
+const cultures: Illustration[] = [
+  { name: "Bardinger", src: image24 },
   ...PREPARED_CULTURES.map((culture) => ({
     name: culture.name,
     src: culture.image,
   })),
+  { name: "Waldläufer des Nordens", src: image23 },
+].sort(byName);
+const callings: Illustration[] = [
+  { name: "Befehlshaber", src: image25 },
+  { name: "Bote", src: image26 },
+  ...PREPARED_CALLINGS.map((calling) => ({
+    name: calling.name,
+    src: calling.image,
+  })),
+].sort(byName);
+const equipment: Illustration[] = [
   { name: "Faustschild", src: image0 },
   { name: "Schild", src: image1 },
   { name: "Großschild", src: image2 },
@@ -63,11 +77,52 @@ const illustrations = [
   { name: "Speer", src: image20 },
   { name: "Langspeer", src: image21 },
   { name: "Helm", src: image22 },
-  { name: "Waldläufer des Nordens", src: image23 },
-  { name: "Bardinger", src: image24 },
-  { name: "Befehlshaber", src: image25 },
-  { name: "Bote", src: image26 },
+].sort(byName);
+const patrons: Illustration[] = [...PATRONS, ...PREPARED_PATRONS]
+  .map((patron) => ({ name: patron.name, src: patron.image ?? undefined }))
+  .sort(byName);
+const groups = [
+  { title: "Kulturen", items: cultures },
+  { title: "Berufungen", items: callings },
+  { title: "Ausrüstung", items: equipment },
+  { title: "Gönner", items: patrons },
 ];
+function IllustrationGallery({
+  title,
+  items,
+}: {
+  title: string;
+  items: Illustration[];
+}) {
+  return (
+    <Box component="section" aria-label={title}>
+      <Typography component="h2" variant="h5" sx={{ mb: 2 }}>
+        {title}
+      </Typography>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns:
+            "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+          gap: 3,
+        }}
+      >
+        {items.map((item) => (
+          <Box component="figure" key={item.name} sx={{ m: 0 }}>
+            <SelectionIllustration
+              src={item.src}
+              alt={item.name}
+              loading="eager"
+            />
+            <Typography component="figcaption" sx={{ mt: 1 }}>
+              {item.name}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
+}
 const meta = {
   title: "Charaktererstellung/Illustrationen",
   component: SelectionIllustration,
@@ -76,28 +131,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const CompleteSeries: Story = {
+  name: "Übersicht",
   render: () => (
-    <Box
-      sx={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
-        gap: 2,
-      }}
-    >
-      {illustrations.map((item) => (
-        <Box key={item.name}>
-          <img
-            src={item.src}
-            alt={item.name}
-            style={{
-              display: "block",
-              width: "100%",
-              aspectRatio: "3 / 2",
-              objectFit: "contain",
-            }}
-          />
-          <Typography>{item.name}</Typography>
-        </Box>
+    <Box sx={{ display: "grid", gap: 5 }}>
+      <Typography component="h1" variant="h4">
+        Illustrationen
+      </Typography>
+      {groups.map((group) => (
+        <IllustrationGallery
+          key={group.title}
+          title={group.title}
+          items={group.items}
+        />
       ))}
     </Box>
   ),
@@ -105,7 +150,7 @@ export const CompleteSeries: Story = {
     const images = within(canvasElement).getAllByRole(
       "img",
     ) as HTMLImageElement[];
-    await expect(images).toHaveLength(41);
+    await expect(images).toHaveLength(54);
     await waitFor(() => {
       for (const image of images) {
         expect(image.complete).toBe(true);
@@ -115,7 +160,24 @@ export const CompleteSeries: Story = {
     });
   },
 };
+export const Cultures: Story = {
+  name: "Kulturen",
+  render: () => <IllustrationGallery title="Kulturen" items={cultures} />,
+};
+export const Callings: Story = {
+  name: "Berufungen",
+  render: () => <IllustrationGallery title="Berufungen" items={callings} />,
+};
+export const Equipment: Story = {
+  name: "Ausrüstung",
+  render: () => <IllustrationGallery title="Ausrüstung" items={equipment} />,
+};
+export const Patrons: Story = {
+  name: "Gönner",
+  render: () => <IllustrationGallery title="Gönner" items={patrons} />,
+};
 export const MissingImage: Story = {
+  name: "Bild fehlt – Saurons Auge",
   args: { src: "", alt: "Waffenlos" },
   play: async ({ canvasElement }) => {
     await expect(
@@ -123,9 +185,16 @@ export const MissingImage: Story = {
         name: "Waffenlos: Bild nicht verfügbar",
       }),
     ).toBeVisible();
+    const eye = within(canvasElement).getByAltText("") as HTMLImageElement;
+    await expect(eye).toHaveAttribute("src", eyeImage);
+    await waitFor(() => {
+      expect(eye.complete).toBe(true);
+      expect(eye.naturalWidth).toBeGreaterThan(0);
+    });
   },
 };
 export const BrokenImage: Story = {
+  name: "Ladefehler – Saurons Auge",
   args: { src: "data:image/png;base64,invalid", alt: "Schwert" },
   play: async ({ canvasElement }) => {
     await expect(
@@ -133,9 +202,16 @@ export const BrokenImage: Story = {
         name: "Schwert: Bild nicht verfügbar",
       }),
     ).toBeVisible();
+    const eye = within(canvasElement).getByAltText("") as HTMLImageElement;
+    await expect(eye).toHaveAttribute("src", eyeImage);
+    await waitFor(() => {
+      expect(eye.complete).toBe(true);
+      expect(eye.naturalWidth).toBeGreaterThan(0);
+    });
   },
 };
 export const Narrow: Story = {
+  name: "Schmale Darstellung",
   render: (args) => (
     <Box sx={{ width: 240, maxWidth: "100%" }}>
       <SelectionIllustration {...args} />

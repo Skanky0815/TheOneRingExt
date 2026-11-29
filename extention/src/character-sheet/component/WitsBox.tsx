@@ -12,7 +12,7 @@ export default function WitsBox() {
     <Attribute
       title="verstand"
       value={character?.sheet.wits || 0}
-      derivedValue={character?.sheet.parry || 0}
+      derivedValue={(character?.sheet.parry ?? 0) + (character?.sheet.shield?.parry ?? 0)}
       derivedValueLabel="Parade"
       onValueChange={handleValueChange}
     />

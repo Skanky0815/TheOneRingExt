@@ -11,7 +11,7 @@ Imagegen-Ausgabeverzeichnis von Codex; die projektgebundenen Ergebnisse liegen
 hier als WebP, 768 × 512 Pixel, Qualität 82. Konvertiert mit `cwebp`, ohne
 inhaltliche Bildbearbeitung. Opaker elfenbeinfarbener Papierhintergrund ist gewollt.
 
-`REVIEW.html` zeigt die vollständige neue Serie. Die 24 ersetzten PNG-Dateien
+Die sortierte Storybook-Galerie unter `Charaktererstellung/Illustrationen` zeigt die vollständige Serie. Die 24 ersetzten PNG-Dateien
 wurden auf Nutzerwunsch entfernt; die Anwendung verwendet die neuen WebP-Dateien. Bilder müssen zur Gestaltung passen; sie definieren keine Spielwerte.
 Berufungsbilder liegen außerhalb der gespeicherten Charakterdaten. Vorhandene
 Charaktere und Sicherungen werden nicht umgeschrieben, IDs und Zahlen bleiben
@@ -87,3 +87,69 @@ WebP-Optimierung. Die finalen Prompts stehen im gemeinsamen Manifest.
 - Gelehrter: `scholar.webp`
 - Schatzsucher: `treasure-hunter.webp`
 - Hüter: `warden.webp`
+
+## Überarbeitete Berufungsszenen vom 29.11.2026
+
+Auf Nutzerwunsch fünf Motive mit mehr Variation neu erstellt (integriertes
+Imagegen, Stilreferenz weiterhin `../patrons/gandalf.webp`). Vorhandene WebP-Pfade
+werden ersetzt; Auswahl, Texte und Spielwerte bleiben unverändert. Vorherige
+Prompts/Originalnamen sind unter `previousVersions` im Manifest erhalten.
+Neue Original-PNGs bleiben im Imagegen-Ausgabeverzeichnis; die finalen Bilder
+sind wie bisher auf 768 × 512 Pixel mit WebP-Qualität 82 optimiert.
+
+- Befehlshaber: Rüstung, Signalhorn und rotes Banner vor einer aufgestellten Armee.
+- Gelehrter: Studierstube mit Bücherregalen, Bücher- und Papierstapeln.
+- Hüter: mit Speer und Schild auf einem Hügel über dem Tal.
+- Schatzsucher: Höhle/unterirdische Ruine mit Laterne und Fundstücken.
+- Streiter: gerüsteter Soldat mit Helm und Weißem-Baum-Motiv vor Minas Tirith.
+
+Die Motive sind eigene künstlerische Interpretationen, keine Filmstills oder
+kopierten Verlagsbilder; sie legen weder Herkunft noch Ausrüstung eines Helden fest.
+
+## Neue Innenraumszenen am 29.11.2026
+
+Auf Nutzerwunsch Durins Volk im Inneren einer an Erebor angelehnten Zwergenstadt
+mit Säulen, Werkstätten und Lampen darstellen. Die Menschen aus Bree sitzen in
+der Schankstube des Tänzelnden Ponys mit Kamin und Pferdeemblem. Beide sind
+künstlerische Interpretationen; die Erstellungsregeln bleiben gesperrt.
+Integriertes Imagegen mit `../patrons/gandalf.webp` als Stilreferenz; WebP
+768 × 512, Qualität 82. Finale und vorherige Prompts stehen im gemeinsamen Manifest.
+
+## Tätigkeiten statt Wanderporträts am 29.11.2026
+
+Weitere Nutzerkorrekturen mit integriertem Imagegen und derselben Stilreferenz:
+
+- Hochelben aus Bruchtal in langen Gewändern zu Pferd im Tal.
+- Elben des Düsterwalds mit Bogen auf der Jagd und beim Spurenlesen.
+- Hobbits bei Gartenarbeit direkt vor ihrer Wohnhöhle.
+
+In diesen Motiven werden keine Wanderstöcke verwendet. Künstlerische Szenen,
+keine neuen Spielregeln oder verpflichtende Ausrüstungs-/Kulturmerkmale. Aktuelle
+und vorherige Prompts im gemeinsamen Manifest; WebP 768 × 512, Qualität 82.
+
+## Markt, Fest, Handwerk und Gemeinschaft am 29.11.2026
+
+Sechs weitere Alltagsszenen auf Nutzerwunsch mit integriertem Imagegen erzeugt,
+mit `../patrons/gandalf.webp` als reiner Stilreferenz. Die vorhandenen Asset-Pfade
+sind ersetzt; finale Prompts und vorherige Versionen bleiben im gemeinsamen
+Manifest dokumentiert. WebP 768 × 512, Qualität 82, keine Regeländerungen.
+
+- Bardinger beim Stoffhandel auf einem Markt in Thal: `bardings.webp`.
+- Elben aus Lórien bei einer ruhigen Feier mit Harfe und Laternen: `elves-lorien.webp`.
+- Waldläufer des Nordens beim Erkunden einer überwachsenen Ruine: `rangers-of-the-north.webp`.
+- Zwerge aus Nogrod und Belegost beim gemeinsamen Kunsthandwerk: `dwarves-nogrod-belegost.webp`.
+- Durins Volk an einer gemeinsamen Tafel in einer Zwergenhalle: `durins-folk.webp`.
+- Waldmenschen beim Ausbessern eines Holzhauses: `woodmen-wilderland.webp`.
+
+Die Storybook-Übersicht `CompleteSeries` und die Kategorie `Cultures` zeigen die
+aktuellen Kulturmotive alphabetisch sortiert. Berufungen und Ausrüstung haben
+eigene Kategorien; frühere Zwischenvorschauen wurden zusammengeführt.
+
+## Alltag für Beorninger und Lindon am 29.11.2026
+
+Die Beorninger backen gemeinsam Brot an einem ländlichen Hof (`beornings.webp`),
+die Lindon-Elben bessern am Hafen ein Segel aus (`elves-lindon.webp`). Beide
+ersetzen die bisherigen Wanderporträts. Erzeugt mit integriertem Imagegen und
+`../patrons/gandalf.webp` als Stilreferenz, WebP 768 × 512, Qualität 82.
+Finale Prompts und vorherige Versionen stehen im gemeinsamen Manifest. Die
+Szenen sind künstlerische Interpretationen ohne Änderungen an den Spielregeln.

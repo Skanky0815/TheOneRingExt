@@ -1,0 +1,279 @@
+{
+  "generator": "OpenAI Imagegen (built-in)",
+  "date": "2026-11-29",
+  "direction": "Gaunt, sinewy, elongated corrupted elf-like features; grounded Tolkien-inspired fantasy, small crooked teeth and practical medieval gear. No squat bodies, tusks, beards or oversized armour. Hunched, tormented asymmetric poses; scarred dirty prosthetic-like film Orc faces; watercolor retained.",
+  "images": [
+    {
+      "id": "goblin-archer-token",
+      "monsterId": "goblin-archer",
+      "kind": "token",
+      "revision": "film-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Image 1 is the existing goblin-archer transparent portrait token to edit. Image 2 is the final ambient illustration of this SAME orc and is the face identity reference. Match the face and skin of Image 2 faithfully: scarred dirty leathery film-Orc prosthetic character, crooked nose, asymmetry, small irregular teeth and torn ears, retaining its recognizable helmet or hood. Keep Image 1's tight head-and-upper-shoulders framing, watercolor/brown ink style, muted earthy palette and readable silhouette, but shoulders may be slightly raised and uneven and head pushed forward to suggest its hunched strained stance. Genuinely TRANSPARENT background, square image with clear empty margins. No scene, border, ring, hands, weapons, text, watermark, tusks, beard or huge armour.",
+      "file": "extention/public/monsters/goblin-archer-token.png",
+      "references": [
+        "extention/public/monsters/goblin-archer-token.png",
+        "exec-85cecab0-a90a-4d76-b1f7-3eb1c4c67144.png"
+      ],
+      "source": "exec-507b607b-6255-4ac1-b9c6-2583f0e5d534.png",
+      "previousDrafts": [
+        {
+          "id": "goblin-archer-token",
+          "monsterId": "goblin-archer",
+          "kind": "token",
+          "revision": "tolkien-2026-11-29",
+          "prompt": "Use case: stylized-concept. Original portrait token for Bilwiss-Bogenschütze, a grim Middle-earth orc in the grounded literary fantasy spirit of Tolkien. Subject: Small hunched goblin archer, very thin narrow face, long hooked nose, deep-set amber eyes, torn pointed ears, sallow grey-brown skin and sparse straight dark hair. Frayed dark brown hood, thin patched leather jerkin, a modest quiver behind one shoulder. No helmet. Malicious and watchful. The visual concept is a corrupted, twisted, withered elf-like being: gaunt sinewy anatomy, long narrow skull and face, stretched pointed ears, harsh asymmetry, weary cruel eyes. Mouth mostly closed, only ordinary small crooked sharp teeth, absolutely NO protruding tusks or fangs. Plain functional early medieval gear. Elegant traditional hand-painted watercolor and expressive delicate brown ink, subtle pigment texture, muted ash-grey, brown, charcoal and faded ochre, bleak understated atmosphere. Square centered head and upper shoulders on a genuinely TRANSPARENT background with empty margin all around. Distinct individual face, readable at small size. NO beard, braids, squat dwarf proportions, round wide jaw, huge chin, pig snout, green muscular superhero, gigantic shoulder plates, horned helmet, Warcraft or Warhammer visual language, hands, weapons, circles, borders, scenery, text, logos or watermark. No existing book illustration copied.",
+          "source": "exec-fd984732-18c8-4428-999b-b854635fc7dd.png",
+          "file": "extention/public/monsters/goblin-archer-token.png",
+          "reference": null
+        }
+      ]
+    },
+    {
+      "id": "orc-soldier-token",
+      "monsterId": "orc-soldier",
+      "kind": "token",
+      "revision": "film-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Image 1 is the existing orc-soldier transparent portrait token to edit. Image 2 is the final ambient illustration of this SAME orc and is the face identity reference. Match the face and skin of Image 2 faithfully: scarred dirty leathery film-Orc prosthetic character, crooked nose, asymmetry, small irregular teeth and torn ears, retaining its recognizable helmet or hood. Keep Image 1's tight head-and-upper-shoulders framing, watercolor/brown ink style, muted earthy palette and readable silhouette, but shoulders may be slightly raised and uneven and head pushed forward to suggest its hunched strained stance. Genuinely TRANSPARENT background, square image with clear empty margins. No scene, border, ring, hands, weapons, text, watermark, tusks, beard or huge armour.",
+      "file": "extention/public/monsters/orc-soldier-token.png",
+      "references": [
+        "extention/public/monsters/orc-soldier-token.png",
+        "exec-6feb461c-e715-4777-8fd8-f22d4259228c.png"
+      ],
+      "source": "exec-850dbbe8-3148-4b7b-a6f9-90250eca025a.png",
+      "previousDrafts": [
+        {
+          "id": "orc-soldier-token",
+          "monsterId": "orc-soldier",
+          "kind": "token",
+          "revision": "tolkien-2026-11-29",
+          "prompt": "Use case: stylized-concept. Original portrait token for Ork-Soldat, a grim Middle-earth orc in the grounded literary fantasy spirit of Tolkien. Subject: Lean rangy orc foot soldier with a long angular face, flattened narrow nose, hollow cheeks, small deep-set dark eyes, pale ash-grey skin, torn pointed ears and sparse black hair. Thin scar across the cheek. A dented plain conical iron helmet with narrow nose guard, worn leather over fine chainmail. No beard. The visual concept is a corrupted, twisted, withered elf-like being: gaunt sinewy anatomy, long narrow skull and face, stretched pointed ears, harsh asymmetry, weary cruel eyes. Mouth mostly closed, only ordinary small crooked sharp teeth, absolutely NO protruding tusks or fangs. Plain functional early medieval gear. Elegant traditional hand-painted watercolor and expressive delicate brown ink, subtle pigment texture, muted ash-grey, brown, charcoal and faded ochre, bleak understated atmosphere. Square centered head and upper shoulders on a genuinely TRANSPARENT background with empty margin all around. Distinct individual face, readable at small size. NO beard, braids, squat dwarf proportions, round wide jaw, huge chin, pig snout, green muscular superhero, gigantic shoulder plates, horned helmet, Warcraft or Warhammer visual language, hands, weapons, circles, borders, scenery, text, logos or watermark. No existing book illustration copied.",
+          "source": "exec-cfe7d712-c03f-459e-aeff-8c0be8e41a1d.png",
+          "file": "extention/public/monsters/orc-soldier-token.png",
+          "reference": null
+        }
+      ]
+    },
+    {
+      "id": "orc-guard-token",
+      "monsterId": "orc-guard",
+      "kind": "token",
+      "revision": "film-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Image 1 is the existing orc-guard transparent portrait token to edit. Image 2 is the final ambient illustration of this SAME orc and is the face identity reference. Match the face and skin of Image 2 faithfully: scarred dirty leathery film-Orc prosthetic character, crooked nose, asymmetry, small irregular teeth and torn ears, retaining its recognizable helmet or hood. Keep Image 1's tight head-and-upper-shoulders framing, watercolor/brown ink style, muted earthy palette and readable silhouette, but shoulders may be slightly raised and uneven and head pushed forward to suggest its hunched strained stance. Genuinely TRANSPARENT background, square image with clear empty margins. No scene, border, ring, hands, weapons, text, watermark, tusks, beard or huge armour.",
+      "file": "extention/public/monsters/orc-guard-token.png",
+      "references": [
+        "extention/public/monsters/orc-guard-token.png",
+        "exec-036a1d1a-20f5-4923-8f63-1ea4a862bddf.png"
+      ],
+      "source": "exec-a280af21-c172-4d98-9e11-29ff82f56d1d.png",
+      "previousDrafts": [
+        {
+          "id": "orc-guard-token",
+          "monsterId": "orc-guard",
+          "kind": "token",
+          "revision": "tolkien-2026-11-29",
+          "prompt": "Use case: stylized-concept. Original portrait token for Ork-Wächter, a grim Middle-earth orc in the grounded literary fantasy spirit of Tolkien. Subject: A tall sinewy vigilant orc guard with a narrow severe triangular face, thin lips, sharp cheekbones and a long bent nose, dull grey olive skin and one torn pointed ear. Simple enclosed iron cap with flat cheek guards, practical mail coif and battered close-fitting iron plates. Physically wiry and hardened, not wide or bulky. The visual concept is a corrupted, twisted, withered elf-like being: gaunt sinewy anatomy, long narrow skull and face, stretched pointed ears, harsh asymmetry, weary cruel eyes. Mouth mostly closed, only ordinary small crooked sharp teeth, absolutely NO protruding tusks or fangs. Plain functional early medieval gear. Elegant traditional hand-painted watercolor and expressive delicate brown ink, subtle pigment texture, muted ash-grey, brown, charcoal and faded ochre, bleak understated atmosphere. Square centered head and upper shoulders on a genuinely TRANSPARENT background with empty margin all around. Distinct individual face, readable at small size. NO beard, braids, squat dwarf proportions, round wide jaw, huge chin, pig snout, green muscular superhero, gigantic shoulder plates, horned helmet, Warcraft or Warhammer visual language, hands, weapons, circles, borders, scenery, text, logos or watermark. No existing book illustration copied.",
+          "source": "exec-7cd54815-655a-4c4c-a966-28e8417e7658.png",
+          "file": "extention/public/monsters/orc-guard-token.png",
+          "reference": null
+        }
+      ]
+    },
+    {
+      "id": "orc-chieftain-token",
+      "monsterId": "orc-chieftain",
+      "kind": "token",
+      "revision": "film-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Image 1 is the existing orc-chieftain transparent portrait token to edit. Image 2 is the final ambient illustration of this SAME orc and is the face identity reference. Match the face and skin of Image 2 faithfully: scarred dirty leathery film-Orc prosthetic character, crooked nose, asymmetry, small irregular teeth and torn ears, retaining its recognizable helmet or hood. Keep Image 1's tight head-and-upper-shoulders framing, watercolor/brown ink style, muted earthy palette and readable silhouette, but shoulders may be slightly raised and uneven and head pushed forward to suggest its hunched strained stance. Genuinely TRANSPARENT background, square image with clear empty margins. No scene, border, ring, hands, weapons, text, watermark, tusks, beard or huge armour.",
+      "file": "extention/public/monsters/orc-chieftain-token.png",
+      "references": [
+        "extention/public/monsters/orc-chieftain-token.png",
+        "exec-56b68138-7078-407d-a6fb-f393260207c7.png"
+      ],
+      "source": "exec-9ffbdc6f-e037-416c-a54a-a9967b757592.png",
+      "previousDrafts": [
+        {
+          "id": "orc-chieftain-token",
+          "monsterId": "orc-chieftain",
+          "kind": "token",
+          "revision": "tolkien-2026-11-29",
+          "prompt": "Use case: stylized-concept. Original portrait token for Ork-Häuptling, a grim Middle-earth orc in the grounded literary fantasy spirit of Tolkien. Subject: An old cunning scarred orc chief, elongated gaunt face with a long angular nose, one cloudy blind eye and one cold brown eye, mottled grey sallow skin, prominent pointed ears, sparse lank dark hair, no facial hair. A narrow battered black iron brow-band beneath a low angular helmet, worn dark red cloak over stolen mail. Ruthless restrained authority. The visual concept is a corrupted, twisted, withered elf-like being: gaunt sinewy anatomy, long narrow skull and face, stretched pointed ears, harsh asymmetry, weary cruel eyes. Mouth mostly closed, only ordinary small crooked sharp teeth, absolutely NO protruding tusks or fangs. Plain functional early medieval gear. Elegant traditional hand-painted watercolor and expressive delicate brown ink, subtle pigment texture, muted ash-grey, brown, charcoal and faded ochre, bleak understated atmosphere. Square centered head and upper shoulders on a genuinely TRANSPARENT background with empty margin all around. Distinct individual face, readable at small size. NO beard, braids, squat dwarf proportions, round wide jaw, huge chin, pig snout, green muscular superhero, gigantic shoulder plates, horned helmet, Warcraft or Warhammer visual language, hands, weapons, circles, borders, scenery, text, logos or watermark. No existing book illustration copied.",
+          "source": "exec-62db95be-f19a-4e58-961b-b2bafa7d2cf8.png",
+          "file": "extention/public/monsters/orc-chieftain-token.png",
+          "reference": null
+        }
+      ]
+    },
+    {
+      "id": "great-orc-bodyguard-token",
+      "monsterId": "great-orc-bodyguard",
+      "kind": "token",
+      "revision": "film-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Image 1 is the existing great-orc-bodyguard transparent portrait token to edit. Image 2 is the final ambient illustration of this SAME orc and is the face identity reference. Match the face and skin of Image 2 faithfully: scarred dirty leathery film-Orc prosthetic character, crooked nose, asymmetry, small irregular teeth and torn ears, retaining its recognizable helmet or hood. Keep Image 1's tight head-and-upper-shoulders framing, watercolor/brown ink style, muted earthy palette and readable silhouette, but shoulders may be slightly raised and uneven and head pushed forward to suggest its hunched strained stance. Genuinely TRANSPARENT background, square image with clear empty margins. No scene, border, ring, hands, weapons, text, watermark, tusks, beard or huge armour.",
+      "file": "extention/public/monsters/great-orc-bodyguard-token.png",
+      "references": [
+        "extention/public/monsters/great-orc-bodyguard-token.png",
+        "exec-0e71d767-c88f-4de0-8d55-df44a74df07d.png"
+      ],
+      "source": "exec-204a11cf-4f79-440a-9a7d-750a19a7a5dd.png",
+      "previousDrafts": [
+        {
+          "id": "great-orc-bodyguard-token",
+          "monsterId": "great-orc-bodyguard",
+          "kind": "token",
+          "revision": "tolkien-2026-11-29",
+          "prompt": "Use case: stylized-concept. Original portrait token for Großer Ork-Leibwächter, a grim Middle-earth orc in the grounded literary fantasy spirit of Tolkien. Subject: A very tall long-limbed Great Orc bodyguard, long brutal narrow face with high cheekbones, heavy but narrow brow, pale grey-brown skin and yellow eyes, ragged pointed ears and short coarse black hair, clean shaven. Practical dark enclosed iron helmet, long mail collar and fitted battered breastplate. Rangy and sinewy, broad enough to be powerful but never squat, round or pot-bellied. The visual concept is a corrupted, twisted, withered elf-like being: gaunt sinewy anatomy, long narrow skull and face, stretched pointed ears, harsh asymmetry, weary cruel eyes. Mouth mostly closed, only ordinary small crooked sharp teeth, absolutely NO protruding tusks or fangs. Plain functional early medieval gear. Elegant traditional hand-painted watercolor and expressive delicate brown ink, subtle pigment texture, muted ash-grey, brown, charcoal and faded ochre, bleak understated atmosphere. Square centered head and upper shoulders on a genuinely TRANSPARENT background with empty margin all around. Distinct individual face, readable at small size. NO beard, braids, squat dwarf proportions, round wide jaw, huge chin, pig snout, green muscular superhero, gigantic shoulder plates, horned helmet, Warcraft or Warhammer visual language, hands, weapons, circles, borders, scenery, text, logos or watermark. No existing book illustration copied.",
+          "source": "exec-95e5061a-7a94-4f39-bac2-3a5a0d5290c0.png",
+          "file": "extention/public/monsters/great-orc-bodyguard-token.png",
+          "reference": null
+        }
+      ]
+    },
+    {
+      "id": "great-orc-chieftain-token",
+      "monsterId": "great-orc-chieftain",
+      "kind": "token",
+      "revision": "film-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Image 1 is the existing great-orc-chieftain transparent portrait token to edit. Image 2 is the final ambient illustration of this SAME orc and is the face identity reference. Match the face and skin of Image 2 faithfully: scarred dirty leathery film-Orc prosthetic character, crooked nose, asymmetry, small irregular teeth and torn ears, retaining its recognizable helmet or hood. Keep Image 1's tight head-and-upper-shoulders framing, watercolor/brown ink style, muted earthy palette and readable silhouette, but shoulders may be slightly raised and uneven and head pushed forward to suggest its hunched strained stance. Genuinely TRANSPARENT background, square image with clear empty margins. No scene, border, ring, hands, weapons, text, watermark, tusks, beard or huge armour.",
+      "file": "extention/public/monsters/great-orc-chieftain-token.png",
+      "references": [
+        "extention/public/monsters/great-orc-chieftain-token.png",
+        "exec-f95314f9-41a7-4c0d-9a09-77fc6a73f77b.png"
+      ],
+      "source": "exec-0ea8fb59-7db0-4c8a-a0a8-9fb1fcfe4310.png",
+      "previousDrafts": [
+        {
+          "id": "great-orc-chieftain-token",
+          "monsterId": "great-orc-chieftain",
+          "kind": "token",
+          "revision": "tolkien-2026-11-29",
+          "prompt": "Use case: stylized-concept. Original portrait token for Großer Ork-Häuptling, a grim Middle-earth orc in the grounded literary fantasy spirit of Tolkien. Subject: An imposing tall Great Orc warlord with a long scarred angular face, deep-set intelligent amber eyes, a broken narrow nose, mottled ashen skin, thin cruel lips, sharply pointed torn ears and lank straight black hair. NO beard. Narrow battered black iron helmet with a modest straight ridge, a threadbare black cloak over fitted dark mail and iron breastplate. Cold cunning authority, long neck and rangy shoulders, not a wide giant. The visual concept is a corrupted, twisted, withered elf-like being: gaunt sinewy anatomy, long narrow skull and face, stretched pointed ears, harsh asymmetry, weary cruel eyes. Mouth mostly closed, only ordinary small crooked sharp teeth, absolutely NO protruding tusks or fangs. Plain functional early medieval gear. Elegant traditional hand-painted watercolor and expressive delicate brown ink, subtle pigment texture, muted ash-grey, brown, charcoal and faded ochre, bleak understated atmosphere. Square centered head and upper shoulders on a genuinely TRANSPARENT background with empty margin all around. Distinct individual face, readable at small size. NO beard, braids, squat dwarf proportions, round wide jaw, huge chin, pig snout, green muscular superhero, gigantic shoulder plates, horned helmet, Warcraft or Warhammer visual language, hands, weapons, circles, borders, scenery, text, logos or watermark. No existing book illustration copied.",
+          "source": "exec-19eb867c-d506-43ac-b0b8-dff81d0f0947.png",
+          "file": "extention/public/monsters/great-orc-chieftain-token.png",
+          "reference": null
+        }
+      ]
+    },
+    {
+      "id": "goblin-archer-ambience",
+      "monsterId": "goblin-archer",
+      "kind": "ambience",
+      "revision": "film-hunched-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Edit the supplied goblin-archer ambient illustration. Stronger visual influence from the practical prosthetic Orc designs in Peter Jackson's Lord of the Rings films, while retaining the existing watercolor and brown ink medium. Keep this exact hunched pained pose, background, composition, weapons, armour and headgear. Rework only the visible face and skin: less elegant vampire/old elf, more corrupted film Orc, crooked flattened nose, asymmetrical battered facial tissue, scarred leathery grey sallow skin with grime and irregular dark mottling, small jagged dirty teeth and torn ears. Keep the face lean and individually recognizable; no massive jaw, tusks, beard or squat body. Real tangible prosthetic texture, not a polished fantasy elf. Do not copy a particular named screen character. Retain natural readable anatomy, grim restrained earthy palette and 3:2 landscape. No gore, text or watermark.",
+      "source": "exec-85cecab0-a90a-4d76-b1f7-3eb1c4c67144.png",
+      "file": "extention/src/assets/img/monsters/goblin-archer-ambience.webp",
+      "previousDrafts": [
+        {
+          "prompt": "Use case: illustration-story. Original landscape ambience illustration for Bilwiss-Bogenschütze, grounded grim Middle-earth fantasy in the spirit of Tolkien. Preserve the exact NEW reference character's long narrow face, small ordinary teeth, ears, skin, helmet or hood, hair and clothing. Scene: A small very lean goblin archer with long thin limbs stands watch on a ledge inside a limestone cavern, with a narrow opening onto a cold rocky mountain pass. Ragged hood and thin leather jerkin, modest quiver, one simple horn bow held lowered naturally in one hand. A wary hunched posture, hollow cheeks and narrow shoulders, no chunky armour. Full body with believable slender elongated human-like proportions, natural long limbs and a narrow waist. NO squat dwarf body, barrel torso, wide huge jaw, protruding tusks, beard, oversized hands, oversized shoulder plates, muscular green superhero, Warcraft or Warhammer visual language. Traditional watercolor washes with delicate brown ink and textured pigment, muted grey, brown, slate blue and faded ochre; melancholy ancient environment. Realistic functional medieval equipment. Landscape 3:2, scenery to all edges, character fully visible. Correct hands, no weapons coming out of shoulders. No writing, logos, watermark or border.",
+          "source": "exec-6f438ef8-b938-44c8-8eaf-76302b5c3076.png"
+        },
+        {
+          "prompt": "Use case: precise-object-edit. Asset type: fantasy roleplaying bestiary ambient illustration. Image 1 is the edit target. Change the main orc's pose and expression substantially: Crouched low on the ledge, curved back, knees deeply bent, shoulders uneven and drawn up around his forward-jutting head. Bow lowered near his bent knees. The user's direction is 'less upright, more tormented'. Make the physical burden, tension and corrupted body unmistakable, with asymmetrical, uncomfortable anatomy and a strained bitter expression. Keep him lean, gaunt and long-faced, pointed torn ears, small crooked teeth, no tusks or beard. Retain his identity, exact equipment, scene, background, brown ink and muted watercolor illustration style, landscape 3:2 composition. Preserve natural readable anatomy and believable weapon grips. Avoid heroic straight backs, parade poses, proud upright necks, symmetry, bulky Warcraft/Warhammer bodies, huge armour, extra weapons, gore, text or watermarks.",
+          "source": "exec-d93495b8-2973-4761-be36-0ff25cab2650.png"
+        }
+      ]
+    },
+    {
+      "id": "orc-soldier-ambience",
+      "monsterId": "orc-soldier",
+      "kind": "ambience",
+      "revision": "film-hunched-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Edit the supplied Ork-Soldat ambient illustration. Stronger visual influence from the practical prosthetic Orc designs in Peter Jackson's Lord of the Rings films, while retaining the existing watercolor and brown ink medium. Keep this exact hunched, pained pose, composition, mine doorway, weapons and plain helmet. Rework only the visible face and skin: less elegant vampire/old elf, more corrupted film Orc, crooked flattened nose, asymmetrical battered facial tissue, scarred leathery grey sallow skin with grime and irregular dark mottling, small jagged dirty teeth and torn ears. Keep the face lean and recognizable; no massive jaw, tusks, beard or squat body. Real tangible prosthetic texture, not a polished fantasy elf. Do not copy a particular named screen character. Retain natural readable anatomy, grim restrained earthy palette and 3:2 landscape. No gore, text or watermark.",
+      "source": "exec-6feb461c-e715-4777-8fd8-f22d4259228c.png",
+      "file": "extention/src/assets/img/monsters/orc-soldier-ambience.webp",
+      "previousDrafts": [
+        {
+          "prompt": "Use case: illustration-story. Original landscape ambience illustration for Ork-Soldat, grounded grim Middle-earth fantasy in the spirit of Tolkien. Preserve the exact NEW reference character's long narrow face, small ordinary teeth, ears, skin, helmet or hood, hair and clothing. Scene: A lean rangy orc foot soldier with long thin legs and a gaunt pale face stands at an ancient ruined mountain tunnel. His plain dented conical nasal helmet, fitted mail shirt and worn leather match the portrait. One realistically sized curved sword held down by its grip in his right hand, blade clearly separate from his body. A plain spear leans separately against stonework. Cold grey mountains, faint mist and a restrained glow from the tunnel. Full body with believable slender elongated human-like proportions, natural long limbs and a narrow waist. NO squat dwarf body, barrel torso, wide huge jaw, protruding tusks, beard, oversized hands, oversized shoulder plates, muscular green superhero, Warcraft or Warhammer visual language. Traditional watercolor washes with delicate brown ink and textured pigment, muted grey, brown, slate blue and faded ochre; melancholy ancient environment. Realistic functional medieval equipment. Landscape 3:2, scenery to all edges, character fully visible. Correct hands, no weapons coming out of shoulders. No writing, logos, watermark or border.",
+          "source": "exec-00de0875-2583-4f58-a3de-de08d735c3d1.png"
+        },
+        {
+          "prompt": "Use case: precise-object-edit. Asset type: fantasy roleplaying bestiary ambient illustration. Image 1 is the edit target. Change the main orc's pose and expression substantially: Bent and sagging beside the mine wall, rounded spine, one raised shoulder, head held low looking up sideways, knees flexed. Sword held down. The user's direction is 'less upright, more tormented'. Make the physical burden, tension and corrupted body unmistakable, with asymmetrical, uncomfortable anatomy and a strained bitter expression. Keep him lean, gaunt and long-faced, pointed torn ears, small crooked teeth, no tusks or beard. Retain his identity, exact equipment, scene, background, brown ink and muted watercolor illustration style, landscape 3:2 composition. Preserve natural readable anatomy and believable weapon grips. Avoid heroic straight backs, parade poses, proud upright necks, symmetry, bulky Warcraft/Warhammer bodies, huge armour, extra weapons, gore, text or watermarks.",
+          "source": "exec-ae0e00fa-6411-4296-833e-e9c7baf8b21c.png"
+        }
+      ]
+    },
+    {
+      "id": "orc-guard-ambience",
+      "monsterId": "orc-guard",
+      "kind": "ambience",
+      "revision": "film-varied-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Image 1 is the edit target. Change ONLY the main orc's body pose to add variety across a bestiary. Change his posture to an alert watchman, standing with a natural mostly upright back with only a subtle forward lean. One shoulder lower than the other, neck slightly forward, knees relaxed rather than crouched, one forearm casually resting on top of the existing shield. A vigilant sideways glance, no hunchback or huge rounded raised shoulder. He is worn and tense but capable and on watch. Keep exactly his existing corrupted film-Orc face, scars, dirty skin, helmet, mail, gear and weapons, existing background and composition, watercolor/brown ink style and muted earthy palette. Preserve thin sinewy long-limbed anatomy, natural joints and believable grips. Do not copy the deep crouch or rounded hunch of other orcs. No heroic broad chest, huge shoulders, tusks, beard, extra limbs, extra weapons, text or watermark. Landscape 3:2.",
+      "file": "extention/src/assets/img/monsters/orc-guard-ambience.webp",
+      "source": "exec-ae68313e-fefe-4de0-a427-4424271b62fc.png",
+      "previousDrafts": [
+        {
+          "prompt": "Use case: illustration-story. Original landscape ambience illustration for Ork-Wächter, grounded grim Middle-earth fantasy in the spirit of Tolkien. Preserve the exact NEW reference character's long narrow face, small ordinary teeth, ears, skin, helmet or hood, hair and clothing. Scene: A tall sinewy orc guard with a gaunt narrow face stands beside an iron-banded underground gate. His plain cheek-plated iron cap, close-fitting mail and practical iron plates match the portrait. A modest oval wooden shield on one arm and a simple curved sword held lowered in the other. Long legs and narrow waist, no huge shoulders. Grey stone, restrained warm torchlight and deep shadow. Full body with believable slender elongated human-like proportions, natural long limbs and a narrow waist. NO squat dwarf body, barrel torso, wide huge jaw, protruding tusks, beard, oversized hands, oversized shoulder plates, muscular green superhero, Warcraft or Warhammer visual language. Traditional watercolor washes with delicate brown ink and textured pigment, muted grey, brown, slate blue and faded ochre; melancholy ancient environment. Realistic functional medieval equipment. Landscape 3:2, scenery to all edges, character fully visible. Correct hands, no weapons coming out of shoulders. No writing, logos, watermark or border.",
+          "source": "exec-ede03f1d-b609-4002-9a0d-f8481c170216.png"
+        },
+        {
+          "prompt": "Use case: precise-object-edit. Asset type: fantasy roleplaying bestiary ambient illustration. Image 1 is the edit target. Change the main orc's pose and expression substantially: Slouched and twisted spine, hunched uneven shoulders, bent knees, leaning some weight on his existing shield, favouring one leg. Head pushed forward below shoulders. The user's direction is 'less upright, more tormented'. Make the physical burden, tension and corrupted body unmistakable, with asymmetrical, uncomfortable anatomy and a strained bitter expression. Keep him lean, gaunt and long-faced, pointed torn ears, small crooked teeth, no tusks or beard. Retain his identity, exact equipment, scene, background, brown ink and muted watercolor illustration style, landscape 3:2 composition. Preserve natural readable anatomy and believable weapon grips. Avoid heroic straight backs, parade poses, proud upright necks, symmetry, bulky Warcraft/Warhammer bodies, huge armour, extra weapons, gore, text or watermarks.",
+          "source": "exec-b3e8b76a-b7b6-4bee-8d4b-4463a741513d.png"
+        },
+        {
+          "prompt": "Use case: precise-object-edit. Edit the supplied orc-guard ambient illustration. Stronger visual influence from the practical prosthetic Orc designs in Peter Jackson's Lord of the Rings films, while retaining the existing watercolor and brown ink medium. Keep this exact hunched pained pose, background, composition, weapons, armour and headgear. Rework only the visible face and skin: less elegant vampire/old elf, more corrupted film Orc, crooked flattened nose, asymmetrical battered facial tissue, scarred leathery grey sallow skin with grime and irregular dark mottling, small jagged dirty teeth and torn ears. Keep the face lean and individually recognizable; no massive jaw, tusks, beard or squat body. Real tangible prosthetic texture, not a polished fantasy elf. Do not copy a particular named screen character. Retain natural readable anatomy, grim restrained earthy palette and 3:2 landscape. No gore, text or watermark.",
+          "source": "exec-036a1d1a-20f5-4923-8f63-1ea4a862bddf.png"
+        }
+      ]
+    },
+    {
+      "id": "orc-chieftain-ambience",
+      "monsterId": "orc-chieftain",
+      "kind": "ambience",
+      "revision": "film-hunched-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Edit the supplied orc-chieftain ambient illustration. Stronger visual influence from the practical prosthetic Orc designs in Peter Jackson's Lord of the Rings films, while retaining the existing watercolor and brown ink medium. Keep this exact hunched pained pose, background, composition, weapons, armour and headgear. Rework only the visible face and skin: less elegant vampire/old elf, more corrupted film Orc, crooked flattened nose, asymmetrical battered facial tissue, scarred leathery grey sallow skin with grime and irregular dark mottling, small jagged dirty teeth and torn ears. Keep the face lean and individually recognizable; no massive jaw, tusks, beard or squat body. Real tangible prosthetic texture, not a polished fantasy elf. Do not copy a particular named screen character. Retain natural readable anatomy, grim restrained earthy palette and 3:2 landscape. No gore, text or watermark.",
+      "source": "exec-56b68138-7078-407d-a6fb-f393260207c7.png",
+      "file": "extention/src/assets/img/monsters/orc-chieftain-ambience.webp",
+      "previousDrafts": [
+        {
+          "prompt": "Use case: illustration-story. Original landscape ambience illustration for Ork-Häuptling, grounded grim Middle-earth fantasy in the spirit of Tolkien. Preserve the exact NEW reference character's long narrow face, small ordinary teeth, ears, skin, helmet or hood, hair and clothing. Scene: An old lean orc chief with a long scarred face and one blind eye stands at a ruined watchpost above a distant rough encampment at dusk. Sparse straight hair, no beard, narrow iron helmet and threadbare dark red cloak over fitted stolen mail. A long plain spear planted beside him, held in one hand; the other hand rests at his belt. Wiry tall posture, cold rain clouds, smoke and ancient masonry. Full body with believable slender elongated human-like proportions, natural long limbs and a narrow waist. NO squat dwarf body, barrel torso, wide huge jaw, protruding tusks, beard, oversized hands, oversized shoulder plates, muscular green superhero, Warcraft or Warhammer visual language. Traditional watercolor washes with delicate brown ink and textured pigment, muted grey, brown, slate blue and faded ochre; melancholy ancient environment. Realistic functional medieval equipment. Landscape 3:2, scenery to all edges, character fully visible. Correct hands, no weapons coming out of shoulders. No writing, logos, watermark or border.",
+          "source": "exec-1f425f84-f655-4153-8d9c-d279023f5f86.png"
+        },
+        {
+          "prompt": "Use case: precise-object-edit. Asset type: fantasy roleplaying bestiary ambient illustration. Image 1 is the edit target. Change the main orc's pose and expression substantially: Leaning heavily on his existing planted spear, back visibly curved, knees bent, neck and head forward and low. His cruel face is tight with pain. The user's direction is 'less upright, more tormented'. Make the physical burden, tension and corrupted body unmistakable, with asymmetrical, uncomfortable anatomy and a strained bitter expression. Keep him lean, gaunt and long-faced, pointed torn ears, small crooked teeth, no tusks or beard. Retain his identity, exact equipment, scene, background, brown ink and muted watercolor illustration style, landscape 3:2 composition. Preserve natural readable anatomy and believable weapon grips. Avoid heroic straight backs, parade poses, proud upright necks, symmetry, bulky Warcraft/Warhammer bodies, huge armour, extra weapons, gore, text or watermarks.",
+          "source": "exec-081f145b-494b-4f11-bdec-b471e2ead3af.png"
+        }
+      ]
+    },
+    {
+      "id": "great-orc-bodyguard-ambience",
+      "monsterId": "great-orc-bodyguard",
+      "kind": "ambience",
+      "revision": "film-varied-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Image 1 is the edit target. Change ONLY the main orc's body pose to add variety across a bestiary. Change his posture to a tall imposing bodyguard who is fairly upright but physically crooked and battle-worn: weight on one straight supporting leg, other knee slightly bent, torso subtly twisted, one shoulder lower, head slightly forward. Keep shoulders modest and low rather than a huge raised hunch. Axe hangs naturally at his side. Alert coiled menace, not a crawling or doubled-over posture. Keep exactly his existing corrupted film-Orc face, scars, dirty skin, helmet, mail, gear and weapons, existing background and composition, watercolor/brown ink style and muted earthy palette. Preserve thin sinewy long-limbed anatomy, natural joints and believable grips. Do not copy the deep crouch or rounded hunch of other orcs. No heroic broad chest, huge shoulders, tusks, beard, extra limbs, extra weapons, text or watermark. Landscape 3:2.",
+      "file": "extention/src/assets/img/monsters/great-orc-bodyguard-ambience.webp",
+      "source": "exec-80b2803d-615b-4c12-81bb-bd4bcd7bf40c.png",
+      "previousDrafts": [
+        {
+          "prompt": "Use case: illustration-story. Original landscape ambience illustration for Großer Ork-Leibwächter, grounded grim Middle-earth fantasy in the spirit of Tolkien. Preserve the exact NEW reference character's long narrow face, small ordinary teeth, ears, skin, helmet or hood, hair and clothing. Scene: A very tall long-limbed Great Orc bodyguard stands at the huge doorway of a dim stone fortress hall. He is powerful but rangy and sinewy, with a long narrow face and no beard. Dark practical enclosed helmet, fitted mail and a worn breastplate exactly matching his portrait. One heavy but realistic battle axe held lowered naturally to his side, blade outside the body outline. Long legs, no barrel torso, no massive shoulder plates. Stone steps and faint torchlight. Full body with believable slender elongated human-like proportions, natural long limbs and a narrow waist. NO squat dwarf body, barrel torso, wide huge jaw, protruding tusks, beard, oversized hands, oversized shoulder plates, muscular green superhero, Warcraft or Warhammer visual language. Traditional watercolor washes with delicate brown ink and textured pigment, muted grey, brown, slate blue and faded ochre; melancholy ancient environment. Realistic functional medieval equipment. Landscape 3:2, scenery to all edges, character fully visible. Correct hands, no weapons coming out of shoulders. No writing, logos, watermark or border.",
+          "source": "exec-96816458-0dd4-4e53-a2e5-1d4efe204b38.png"
+        },
+        {
+          "prompt": "Use case: precise-object-edit. Asset type: fantasy roleplaying bestiary ambient illustration. Image 1 is the edit target. Change the main orc's pose and expression substantially: Still tall and long limbed but deeply stooped, crooked raised shoulders, curved spine, long bent knees, head jutting forward. Axe held low. Coiled menace and physical torment. The user's direction is 'less upright, more tormented'. Make the physical burden, tension and corrupted body unmistakable, with asymmetrical, uncomfortable anatomy and a strained bitter expression. Keep him lean, gaunt and long-faced, pointed torn ears, small crooked teeth, no tusks or beard. Retain his identity, exact equipment, scene, background, brown ink and muted watercolor illustration style, landscape 3:2 composition. Preserve natural readable anatomy and believable weapon grips. Avoid heroic straight backs, parade poses, proud upright necks, symmetry, bulky Warcraft/Warhammer bodies, huge armour, extra weapons, gore, text or watermarks.",
+          "source": "exec-c2ada341-0fae-435d-8f5b-6dcd2fc8479f.png"
+        },
+        {
+          "prompt": "Use case: precise-object-edit. Edit the supplied Great Orc bodyguard illustration. Stronger influence from practical prosthetic Orc designs in Peter Jackson's Lord of the Rings films, retaining watercolor and brown ink medium. Keep exact hunched pose, long limbs, background, composition, axe, armour and helmet. Rework only visible face and skin: less elegant vampire/old elf, more corrupted film Orc, crooked flattened nose, asymmetrical battered facial tissue, scarred leathery grey sallow skin with grime and dark mottling, small jagged dirty teeth and torn ears. Keep face lean and individually recognizable, no massive jaw, tusks, beard or squat body. Tangible prosthetic texture, no polished fantasy elf. Do not copy a named screen character. Natural readable anatomy, grim earthy palette, 3:2 landscape. No gore, text or watermark.",
+          "source": "exec-0e71d767-c88f-4de0-8d55-df44a74df07d.png"
+        }
+      ]
+    },
+    {
+      "id": "great-orc-chieftain-ambience",
+      "monsterId": "great-orc-chieftain",
+      "kind": "ambience",
+      "revision": "film-hunched-2026-11-29",
+      "prompt": "Use case: precise-object-edit. Edit the supplied great-orc-chieftain ambient illustration. Stronger visual influence from the practical prosthetic Orc designs in Peter Jackson's Lord of the Rings films, while retaining the existing watercolor and brown ink medium. Keep this exact hunched pained pose, background, composition, weapons, armour and headgear. Rework only the visible face and skin: less elegant vampire/old elf, more corrupted film Orc, crooked flattened nose, asymmetrical battered facial tissue, scarred leathery grey sallow skin with grime and irregular dark mottling, small jagged dirty teeth and torn ears. Keep the face lean and individually recognizable; no massive jaw, tusks, beard or squat body. Real tangible prosthetic texture, not a polished fantasy elf. Do not copy a particular named screen character. Retain natural readable anatomy, grim restrained earthy palette and 3:2 landscape. No gore, text or watermark.",
+      "source": "exec-f95314f9-41a7-4c0d-9a09-77fc6a73f77b.png",
+      "file": "extention/src/assets/img/monsters/great-orc-chieftain-ambience.webp",
+      "previousDrafts": [
+        {
+          "prompt": "Use case: illustration-story. Original landscape ambience illustration for Großer Ork-Häuptling, grounded grim Middle-earth fantasy in the spirit of Tolkien. Preserve the exact NEW reference character's long narrow face, small ordinary teeth, ears, skin, helmet or hood, hair and clothing. Scene: A tall lean Great Orc warlord sits upright on a rough narrow stone seat in a dark ancient war hall. His long gaunt face, torn pointed ears, thin cruel lips, lank straight hair, narrow ridged iron helmet, threadbare black cloak and fitted mail match the portrait. No beard. Long limbs in natural seated proportions, visibly taller rather than wider than other orcs. A heavy curved sword rests across his knees with one hand clearly on its grip, a spear leaning separately by a pillar. Bleak grey stone and restrained firelight. Full body with believable slender elongated human-like proportions, natural long limbs and a narrow waist. NO squat dwarf body, barrel torso, wide huge jaw, protruding tusks, beard, oversized hands, oversized shoulder plates, muscular green superhero, Warcraft or Warhammer visual language. Traditional watercolor washes with delicate brown ink and textured pigment, muted grey, brown, slate blue and faded ochre; melancholy ancient environment. Realistic functional medieval equipment. Landscape 3:2, scenery to all edges, character fully visible. Correct hands, no weapons coming out of shoulders. No writing, logos, watermark or border.",
+          "source": "exec-002986ff-0c1e-43b4-9a91-fd1f4c82fb67.png"
+        },
+        {
+          "prompt": "Use case: precise-object-edit. Asset type: fantasy roleplaying bestiary ambient illustration. Image 1 is the edit target. Change the main orc's pose and expression substantially: Seated slumped and folded forward over his knees, spine strongly curved, shoulders drawn up unevenly, head thrust forward and down. Tense hands grip his existing weapon, pained cruel face. No dignified upright throne posture. The user's direction is 'less upright, more tormented'. Make the physical burden, tension and corrupted body unmistakable, with asymmetrical, uncomfortable anatomy and a strained bitter expression. Keep him lean, gaunt and long-faced, pointed torn ears, small crooked teeth, no tusks or beard. Retain his identity, exact equipment, scene, background, brown ink and muted watercolor illustration style, landscape 3:2 composition. Preserve natural readable anatomy and believable weapon grips. Avoid heroic straight backs, parade poses, proud upright necks, symmetry, bulky Warcraft/Warhammer bodies, huge armour, extra weapons, gore, text or watermarks.",
+          "source": "exec-6bf056a3-5fc2-4645-8231-d20240b77c78.png"
+        }
+      ]
+    }
+  ]
+}

@@ -30,12 +30,23 @@ await access(join(dist, "icon.svg"));
 await access(join(dist, "logo.svg"));
 await access(join(dist, "token.svg"));
 await access(join(dist, "token.png"));
+for (const id of [
+  "goblin-archer",
+  "orc-soldier",
+  "orc-guard",
+  "orc-chieftain",
+  "great-orc-bodyguard",
+  "great-orc-chieftain",
+])
+  await access(join(dist, `monsters/${id}-token.png`));
+await access(join(dist, "monster-info.svg"));
 for (const page of [
   "index.html",
   "editor/index.html",
   "charater-create.html",
   "dice-overlay.html",
   "dice-background.html",
+  "monster-info.html",
 ]) {
   const html = await readFile(join(dist, page), "utf8");
   const references = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)];
@@ -46,5 +57,5 @@ for (const page of [
   }
 }
 console.log(
-  `Pages-Artefakt geprüft: Version ${pkg.version}, Basispfad ${base}, alle fünf HTML-Einstiegspunkte.`,
+  `Pages-Artefakt geprüft: Version ${pkg.version}, Basispfad ${base}, alle sechs HTML-Einstiegspunkte.`,
 );

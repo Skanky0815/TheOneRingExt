@@ -50,6 +50,9 @@ export default defineConfig(({ mode }) => {
     build: {
       rolldownOptions: {
         input: {
+          monsterInfo: fileURLToPath(
+            new URL("./monster-info.html", import.meta.url),
+          ),
           editor: fileURLToPath(new URL("./editor/index.html", import.meta.url)),
           main: fileURLToPath(new URL("./index.html", import.meta.url)),
           creation: fileURLToPath(

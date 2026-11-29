@@ -36,6 +36,10 @@ export const Navigation: StoryObj<typeof App> = {
     await expect(
       await canvas.findByRole("heading", { name: "Character Auswahl" }),
     ).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "Monster" }));
+    await expect(
+      canvas.getByRole("heading", { name: "Ork-Soldat" }),
+    ).toBeVisible();
   },
 };
 

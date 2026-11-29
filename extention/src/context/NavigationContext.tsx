@@ -1,7 +1,7 @@
 import { confirmDiscardChanges } from "../hook/useUnsavedChanges";
 import { createContext, type ReactNode, useState } from "react";
 
-export type Site = "sheet" | "notes" | "characters";
+export type Site = "sheet" | "notes" | "characters" | "monsters";
 
 interface NavigationContextValue {
   currentSite: Site;

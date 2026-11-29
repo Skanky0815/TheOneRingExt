@@ -2,6 +2,7 @@ import { ImageBuilder } from "@owlbear-rodeo/sdk/lib/builders/ImageBuilder";
 import { ImageUploadBuilder } from "@owlbear-rodeo/sdk/lib/builders/ImageUploadBuilder";
 import type { ImageContent, ImageGrid, Item } from "@owlbear-rodeo/sdk";
 import type PlayerApi from "@owlbear-rodeo/sdk/lib/api/PlayerApi";
+import type { ContextMenuItem } from "@owlbear-rodeo/sdk";
 import { resetTokenAssets } from "./tokenAssetCache";
 import { fn } from "storybook/test";
 
@@ -10,6 +11,11 @@ const listeners = new Map<string, Set<(message: Message) => void>>();
 export let sceneItems: Item[] = [];
 const itemListeners = new Set<(items: Item[]) => void>();
 const readyListeners = new Set<(ready: boolean) => void>();
+const playerListeners = new Set<() => void>();
+export function changeMonsterRole(role: "GM" | "PLAYER") {
+  obr.player.getRole.mockResolvedValue(role);
+  playerListeners.forEach((callback) => callback());
+}
 export function replaceSceneItems(items: Item[]) {
   sceneItems = structuredClone(items);
   itemListeners.forEach((callback) => callback(structuredClone(sceneItems)));
@@ -32,6 +38,13 @@ const obr = {
     getId: fn(async () => "storybook-player"),
     hasPermission: fn(async (_permission: string) => true),
     setName: fn(async (_name: string) => {}),
+    getRole: fn(async (): Promise<"GM" | "PLAYER"> => "GM"),
+    onChange: fn((callback: () => void) => {
+      playerListeners.add(callback);
+      return () => {
+        playerListeners.delete(callback);
+      };
+    }),
   },
   notification: {
     show: fn(async (_message: string, _variant?: string) => "notification"),
@@ -51,7 +64,11 @@ const obr = {
           itemListeners.delete(callback);
         };
       }),
-      getItems: fn(async () => structuredClone(sceneItems)),
+      getItems: fn(async (ids?: string[]) =>
+        structuredClone(
+          ids ? sceneItems.filter((item) => ids.includes(item.id)) : sceneItems,
+        ),
+      ),
       addItems: fn(async (items: Item[]) => {
         replaceSceneItems([...sceneItems, ...items]);
       }),
@@ -79,6 +96,10 @@ const obr = {
     inverseTransformPoint: fn(async (point: { x: number; y: number }) => point),
   },
   action: { close: fn(async () => {}) },
+  contextMenu: {
+    create: fn(async (_item: ContextMenuItem) => {}),
+    remove: fn(async (_id: string) => {}),
+  },
   popover: {
     open: fn(async (_options: unknown) => {}),
     close: fn(async (_id: string) => {}),
@@ -103,6 +124,12 @@ export function resetObr() {
   listeners.clear();
   itemListeners.clear();
   readyListeners.clear();
+  playerListeners.clear();
+  obr.player.getRole.mockReset();
+  obr.player.getRole.mockResolvedValue("GM");
+  obr.player.onChange.mockClear();
+  obr.contextMenu.create.mockClear();
+  obr.contextMenu.remove.mockClear();
   sceneItems = [];
   resetTokenAssets();
   obr.scene.isReady.mockReset();
@@ -110,8 +137,10 @@ export function resetObr() {
   obr.scene.onReadyChange.mockClear();
   obr.scene.items.onChange.mockClear();
   obr.scene.items.getItems.mockReset();
-  obr.scene.items.getItems.mockImplementation(async () =>
-    structuredClone(sceneItems),
+  obr.scene.items.getItems.mockImplementation(async (ids?: string[]) =>
+    structuredClone(
+      ids ? sceneItems.filter((item) => ids.includes(item.id)) : sceneItems,
+    ),
   );
   obr.scene.items.addItems.mockClear();
   obr.scene.items.updateItems.mockClear();

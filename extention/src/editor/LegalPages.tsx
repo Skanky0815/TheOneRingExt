@@ -37,11 +37,11 @@ export function LegalPages({
         <Typography variant="h3">KI-generierte Illustrationen</Typography>
         <Typography>
           Die Kultur-, Berufungs-, Ausrüstungs- und Gönnerillustrationen sowie
-          die mitgelieferten Heldenporträts wurden mit OpenAI Imagegen erzeugt
-          und für diese Anwendung aufbereitet. Sie sind künstlerische
-          Interpretationen und keine offiziellen Illustrationen der
-          Rechteinhaber. Eigene hochgeladene Porträts stammen von den jeweiligen
-          Nutzern.
+          die mitgelieferten Heldenporträts und Monsterbilder wurden mit OpenAI
+          Imagegen erzeugt und für diese Anwendung aufbereitet. Sie sind
+          künstlerische Interpretationen und keine offiziellen Illustrationen
+          der Rechteinhaber. Eigene hochgeladene Porträts stammen von den
+          jeweiligen Nutzern.
         </Typography>
         <Typography variant="h3">Der Eine Ring und Mittelerde</Typography>
         <Typography>

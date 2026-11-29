@@ -1,0 +1,322 @@
+{
+  "generator": "OpenAI Imagegen (built-in)",
+  "date": "2026-11-29",
+  "images": [
+    {
+      "id": "orc-soldier-ambience",
+      "file": "extention/src/assets/img/monsters/orc-soldier-ambience.webp",
+      "source": "exec-6feb461c-e715-4777-8fd8-f22d4259228c.png",
+      "revision": "film-hunched-2026-11-29",
+      "bytes": 171090,
+      "sha256": "24392b9c0a9de93b3de615fc26f6c0820a29bc16255a11709625e1cedadb2b86",
+      "sourceSha256": "4d09b778147d409447f5f61fc3c9c691b9b9dd9b05f9c428071d61990ec6b05a",
+      "previous": [
+        {
+          "id": "orc-soldier-ambience",
+          "file": "extention/src/assets/img/monsters/orc-soldier-ambience.webp",
+          "bytes": 224626,
+          "sha256": "bb2aa200ef1b137586be5410e06ea1334a0bc872d3f43aa6becef38f5c25932d",
+          "source": "exec-23a6856a-93c0-4cca-9e65-09e49c0fa97a.png",
+          "sourceSha256": "999b135bf63a476f2d26a3f9ec8718589fa5147108d9c625ca88a594c0194400"
+        }
+      ]
+    },
+    {
+      "id": "goblin-archer-ambience",
+      "file": "extention/src/assets/img/monsters/goblin-archer-ambience.webp",
+      "source": "exec-85cecab0-a90a-4d76-b1f7-3eb1c4c67144.png",
+      "revision": "film-hunched-2026-11-29",
+      "bytes": 191292,
+      "sha256": "d0e904a9ba2c150bafb20a6f8eadc54da669c4dd77a769551a8007cc95388c70",
+      "sourceSha256": "00a6216cf8c10cb34571e2d07071a058e2af568ea129eced3af41071130a0072",
+      "previous": [
+        {
+          "id": "goblin-archer-ambience",
+          "file": "extention/src/assets/img/monsters/goblin-archer-ambience.webp",
+          "source": "exec-dd6220eb-3b96-4ea5-a9c7-704e222610ff.png",
+          "bytes": 232462,
+          "sha256": "cee9503de8c5c4c60c0cc7e5be2b9a728a7d809bbf2bfd860fdecfaf7b3b1575",
+          "sourceSha256": "9ddb787c37e05b7ddca52e9c0569d8f00ea84a1a6f410a36f0b680505c8079fe"
+        }
+      ]
+    },
+    {
+      "id": "orc-guard-ambience",
+      "file": "extention/src/assets/img/monsters/orc-guard-ambience.webp",
+      "source": "exec-ae68313e-fefe-4de0-a427-4424271b62fc.png",
+      "revision": "film-varied-2026-11-29",
+      "bytes": 136298,
+      "sha256": "7969e4cdbaa775b203f7bcdb08db5b8f56c6ae8e3d40d594ae5b9c6bb5c16c7a",
+      "sourceSha256": "35f84a4e88b91306819901e0111fe7cc161eaa9228fc33a5630cae29f8f98457",
+      "previous": [
+        {
+          "id": "orc-guard-ambience",
+          "file": "extention/src/assets/img/monsters/orc-guard-ambience.webp",
+          "source": "exec-036a1d1a-20f5-4923-8f63-1ea4a862bddf.png",
+          "revision": "film-hunched-2026-11-29",
+          "bytes": 160502,
+          "sha256": "514851f9268ec276300691d70fbba2511fd42440286fa6fff1b56d31661e325a",
+          "sourceSha256": "4aeab357681e4d3685e32a65cda33855100caa5cf41722988ab7e22e08c5a82b",
+          "previous": [
+            {
+              "id": "orc-guard-ambience",
+              "file": "extention/src/assets/img/monsters/orc-guard-ambience.webp",
+              "source": "exec-f37443ae-a1ce-42ca-9ebd-8ba8c7cf80c7.png",
+              "bytes": 315266,
+              "sha256": "782e2d79af495704f0b24658bd8c2c33bac23ef626bf9cf8f7457414d5dcf1dd",
+              "sourceSha256": "00417082b83f5278ada89b8196bb3c149a61ca15df1b3d041f3f0a50d214b97a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orc-chieftain-ambience",
+      "file": "extention/src/assets/img/monsters/orc-chieftain-ambience.webp",
+      "source": "exec-56b68138-7078-407d-a6fb-f393260207c7.png",
+      "revision": "film-hunched-2026-11-29",
+      "bytes": 146420,
+      "sha256": "fb3e53d3a13e4364d63949068f94716008a782e4f12cb509e80d36c0f636454b",
+      "sourceSha256": "964dea3422416277913de61e6fb595adf40b1032b44ccb4ad06b8a71b850ac1d",
+      "previous": [
+        {
+          "id": "orc-chieftain-ambience",
+          "file": "extention/src/assets/img/monsters/orc-chieftain-ambience.webp",
+          "source": "exec-192c021f-4331-48ef-a9cb-ba9a259794e3.png",
+          "bytes": 252654,
+          "sha256": "5c8412dcbe00f9871654785ee6e9fbd32bc501133507ede744be269e350b723f",
+          "sourceSha256": "804406adc422cb0d11474f3ad36095a1246e041934dce7b961cf0b8bbe322c99"
+        }
+      ]
+    },
+    {
+      "id": "great-orc-bodyguard-ambience",
+      "file": "extention/src/assets/img/monsters/great-orc-bodyguard-ambience.webp",
+      "source": "exec-80b2803d-615b-4c12-81bb-bd4bcd7bf40c.png",
+      "revision": "film-varied-2026-11-29",
+      "bytes": 123794,
+      "sha256": "c1a26e514ccf2b2fac29d0fa00816f8ef13f3697d0da25fa5b6e799af4f0c31b",
+      "sourceSha256": "9467ca3d70727e1f0a25198d8c22116b4b4187439af921ca582ea8d1ed98b978",
+      "previous": [
+        {
+          "id": "great-orc-bodyguard-ambience",
+          "file": "extention/src/assets/img/monsters/great-orc-bodyguard-ambience.webp",
+          "source": "exec-0e71d767-c88f-4de0-8d55-df44a74df07d.png",
+          "revision": "film-hunched-2026-11-29",
+          "bytes": 140906,
+          "sha256": "900a34c438f288d5157f61b6be607d9ffade259ca46d8d7c4d079cd48646fcb7",
+          "sourceSha256": "ffd1261899cac1e99eb8502e5b5ba62a2f8293bcbf045b559601597b94822f87",
+          "previous": [
+            {
+              "id": "great-orc-bodyguard-ambience",
+              "file": "extention/src/assets/img/monsters/great-orc-bodyguard-ambience.webp",
+              "source": "exec-5690e4b5-8e4b-4e9d-a449-e10b75040672.png",
+              "bytes": 228080,
+              "sha256": "efeb09978d3d5cba83bd5a3ca21d3ec4e81d2bb8adad5fc9a93b3b12c0caefb6",
+              "sourceSha256": "d779481f09203c2859fbc7fa366af58d808a3b769b233be113b5a447200afa13"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "great-orc-chieftain-ambience",
+      "file": "extention/src/assets/img/monsters/great-orc-chieftain-ambience.webp",
+      "source": "exec-f95314f9-41a7-4c0d-9a09-77fc6a73f77b.png",
+      "revision": "film-hunched-2026-11-29",
+      "bytes": 129060,
+      "sha256": "53aa5232ea5df3a8e558d0234eeb502570f54df3321c25c94ecb6ae886f2f2e4",
+      "sourceSha256": "ffc7be7a0336f9b5f4f3cc79e2fc9eef526b045344bed2ff8bcdd2a3085e62e8",
+      "previous": [
+        {
+          "id": "great-orc-chieftain-ambience",
+          "file": "extention/src/assets/img/monsters/great-orc-chieftain-ambience.webp",
+          "source": "exec-0b26160b-a080-459d-8be1-ced1861040fb.png",
+          "bytes": 252200,
+          "sha256": "4678c3f195d1a1103d3051a99f43083de71b1592914912b1d88ea441cd92f5d1",
+          "sourceSha256": "fdc48a7127d3a0d7283519d9376266a265b8c23c47ff85f6c09e241f6743bae6"
+        }
+      ]
+    },
+    {
+      "id": "goblin-archer-token",
+      "file": "extention/public/monsters/goblin-archer-token.png",
+      "source": "exec-507b607b-6255-4ac1-b9c6-2583f0e5d534.png",
+      "revision": "film-2026-11-29",
+      "bytes": 400882,
+      "sha256": "62a82fda2d86237bb07de239e1bab209919e9a4890c823c848c93ec31e6dda7e",
+      "sourceSha256": "b5d02abbc82269c7eb468c946373b1ab6dac19aa233f02c8ceac3f8b8849a37f",
+      "previous": [
+        {
+          "id": "goblin-archer-token",
+          "file": "extention/public/monsters/goblin-archer-token.png",
+          "source": "exec-fd984732-18c8-4428-999b-b854635fc7dd.png",
+          "revision": "tolkien-2026-11-29",
+          "bytes": 385717,
+          "sha256": "98f415fd857f520a649c8632ff2e5b6b7fd572f0be26855ddb9972d13732e60c",
+          "sourceSha256": "334d3f99f596656136ccbfc121758d6a38b2c1b449e2f1b8b17f9afd99d499b6",
+          "previous": [
+            {
+              "id": "goblin-archer-token",
+              "file": "extention/public/monsters/goblin-archer-token.png",
+              "source": "exec-86da8526-6254-42be-91fc-01c2c2bb358b.png",
+              "bytes": 347755,
+              "sha256": "7d8e9d7a554c19af3a26d7954a17f2f186a3c440e586ef072e1f7594b44359d4",
+              "sourceSha256": "6bee11e869e6ac9c40c97089e03b7ba56f61ec6b1d4a35b0d8fb42e0e67a6460"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orc-soldier-token",
+      "file": "extention/public/monsters/orc-soldier-token.png",
+      "source": "exec-850dbbe8-3148-4b7b-a6f9-90250eca025a.png",
+      "revision": "film-2026-11-29",
+      "bytes": 347692,
+      "sha256": "b001501cb3927b9571390a253d386689449a572f4f74f28e00bc6869459722c5",
+      "sourceSha256": "fa1c0dc84c67ea3f3436e15813ad87f6317f20c26f69291c2b1a023172a5b8fc",
+      "previous": [
+        {
+          "id": "orc-soldier-token",
+          "file": "extention/public/monsters/orc-soldier-token.png",
+          "source": "exec-cfe7d712-c03f-459e-aeff-8c0be8e41a1d.png",
+          "revision": "tolkien-2026-11-29",
+          "bytes": 306258,
+          "sha256": "7e6c0d883aa5d6ce7a245bf94a6c06cffbdb2b6430291419e9027c53d4d81456",
+          "sourceSha256": "6f3f95b4727698e343eb2c3731cb71b0a949ad590de0918467f076fbb1944012",
+          "previous": [
+            {
+              "id": "orc-soldier-token",
+              "file": "extention/public/monsters/orc-soldier-token.png",
+              "bytes": 408694,
+              "sha256": "87b217679b90ab525c332fbdb177c2b3a55fcb3b6b33f6d92fdc5c03c1f5c024",
+              "source": "exec-56b5384e-ce39-4240-a02c-9503d47a772d.png",
+              "sourceSha256": "3ace338fe30384af9f6d237d3df2b6164929f53c4aa4bc7b07f267390c571cd8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orc-guard-token",
+      "file": "extention/public/monsters/orc-guard-token.png",
+      "source": "exec-a280af21-c172-4d98-9e11-29ff82f56d1d.png",
+      "revision": "film-2026-11-29",
+      "bytes": 372829,
+      "sha256": "9fa4b7bebbccaa671becdc95022e974019d7ddff00d8dd3b9d39c33c22b13591",
+      "sourceSha256": "5d88573d5c6cce4b8441e6f57f02b346a9a50898c45a223eb72452a78c99e653",
+      "previous": [
+        {
+          "id": "orc-guard-token",
+          "file": "extention/public/monsters/orc-guard-token.png",
+          "source": "exec-7cd54815-655a-4c4c-a966-28e8417e7658.png",
+          "revision": "tolkien-2026-11-29",
+          "bytes": 338432,
+          "sha256": "c3d875fc9cd943b12b21f1f2ed0086eb7ee7e919fc551c0ddeea5a870381b106",
+          "sourceSha256": "da15c5b5923a5fa2eb9b1f7b029b625c22b730f44dde207b1e989fb9209a541f",
+          "previous": [
+            {
+              "id": "orc-guard-token",
+              "file": "extention/public/monsters/orc-guard-token.png",
+              "source": "exec-146c68ec-7c7c-4457-9a1c-09f4f8af3c47.png",
+              "bytes": 406800,
+              "sha256": "b80740b9a02c313616e7da63703762fb92e99f295f07b7d87652520c1af7093b",
+              "sourceSha256": "755ca3d9231a3d322c7a93416b57bf0e74bef0eceefbc9398fc9c2e4317fe58d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orc-chieftain-token",
+      "file": "extention/public/monsters/orc-chieftain-token.png",
+      "source": "exec-9ffbdc6f-e037-416c-a54a-a9967b757592.png",
+      "revision": "film-2026-11-29",
+      "bytes": 379653,
+      "sha256": "4c82c8326d5be8a2ec7223bb88f522a62cc7a17ae97076d65a86c5ff5d3df566",
+      "sourceSha256": "15796075f0241e85fdd1cf018f24b9421e3977ab90b4d94f1ded4a9353b1b858",
+      "previous": [
+        {
+          "id": "orc-chieftain-token",
+          "file": "extention/public/monsters/orc-chieftain-token.png",
+          "source": "exec-62db95be-f19a-4e58-961b-b2bafa7d2cf8.png",
+          "revision": "tolkien-2026-11-29",
+          "bytes": 353708,
+          "sha256": "fc81721c71385d2012bc390304bfd82f993a0a80385582735a976b32cf888c3c",
+          "sourceSha256": "731506306a17e6532d92a14f097d64d6845017d1a406725dd3296856c1e60d5f",
+          "previous": [
+            {
+              "id": "orc-chieftain-token",
+              "file": "extention/public/monsters/orc-chieftain-token.png",
+              "source": "exec-2152c042-be5f-45e4-a7e9-1dedd4f5da68.png",
+              "bytes": 388046,
+              "sha256": "b00eaa043721e70b51deec6d2a403fc2c721cc9835cf8878e546a16a96398326",
+              "sourceSha256": "96da99c79d4710c5bef484b8f07252cc8dcdc2ec4436425fc3691740f3f569d0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "great-orc-bodyguard-token",
+      "file": "extention/public/monsters/great-orc-bodyguard-token.png",
+      "source": "exec-204a11cf-4f79-440a-9a7d-750a19a7a5dd.png",
+      "revision": "film-2026-11-29",
+      "bytes": 373425,
+      "sha256": "ef22f1c99e7a1524fdf54df127eddcd950c7e5f7a031186829b65eb2277d222a",
+      "sourceSha256": "4f9c8ad29fe409177f4b99eb15b78221da5933dab27fa087d783c382e60eff6a",
+      "previous": [
+        {
+          "id": "great-orc-bodyguard-token",
+          "file": "extention/public/monsters/great-orc-bodyguard-token.png",
+          "source": "exec-95e5061a-7a94-4f39-bac2-3a5a0d5290c0.png",
+          "revision": "tolkien-2026-11-29",
+          "bytes": 320944,
+          "sha256": "6872c98a109e6a17bb4e8668a3873e5fc79879c0ac7ab64a460768a3d040992e",
+          "sourceSha256": "57c55d9bab8badb11d58cdaf7c689f78ea4a9b3a19a9549bbfc52267f13ea520",
+          "previous": [
+            {
+              "id": "great-orc-bodyguard-token",
+              "file": "extention/public/monsters/great-orc-bodyguard-token.png",
+              "source": "exec-fc2b1a5a-4f80-43bb-9c1b-939542b03078.png",
+              "bytes": 418036,
+              "sha256": "c5e77bb7b035427e5348f53fc28d660d410aea3ef5ea607a3a8ca4a4ceb748e1",
+              "sourceSha256": "1e69ef539294922f3bcfd02f5f4665cadf5d7ca596d73d4e7a027eb4e407f2e3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "great-orc-chieftain-token",
+      "file": "extention/public/monsters/great-orc-chieftain-token.png",
+      "source": "exec-0ea8fb59-7db0-4c8a-a0a8-9fb1fcfe4310.png",
+      "revision": "film-2026-11-29",
+      "bytes": 395643,
+      "sha256": "5e1ba63e5108001adb9f9a362366b28d1c27fc5d827a3982ccb81d9f01a10011",
+      "sourceSha256": "4ce72eadd0d307f7a4a54c64a841ad554f2e0d54a39a6bda6788ec1024dfd87b",
+      "previous": [
+        {
+          "id": "great-orc-chieftain-token",
+          "file": "extention/public/monsters/great-orc-chieftain-token.png",
+          "source": "exec-19eb867c-d506-43ac-b0b8-dff81d0f0947.png",
+          "revision": "tolkien-2026-11-29",
+          "bytes": 326540,
+          "sha256": "40ac18195b38f5572e724f3122713183a102815dd9e98fc7d881a7cedf96aba5",
+          "sourceSha256": "b13a6c9f8421200eb3ae1c4915bc496027d2d497d9f54e4b3e7c25d7ceaadc39",
+          "previous": [
+            {
+              "id": "great-orc-chieftain-token",
+              "file": "extention/public/monsters/great-orc-chieftain-token.png",
+              "source": "exec-3ca9afa6-4daf-4a34-9062-5abe59f82da8.png",
+              "bytes": 401881,
+              "sha256": "cd489dd9477fa3cc006016a24ef6a4a6b2177eec9db5d57ded45810e229772ba",
+              "sourceSha256": "6a2970871907498b4c62a6e62c94aa285690f59c60f911ed94998be0a71b7c0a"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -46,6 +46,10 @@ einmalige Verknüpfung mit einem Owlbear-Bild erforderlich.
 
 ## Aktueller Stand
 
+- **Monster:** Sechs Ork-Profile mit eigenen Tokens, Ambientebildern und Infoansicht; die Spielleitung
+  kann mehrere Exemplare platzieren und Werte/Fähigkeiten einsehen. Spieler sehen
+  Bild und Beschreibung. Noch keine automatische Kampf- oder Schadensabwicklung.
+  [Ablauf und Grenzen](extention/src/monsters/README.md).
 - **Charaktererstellung:** Schrittweiser Ablauf mit Kultur, Berufung,
   Erfahrungspunkten, Ausrüstung, Anfangsbelohnung und Namen.
 - **Heldenverwaltung:** Charaktere anzeigen, einem Raum zuordnen und löschen;
@@ -169,7 +173,7 @@ npm run check:pages
 ```
 
 `build:pages` baut nach `extention/dist/` mit `/TheOneRingExt/` als Basispfad.
-Enthalten sind `index.html`, `charater-create.html`, `editor/index.html`,
+Enthalten sind `index.html`, `charater-create.html`, `editor/index.html`, `monster-info.html`,
 die Würfelseiten, Manifest und Assets.
 Für einen anderen Pfad: `VITE_BASE_PATH=/anderer-pfad/ npm run build` und
 anschließend mit demselben `VITE_BASE_PATH` `npm run check:pages` ausführen.

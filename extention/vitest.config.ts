@@ -24,6 +24,7 @@ export default defineConfig({
           include: [
             "storybook/theming",
             "@mui/icons-material/Add",
+            "@mui/icons-material/AddLocationAltOutlined",
             "@mui/icons-material/ArrowForward",
             "@mui/icons-material/Check",
             "@mui/icons-material/Close",

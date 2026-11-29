@@ -1,0 +1,96 @@
+{
+  "generator": "OpenAI Imagegen (built-in)",
+  "date": "2026-11-29",
+  "images": [
+    {
+      "id": "goblin-archer-token",
+      "monsterId": "goblin-archer",
+      "kind": "token",
+      "prompt": "Use case: stylized-concept. Asset type: original tabletop monster portrait token, Bilwiss-Bogenschütze. Reference image is ONLY a STYLE reference; create a different individual with a different face, not a copy of this soldier. Subject: A small wiry goblin archer with a distinctly narrow angular face, grey green skin, long pointed ears, sharp watchful eyes, broken nose, sparse black hair under a ragged brown hood, stitched leather hunting jerkin and a small quiver visible behind the shoulder. No helmet. Clearly smaller and leaner than a common orc soldier. Match the reference's exquisite traditional watercolor washes, fine brown ink linework, textured pigment, muted earthy ochre, charcoal, rusty iron and desaturated olive palette. Square centered head and upper shoulders with generous fully transparent margin on EVERY side. Readable silhouette at small token size. Three-quarter frontal portrait, anatomically believable. NO hands, weapons, bows, shields, sticks, frames, circles, scenery, text, logos or watermark. TRUE TRANSPARENT background.",
+      "source": "exec-86da8526-6254-42be-91fc-01c2c2bb358b.png",
+      "file": "extention/public/monsters/goblin-archer-token.png",
+      "reference": "extention/public/monsters/orc-soldier-token.png"
+    },
+    {
+      "id": "orc-guard-token",
+      "monsterId": "orc-guard",
+      "kind": "token",
+      "prompt": "Use case: stylized-concept. Asset type: original tabletop monster portrait token, Ork-Wächter. Reference image is ONLY a STYLE reference; create a different individual with a different face, not a copy of this soldier. Subject: A sturdy resolute orc guard with a broad square dark olive face, short blunt tusks, thick neck, heavy iron nasal helmet enclosing cheeks, overlapping dull iron plates over chainmail and a dark leather collar. Distinct rounded face and vigilant eyes. Ordinary orc, not a giant. Match the reference's exquisite traditional watercolor washes, fine brown ink linework, textured pigment, muted earthy ochre, charcoal, rusty iron and desaturated olive palette. Square centered head and upper shoulders with generous fully transparent margin on EVERY side. Readable silhouette at small token size. Three-quarter frontal portrait, anatomically believable. NO hands, weapons, bows, shields, sticks, frames, circles, scenery, text, logos or watermark. TRUE TRANSPARENT background.",
+      "source": "exec-146c68ec-7c7c-4457-9a1c-09f4f8af3c47.png",
+      "file": "extention/public/monsters/orc-guard-token.png",
+      "reference": "extention/public/monsters/orc-soldier-token.png"
+    },
+    {
+      "id": "orc-chieftain-token",
+      "monsterId": "orc-chieftain",
+      "kind": "token",
+      "prompt": "Use case: stylized-concept. Asset type: original tabletop monster portrait token, Ork-Häuptling. Reference image is ONLY a STYLE reference; create a different individual with a different face, not a copy of this soldier. Subject: A battle-scarred cunning orc chieftain with a long severe ochre grey face, one cloudy blind eye, a deep old scar across forehead, large crooked lower tusks, a battered blackened iron helmet with a modest serrated ridge, well maintained stolen chainmail and a dark red worn leather mantle. Older, ruthless, visibly authoritative, not a giant. Match the reference's exquisite traditional watercolor washes, fine brown ink linework, textured pigment, muted earthy ochre, charcoal, rusty iron and desaturated olive palette. Square centered head and upper shoulders with generous fully transparent margin on EVERY side. Readable silhouette at small token size. Three-quarter frontal portrait, anatomically believable. NO hands, weapons, bows, shields, sticks, frames, circles, scenery, text, logos or watermark. TRUE TRANSPARENT background.",
+      "source": "exec-2152c042-be5f-45e4-a7e9-1dedd4f5da68.png",
+      "file": "extention/public/monsters/orc-chieftain-token.png",
+      "reference": "extention/public/monsters/orc-soldier-token.png"
+    },
+    {
+      "id": "great-orc-bodyguard-token",
+      "monsterId": "great-orc-bodyguard",
+      "kind": "token",
+      "prompt": "Use case: stylized-concept. Asset type: original tabletop monster portrait token, Großer Ork-Leibwächter. Reference image is ONLY a STYLE reference; create a different individual with a different face, not a copy of this soldier. Subject: A massive Great Orc bodyguard with a huge thick-boned wide face, slate olive skin, heavy brow and small alert eyes, blunt broad nose, thick lower tusks, an enclosed dark iron guardsman's helmet with broad cheek plates, dense chainmail coif and heavy layered iron shoulder protection. Powerful compact thick neck. Quiet ferocious watchfulness, no crown or decorative chief crest. Match the reference's exquisite traditional watercolor washes, fine brown ink linework, textured pigment, muted earthy ochre, charcoal, rusty iron and desaturated olive palette. Square centered head and upper shoulders with generous fully transparent margin on EVERY side. Readable silhouette at small token size. Three-quarter frontal portrait, anatomically believable. NO hands, weapons, bows, shields, sticks, frames, circles, scenery, text, logos or watermark. TRUE TRANSPARENT background.",
+      "source": "exec-fc2b1a5a-4f80-43bb-9c1b-939542b03078.png",
+      "file": "extention/public/monsters/great-orc-bodyguard-token.png",
+      "reference": "extention/public/monsters/orc-soldier-token.png"
+    },
+    {
+      "id": "great-orc-chieftain-token",
+      "monsterId": "great-orc-chieftain",
+      "kind": "token",
+      "prompt": "Use case: stylized-concept. Asset type: original tabletop monster portrait token, Großer Ork-Häuptling. Reference image is ONLY a STYLE reference; create a different individual with a different face, not a copy of this soldier. Subject: An imposing ancient Great Orc warlord, uniquely craggy asymmetrical broad face, dark ash green skin, broken right tusk and prominent left tusk, scarred furrowed brow and cold intelligent amber eyes, a heavy black iron helmet with a tall angular blade-like crest, richly battered iron armour and a coarse black fur collar. Largest and most intimidating head and shoulders, cunning authority rather than mindless rage. Match the reference's exquisite traditional watercolor washes, fine brown ink linework, textured pigment, muted earthy ochre, charcoal, rusty iron and desaturated olive palette. Square centered head and upper shoulders with generous fully transparent margin on EVERY side. Readable silhouette at small token size. Three-quarter frontal portrait, anatomically believable. NO hands, weapons, bows, shields, sticks, frames, circles, scenery, text, logos or watermark. TRUE TRANSPARENT background.",
+      "source": "exec-3ca9afa6-4daf-4a34-9062-5abe59f82da8.png",
+      "file": "extention/public/monsters/great-orc-chieftain-token.png",
+      "reference": "extention/public/monsters/orc-soldier-token.png"
+    },
+    {
+      "id": "goblin-archer-ambience",
+      "monsterId": "goblin-archer",
+      "kind": "ambience",
+      "prompt": "Use case: illustration-story. Asset type: original wide landscape monster ambience illustration for Bilwiss-Bogenschütze. The reference is the SAME specific character to preserve: its exact face, helmet or hood, clothing, skin, tusks and proportions. Scene: A small wiry goblin archer stands on a ledge inside a vast limestone cavern, watching a rocky pass through a narrow cave opening. Ragged brown hood and leather jerkin, quiver on back, one realistically sized horn bow held lowered naturally in one hand, no drawn arrow. Cool blue cave light with a single warm torch far behind. Match the portrait's traditional watercolor and expressive brown ink linework, textured washes on parchment, muted earthy ochre, charcoal, slate blue, rusty iron and desaturated olive. Character fully visible in a naturally proportioned environment. Coherent 3:2 landscape composition, same head-to-body identity as the portrait, anatomically correct hands and no weapons protruding from shoulders. Background painted all the way to image edges. No text, letters, logos, watermark, borders or copied book illustration.",
+      "source": "exec-dd6220eb-3b96-4ea5-a9c7-704e222610ff.png",
+      "file": "extention/src/assets/img/monsters/goblin-archer-ambience.webp",
+      "reference": "exec-86da8526-6254-42be-91fc-01c2c2bb358b.png"
+    },
+    {
+      "id": "orc-guard-ambience",
+      "monsterId": "orc-guard",
+      "kind": "ambience",
+      "prompt": "Use case: illustration-story. Asset type: original wide landscape monster ambience illustration for Ork-Wächter. The reference is the SAME specific character to preserve: its exact face, helmet or hood, clothing, skin, tusks and proportions. Scene: The sturdy orc guard stands at an iron-banded fortified gate in an underground stone hall. Heavy nasal helmet and iron armour, a strong weathered round shield on his left forearm and one realistically sized curved sword held down in his right hand. An alert stationary guarding stance, warm torchlight, worn stone carvings and deep shadows. Match the portrait's traditional watercolor and expressive brown ink linework, textured washes on parchment, muted earthy ochre, charcoal, slate blue, rusty iron and desaturated olive. Character fully visible in a naturally proportioned environment. Coherent 3:2 landscape composition, same head-to-body identity as the portrait, anatomically correct hands and no weapons protruding from shoulders. Background painted all the way to image edges. No text, letters, logos, watermark, borders or copied book illustration.",
+      "source": "exec-f37443ae-a1ce-42ca-9ebd-8ba8c7cf80c7.png",
+      "file": "extention/src/assets/img/monsters/orc-guard-ambience.webp",
+      "reference": "exec-146c68ec-7c7c-4457-9a1c-09f4f8af3c47.png"
+    },
+    {
+      "id": "orc-chieftain-ambience",
+      "monsterId": "orc-chieftain",
+      "kind": "ambience",
+      "prompt": "Use case: illustration-story. Asset type: original wide landscape monster ambience illustration for Ork-Häuptling. The reference is the SAME specific character to preserve: its exact face, helmet or hood, clothing, skin, tusks and proportions. Scene: The scarred older orc chief stands at a ruined stone watchpost overlooking a rough empty orc encampment at dusk. Blackened ridged helmet, dark red worn leather mantle and stolen chainmail. One spear planted firmly beside him and held in one hand, other hand resting naturally at belt. No additional people. Storm clouds and campfire smoke. Match the portrait's traditional watercolor and expressive brown ink linework, textured washes on parchment, muted earthy ochre, charcoal, slate blue, rusty iron and desaturated olive. Character fully visible in a naturally proportioned environment. Coherent 3:2 landscape composition, same head-to-body identity as the portrait, anatomically correct hands and no weapons protruding from shoulders. Background painted all the way to image edges. No text, letters, logos, watermark, borders or copied book illustration.",
+      "source": "exec-192c021f-4331-48ef-a9cb-ba9a259794e3.png",
+      "file": "extention/src/assets/img/monsters/orc-chieftain-ambience.webp",
+      "reference": "exec-2152c042-be5f-45e4-a7e9-1dedd4f5da68.png"
+    },
+    {
+      "id": "great-orc-bodyguard-ambience",
+      "monsterId": "great-orc-bodyguard",
+      "kind": "ambience",
+      "prompt": "Use case: illustration-story. Asset type: original wide landscape monster ambience illustration for Großer Ork-Leibwächter. The reference is the SAME specific character to preserve: its exact face, helmet or hood, clothing, skin, tusks and proportions. Scene: A massive heavily armoured Great Orc bodyguard stands watch in a broad stone doorway in a subterranean fortress hall. Dense chainmail and dark enclosed cheek-plated helmet. One long heavy battle axe held naturally lowered beside him, blade outside the body silhouette. Huge thick neck, broad frame and powerful proportions. Dim torchlight and worn stone steps. Match the portrait's traditional watercolor and expressive brown ink linework, textured washes on parchment, muted earthy ochre, charcoal, slate blue, rusty iron and desaturated olive. Character fully visible in a naturally proportioned environment. Coherent 3:2 landscape composition, same head-to-body identity as the portrait, anatomically correct hands and no weapons protruding from shoulders. Background painted all the way to image edges. No text, letters, logos, watermark, borders or copied book illustration.",
+      "source": "exec-5690e4b5-8e4b-4e9d-a449-e10b75040672.png",
+      "file": "extention/src/assets/img/monsters/great-orc-bodyguard-ambience.webp",
+      "reference": "exec-fc2b1a5a-4f80-43bb-9c1b-939542b03078.png"
+    },
+    {
+      "id": "great-orc-chieftain-ambience",
+      "monsterId": "great-orc-chieftain",
+      "kind": "ambience",
+      "prompt": "Use case: illustration-story. Asset type: original wide landscape monster ambience illustration for Großer Ork-Häuptling. The reference is the SAME specific character to preserve: its exact face, helmet or hood, clothing, skin, tusks and proportions. Scene: The imposing Great Orc warlord sits upright on a rough stone seat in an ancient dark war hall. Tall angular iron helmet crest, black fur collar, heavy battered iron armour and enormous stocky proportions. One heavy curved sword resting diagonally across his knees, his right hand clearly holding its grip, no ambiguous anatomy. A broad headed spear leans separately against the wall. Firelight and looming stone pillars. Match the portrait's traditional watercolor and expressive brown ink linework, textured washes on parchment, muted earthy ochre, charcoal, slate blue, rusty iron and desaturated olive. Character fully visible in a naturally proportioned environment. Coherent 3:2 landscape composition, same head-to-body identity as the portrait, anatomically correct hands and no weapons protruding from shoulders. Background painted all the way to image edges. No text, letters, logos, watermark, borders or copied book illustration.",
+      "source": "exec-0b26160b-a080-459d-8be1-ced1861040fb.png",
+      "file": "extention/src/assets/img/monsters/great-orc-chieftain-ambience.webp",
+      "reference": "exec-3ca9afa6-4daf-4a34-9062-5abe59f82da8.png"
+    }
+  ]
+}

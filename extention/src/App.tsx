@@ -6,6 +6,7 @@ import Sidebar from "./component/Sidebar.tsx";
 import useNavigation from "./hook/useNavigation.ts";
 import { CharacterSheetProvider } from "./character-sheet/context/CharacterSheetContext.tsx";
 import Characters from "./characters/Characters.tsx";
+import { Monsters } from "./monsters/Monsters";
 import { RollPresentationProvider } from "./character-sheet/roll/RollPresentation";
 export { EXTENSION_ID as ID } from "./libs/extension";
 
@@ -32,6 +33,7 @@ export default function App() {
               </Box>
             )}
             {currentSite === "characters" && <Characters />}
+            {currentSite === "monsters" && <Monsters />}
           </Box>
         </Stack>
       </Container>

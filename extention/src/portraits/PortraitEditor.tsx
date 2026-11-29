@@ -1,5 +1,7 @@
 import { Alert, Avatar, Button, Stack, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
+import OBR from "@owlbear-rodeo/sdk";
+import { linkPortraitAsset, uploadPortraitAsset } from "./portraitAsset";
 import { roundPortrait, type Portrait } from "./portrait";
 
 export function PortraitEditor({
@@ -19,6 +21,7 @@ export function PortraitEditor({
 }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const active = useRef(true),
     locked = useRef(false);
   useEffect(() => {
@@ -27,15 +30,39 @@ export function PortraitEditor({
       active.current = false;
     };
   }, []);
-  const change = async (file?: File) => {
+  const change = async (file?: File, action?: "upload" | "link") => {
     if (locked.current || disabled) return;
     locked.current = true;
     setBusy(true);
     onBusyChange?.(true);
     setError(null);
+    setMessage(null);
     try {
-      const next = file ? await roundPortrait(file) : null;
-      if (active.current) await onChange(next);
+      if (action && portrait) {
+        if (action === "link") {
+          await linkPortraitAsset(portrait);
+          if (active.current)
+            setMessage(
+              "Tokenbild verknüpft. Wähle den Helden aus, um es aufs Spielfeld zu übernehmen.",
+            );
+        } else {
+          await uploadPortraitAsset(portrait);
+          if (active.current)
+            setMessage(
+              "Owlbear-Upload geöffnet. Speichere das Bild im gewünschten Ordner und klicke danach auf „Tokenbild auswählen“.",
+            );
+        }
+      } else {
+        const next = file ? await roundPortrait(file) : null;
+        if (active.current) await onChange(next);
+        if (next && active.current && OBR.isReady) {
+          await uploadPortraitAsset(next);
+          if (active.current)
+            setMessage(
+              "Porträt lokal gespeichert, Owlbear-Upload geöffnet. Speichere das Bild im gewünschten Ordner und klicke danach auf „Tokenbild auswählen“.",
+            );
+        }
+      }
     } catch (cause) {
       if (active.current)
         setError(
@@ -82,6 +109,24 @@ export function PortraitEditor({
             }}
           />
         </Button>
+        {portrait && OBR.isReady && (
+          <>
+            <Button
+              size="small"
+              disabled={disabled || busy}
+              onClick={() => void change(undefined, "upload")}
+            >
+              In Owlbear speichern
+            </Button>
+            <Button
+              size="small"
+              disabled={disabled || busy}
+              onClick={() => void change(undefined, "link")}
+            >
+              Tokenbild auswählen
+            </Button>
+          </>
+        )}
         {portrait && (
           <Button
             size="small"
@@ -101,6 +146,7 @@ export function PortraitEditor({
       {busy && (
         <Typography role="status">Porträt wird gespeichert …</Typography>
       )}
+      {message && <Alert severity="info">{message}</Alert>}
       {error && <Alert severity="error">{error}</Alert>}
     </Stack>
   );

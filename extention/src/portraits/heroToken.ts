@@ -1,6 +1,5 @@
 import OBR, {
   buildImage,
-  buildImageUpload,
   type Image as TokenImage,
   type ImageContent,
 } from "@owlbear-rodeo/sdk";
@@ -8,9 +7,7 @@ import { v5 as uuidv5 } from "uuid";
 import type { Character } from "../character-sheet/context/CharacterSheetContext";
 import { EXTENSION_ID } from "../libs/extension";
 import { getPlayerScope } from "../libs/playerScope";
-import { portraitBlob, roundPortrait } from "./portrait";
-import { checkSharedPortrait } from "./sharedPortrait";
-import { tokenAssetCache } from "./tokenAssetCache";
+import { getPortraitAsset } from "./portraitAsset";
 
 export const HERO_TOKEN_KEY = `${EXTENSION_ID}/hero-token`;
 const inFlight = new Map<string, Promise<void>>();
@@ -37,7 +34,6 @@ function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
 
 async function portraitImage(
   hero: Character,
-  playerId: string,
   guard: () => Promise<void>,
 ): Promise<ImageContent> {
   if (!hero.portrait)
@@ -50,47 +46,8 @@ async function portraitImage(
         window.location.origin,
       ).href,
     };
-  // Reapply mask for imported PNGs as well. Only these canonical bytes are shared.
-  const portrait = await roundPortrait(portraitBlob(hero.portrait));
-  const digest = Array.from(
-    new Uint8Array(
-      await crypto.subtle.digest(
-        "SHA-256",
-        await portraitBlob(portrait).arrayBuffer(),
-      ),
-    ),
-    (v) => v.toString(16).padStart(2, "0"),
-  ).join("");
-  const key = `${playerId}:${digest}`;
+  const image = await getPortraitAsset(hero.portrait);
   await guard();
-  const cached = await tokenAssetCache(key);
-  await guard();
-  if (cached) {
-    try {
-      return await checkSharedPortrait(cached);
-    } catch (error) {
-      await tokenAssetCache(key, null);
-      throw error;
-    }
-  }
-  const name = `TOR-Portraet-${digest.slice(0, 24)}`;
-  const file = new File([portraitBlob(portrait)], `${name}.png`, {
-    type: "image/png",
-  });
-  await OBR.assets.uploadImages(
-    [buildImageUpload(file).name(name).build()],
-    "CHARACTER",
-  );
-  await guard();
-  const images = await OBR.assets.downloadImages(false, name, "CHARACTER");
-  await guard();
-  const selected = images[0];
-  if (!selected?.image)
-    throw new Error(
-      "Die Owlbear-Bildauswahl wurde abgebrochen. Bitte ein gespeichertes rundes Porträt auswählen.",
-    );
-  const image = await checkSharedPortrait(selected.image);
-  await tokenAssetCache(key, image);
   return image;
 }
 
@@ -136,10 +93,7 @@ async function place(
       throw new Error(
         "Dir fehlen die Rechte zum Erstellen oder Ändern von Charakter-Tokens.",
       );
-    const image = await abortable(
-      portraitImage(hero, scope.playerId, guard),
-      signal,
-    );
+    const image = await abortable(portraitImage(hero, guard), signal);
     await guard();
     if (existing) {
       await OBR.scene.items.updateItems([existing.id], (items) => {

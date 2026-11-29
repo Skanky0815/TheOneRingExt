@@ -23,9 +23,13 @@ export const HochladenErsetzenEntfernen: Story = {
     const image = await canvas.findByRole("img", {
       name: "Porträt von Alaric",
     });
+    await waitFor(() => expect(input).toBeEnabled());
     const first = image.getAttribute("src");
     await userEvent.upload(input, await portraitFile("#aa2244"));
     await waitFor(() => expect(image.getAttribute("src")).not.toBe(first));
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Entfernen" })).toBeEnabled(),
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Entfernen" }));
     await waitFor(() =>
       expect(canvas.queryByRole("img")).not.toBeInTheDocument(),

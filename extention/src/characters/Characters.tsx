@@ -177,10 +177,11 @@ export default function Characters() {
         angelegt.
       </Alert>
       <Typography variant="body2">
-        Beim ersten Platzieren eines Porträts speicherst du es im
-        Owlbear-Bilddialog und wählst anschließend das neue TOR-Porträt aus.
-        Danach wird es automatisch wiederverwendet. Porträtänderungen werden
-        beim nächsten Auswählen auf den Token übernommen.
+        Beim Porträt-Upload speicherst du das runde Bild im Owlbear-Bilddialog.
+        Sobald es dort gespeichert ist, verknüpfst du es über „Tokenbild
+        auswählen“. Die Heldenauswahl verwendet danach das verknüpfte Bild ohne
+        weitere Dialoge. Porträtänderungen werden beim nächsten Auswählen auf
+        den Token übernommen.
       </Typography>
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
         <Button

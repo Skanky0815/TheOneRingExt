@@ -25,7 +25,14 @@ Charakterbogen mit eigenen 3D-Würfeln für Würfelproben.
   Auge, Erfolgszeichen sowie Erschöpft und Verzweifelt.
 - **Porträts und Tokens:** Runde Porträts lokal speichern und mit JSON sichern;
   Helden bei Auswahl ohne neue Duplikate auf dem Spielfeld platzieren. Einmalige
-  Bildfreigabe über die Owlbear-Bilddialoge; Porträt im Charakterbogen hinter dem Ring.
+  Bildfreigabe beim Porträt-Upload über die Owlbear-Bilddialoge; Porträt im Charakterbogen hinter dem Ring.
+  Der Upload-Button speichert zuerst lokal und öffnet dann den Owlbear-Upload.
+  Nach dem Speichern im gewählten Owlbear-Ordner mit „Tokenbild auswählen“
+  das neue `TOR-Portraet-…` verknüpfen. Beide Schritte sind getrennt, da die
+  Upload-API keinen bestätigten Speichererfolg und keine Bildadresse zurückgibt.
+  Die Heldenauswahl öffnet keine Bilddialoge. Bei importierten oder noch nicht
+  verknüpften Porträts zunächst „In Owlbear speichern“ verwenden.
+  Außerhalb von Owlbear bleibt der Upload lokal; JSON-Sicherungen enthalten das Porträt.
 - **Storybook:** 39 Story-Dateien mit Komponentenbeschreibungen, Zuständen,
   Interaktionstests und vollständigem Erstellungsablauf.
 - **Lokale Speicherung:** IndexedDB pro Owlbear-Spieler mit JSON-Export und -Import.

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const { obr, items, callbacks, off } = vi.hoisted(() => {
+const { obr, items, callbacks, off, getPortraitAsset } = vi.hoisted(() => {
   const items: import("@owlbear-rodeo/sdk").Item[] = [];
   const callbacks = new Set<() => void>();
   const off = vi.fn();
@@ -44,15 +44,9 @@ const { obr, items, callbacks, off } = vi.hoisted(() => {
       })),
     },
   };
-  return { obr, items, callbacks, off };
+  return { obr, items, callbacks, off, getPortraitAsset: vi.fn() };
 });
-vi.mock("./portrait", () => ({
-  roundPortrait: async () => ({ dataUrl: "test" }),
-  portraitBlob: () => new Blob(["test"], { type: "image/png" }),
-}));
-vi.mock("./tokenAssetCache", () => ({
-  tokenAssetCache: async () => undefined,
-}));
+vi.mock("./portraitAsset", () => ({ getPortraitAsset }));
 vi.mock("@owlbear-rodeo/sdk", async () => {
   const { ImageBuilder } =
     await import("@owlbear-rodeo/sdk/lib/builders/ImageBuilder");
@@ -143,9 +137,9 @@ describe("Helden-Tokens", () => {
     expect(obr.scene.items.addItems).not.toHaveBeenCalled();
     expect(callbacks.size).toBe(0);
   });
-  it("bricht während der Bildablage ab, entfernt Listener und startet keinen weiteren Dialog", async () => {
+  it("bricht während der Bildprüfung ab, entfernt Listener und startet keinen Dialog", async () => {
     let complete!: () => void;
-    obr.assets.uploadImages.mockImplementationOnce(
+    getPortraitAsset.mockImplementationOnce(
       () =>
         new Promise<void>((resolve) => {
           complete = resolve;
@@ -156,7 +150,7 @@ describe("Helden-Tokens", () => {
       { ...character, portrait: { dataUrl: "test" } },
       controller.signal,
     );
-    await vi.waitFor(() => expect(obr.assets.uploadImages).toHaveBeenCalled());
+    await vi.waitFor(() => expect(getPortraitAsset).toHaveBeenCalled());
     controller.abort();
     await expect(pending).rejects.toThrow("abgebrochen");
     expect(callbacks.size).toBe(0);

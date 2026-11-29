@@ -203,7 +203,13 @@ export const PortraitAndToken: Story = {
         name: "Held Alaric auswählen",
       }),
     );
-    // Cancelling the required asset picker keeps the hero selected without a token.
+    // Hero selection must never open a picker, including for unlinked portraits.
+    await canvas.findByText(/Bitte beim Porträt zuerst in Owlbear speichern/);
+    expect(obr.assets.downloadImages).not.toHaveBeenCalled();
+    expect(obr.assets.uploadImages).toHaveBeenCalledTimes(1);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Tokenbild auswählen" }),
+    );
     await canvas.findByText(/Die Owlbear-Bildauswahl wurde abgebrochen/);
     expect(obr.scene.items.addItems).not.toHaveBeenCalled();
     const { roundPortrait, portraitBlob } =
@@ -230,6 +236,10 @@ export const PortraitAndToken: Story = {
     ]);
     try {
       await userEvent.click(
+        canvas.getByRole("button", { name: "Tokenbild auswählen" }),
+      );
+      await canvas.findByText(/Tokenbild verknüpft/);
+      await userEvent.click(
         canvas.getByRole("button", {
           name: "Held Alaric auswählen",
         }),
@@ -250,6 +260,7 @@ export const PortraitAndToken: Story = {
       );
       expect(obr.scene.items.addItems).toHaveBeenCalledTimes(1);
       expect(obr.assets.uploadImages).toHaveBeenCalledTimes(calls);
+      expect(obr.assets.downloadImages).toHaveBeenCalledTimes(2);
       await userEvent.click(canvas.getByRole("button", { name: "Entfernen" }));
       await waitFor(() =>
         expect(

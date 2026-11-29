@@ -360,6 +360,13 @@ export const PortraitAndToken: Story = {
           canvas.queryByRole("img", { name: "Porträt von Alaric" }),
         ).not.toBeInTheDocument(),
       );
+      // Alle Importwege müssen denselben zurücksetzbaren Storybook-Cache nutzen.
+      const { resetTokenAssets } = await import("../storybook/tokenAssetCache");
+      const { getPortraitAsset } = await import("../portraits/portraitAsset");
+      resetTokenAssets();
+      await expect(getPortraitAsset(portrait)).rejects.toThrow(
+        "Bitte beim Porträt zuerst in Owlbear speichern",
+      );
     } finally {
       fetchMock.mockRestore();
     }

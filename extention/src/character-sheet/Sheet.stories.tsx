@@ -109,6 +109,7 @@ export const CultureAndPatronDetails: Story = {
       ["culture", "Heldenhafte Kultur", character.sheet.culture],
       ["patron", "Gönner", character.sheet.patreon],
       ["calling", "Berufung", character.sheet.calling],
+      ["shadowPath", "Schattenpfad", character.sheet.shadowPath],
     ] as const) {
       const trigger = canvas.getByRole("button", {
         name: `${label}: ${value} – Details anzeigen`,

@@ -647,6 +647,11 @@ nach Entfernen des Tokens lässt er sich erneut platzieren. Fehler bleiben sicht
 Das Schließen berücksichtigt ungespeicherte Ressourcen. Der eigenständige Editor
 zeigt diese Owlbear-Aktionen nicht an.
 
+Auch der Schattenpfad im Charakterbogen ist anklickbar und öffnet ein Text-Popup.
+Die vorhandenen Beschreibungen für „Versuchung der Macht“ und „Wandertrieb“ werden
+aus den Berufungsdaten übernommen. Für unbekannte oder noch nicht ergänzte
+Schattenpfade erscheint ein Hinweis auf die fehlende Beschreibung.
+
 Eine feste ID aus Raum, Spieler und Held sowie entsprechende Token-Metadaten
 verhindern Duplikate. Doppelklicks werden zusammengeführt; Web Locks serialisieren
 Fenster derselben Origin. Ein vorhandener eigener Token wird aktualisiert, ohne

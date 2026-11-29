@@ -30,6 +30,7 @@ export function CharacterDetailField({
     culture: "Heldenhafte Kultur",
     patron: "Gönner",
     calling: "Berufung",
+    shadowPath: "Schattenpfad",
   }[kind];
   const detail = findSheetDetail(kind, value);
   const close = () => setOpen(false);
@@ -80,10 +81,12 @@ export function CharacterDetailField({
         <DialogContent dividers sx={{ p: 0 }}>
           {detail ? (
             <>
-              <SelectionIllustration
-                src={detail.image ?? undefined}
-                alt={detail.imageAlt}
-              />
+              {kind !== "shadowPath" && (
+                <SelectionIllustration
+                  src={detail.image ?? undefined}
+                  alt={detail.imageAlt}
+                />
+              )}
               <Typography
                 id={descriptionId}
                 variant="body2"
@@ -95,7 +98,9 @@ export function CharacterDetailField({
           ) : (
             <Alert id={descriptionId} severity="info" sx={{ m: 2 }}>
               {value.trim()
-                ? "Für diesen gespeicherten Eintrag sind noch kein Bild und keine Beschreibung hinterlegt."
+                ? kind === "shadowPath"
+                  ? "Für diesen Schattenpfad ist noch keine Beschreibung hinterlegt."
+                  : "Für diesen gespeicherten Eintrag sind noch kein Bild und keine Beschreibung hinterlegt."
                 : "Für diesen Helden ist hier noch kein Eintrag angegeben."}
             </Alert>
           )}

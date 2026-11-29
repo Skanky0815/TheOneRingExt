@@ -7,7 +7,10 @@ const meta = {
   title: "Charakterbogen/Kultur und Gönner",
   component: CharacterDetailField,
   argTypes: {
-    kind: { control: "select", options: ["culture", "calling", "patron"] },
+    kind: {
+      control: "select",
+      options: ["culture", "calling", "patron", "shadowPath"],
+    },
     value: { control: "text" },
   },
   args: { kind: "patron", value: "Bilbo" },
@@ -33,10 +36,14 @@ const meta = {
     await expect(
       within(dialog).getByText(detail.description.replace(/\s+/g, " ")),
     ).toBeVisible();
-    const img = within(dialog).getByRole("img", {
-      name: detail.imageAlt,
-    }) as HTMLImageElement;
-    await waitFor(() => expect(img.naturalWidth).toBeGreaterThan(0));
+    if (args.kind === "shadowPath") {
+      expect(within(dialog).queryByRole("img")).not.toBeInTheDocument();
+    } else {
+      const img = within(dialog).getByRole("img", {
+        name: detail.imageAlt,
+      }) as HTMLImageElement;
+      await waitFor(() => expect(img.naturalWidth).toBeGreaterThan(0));
+    }
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
       expect(body.queryByRole("dialog")).not.toBeInTheDocument(),
@@ -57,6 +64,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
+export const Schattenpfad: Story = {
+  args: { kind: "shadowPath", value: "Versuchung der Macht" },
+};
 export const UnknownEntry: Story = {
   args: { value: "Alter eigener Gönner" },
   play: async ({ canvasElement }) => {

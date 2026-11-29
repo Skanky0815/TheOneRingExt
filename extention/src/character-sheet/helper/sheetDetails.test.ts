@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findSheetDetail } from "./sheetDetails";
 import { Cultures } from "../../assets/Cultuers";
 import { PATRONS, startingFellowship } from "../../assets/Patrons";
+import { Callings } from "../../assets/Callings";
 
 describe("Beschreibungen im Charakterbogen", () => {
   it("erkennt ältere Gönnerbezeichnungen und normalisiert Schreibweise/Leerraum", () => {
@@ -23,8 +24,21 @@ describe("Beschreibungen im Charakterbogen", () => {
       expect(findSheetDetail("culture", name)).toBeUndefined();
       expect(findSheetDetail("patron", name)).toBeUndefined();
       expect(findSheetDetail("calling", name)).toBeUndefined();
+      expect(findSheetDetail("shadowPath", name)).toBeUndefined();
     },
   );
+  it("zeigt ausschließlich die vorhandenen Schattenpfadtexte", () => {
+    expect(
+      findSheetDetail("shadowPath", "  Versuchung   der Macht "),
+    ).toMatchObject({
+      name: "Versuchung der Macht",
+      description: Callings[0].shadowPath.description,
+      image: null,
+    });
+    expect(findSheetDetail("shadowPath", "wandertrieb")?.description).toBe(
+      Callings[1].shadowPath.description,
+    );
+  });
   it("verwendet Berufungstexte und Bilder aus den vorhandenen Quellen", () => {
     expect(findSheetDetail("calling", " Bote ")?.image).toBeTruthy();
     expect(

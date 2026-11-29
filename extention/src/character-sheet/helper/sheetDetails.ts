@@ -6,7 +6,7 @@ import { Callings } from "../../assets/Callings";
 import { PREPARED_CALLINGS } from "../../assets/PreparedCallings";
 import { CALLING_ILLUSTRATIONS } from "../../assets/illustrations";
 
-export type SheetDetailKind = "culture" | "patron" | "calling";
+export type SheetDetailKind = "culture" | "patron" | "calling" | "shadowPath";
 export type SheetDetail = {
   name: string;
   description: string;
@@ -24,6 +24,12 @@ export function findSheetDetail(
 ): SheetDetail | undefined {
   const query = normalize(value);
   if (!query) return undefined;
+  if (kind === "shadowPath") {
+    const path = Callings.map((calling) => calling.shadowPath).find(
+      (entry) => normalize(entry.name) === query,
+    );
+    return path && { ...path, image: null, imageAlt: path.name };
+  }
   if (kind === "calling") {
     const calling = [...Callings, ...PREPARED_CALLINGS].find((entry) =>
       [

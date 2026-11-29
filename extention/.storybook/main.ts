@@ -12,7 +12,7 @@ const config: StorybookConfig = {
       resolve: {
         alias: [
           {
-            find: /.*\/portraits\/tokenAssetCache(?:\.ts)?$/,
+            find: /^(?:\.\/tokenAssetCache|.*\/portraits\/tokenAssetCache)(?:\.ts)?$/,
             replacement: fileURLToPath(
               new URL("../src/storybook/tokenAssetCache.ts", import.meta.url),
             ),

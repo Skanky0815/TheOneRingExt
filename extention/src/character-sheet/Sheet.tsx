@@ -145,7 +145,10 @@ function SheetContent() {
             kind="calling"
             value={character.sheet.calling}
           />
-          <Text label="Schattenpfad" content={character.sheet?.shadowPath} />
+          <CharacterDetailField
+            kind="shadowPath"
+            value={character.sheet.shadowPath}
+          />
         </Stack>
         <Box
           sx={{
